@@ -38,7 +38,7 @@
         <button class="kh-btn kh-btn--secondary" type="submit">افزودن</button>
       </form>
     </details>
-    <form method="post" action="/handover/{{ h.pk }}/submit/" class="kh-stack" data-offline="handover_submit">{% csrf_token %}
+    <form method="post" action="/handover/{{ h.pk }}/submit/" class="kh-stack" data-offline="handover_submit" data-handover-id="{{ h.pk }}" data-offline-key="handover-{{ h.pk }}">{% csrf_token %}
       <input type="hidden" name="client_uuid" value="{{ new_uuid }}">
       <label class="kh-field"><span>توضیحات کلی</span><textarea name="note" rows="2"></textarea></label>
       <button class="kh-btn kh-btn--primary kh-btn--main" type="submit">{% icon "check" 22 %}پایان شیفت</button>

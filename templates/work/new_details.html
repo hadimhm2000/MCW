@@ -2,7 +2,7 @@
 {% block title %}{{ rtype.name }}{% endblock %}
 {% block header %}{% include "work/_header.html" %}{% endblock %}
 {% block content %}
-<form method="post" enctype="multipart/form-data" class="kh-stack" aria-labelledby="h-det">{% csrf_token %}
+<form method="post" enctype="multipart/form-data" class="kh-stack" aria-labelledby="h-det" data-offline="request_submit" data-type="{{ rtype.code }}" data-offline-key="request-new">{% csrf_token %}
   <h1 class="kh-section-title" id="h-det">{% icon rtype.icon 24 %}{{ rtype.name }}{% if place %} · {{ place }}{% endif %}</h1>
   <input type="hidden" name="place" value="{{ place }}">
   <input type="hidden" name="client_uuid" value="{{ client_uuid }}">

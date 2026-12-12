@@ -14,3 +14,7 @@ class WorkConfig(AppConfig):
         from work.colleagues import from_invite
 
         register_on_use(InvitePurpose.ADD_COLLEAGUE, from_invite)
+
+        from work.offline_handlers import register_all
+
+        register_all()

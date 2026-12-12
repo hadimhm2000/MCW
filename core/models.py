@@ -186,6 +186,23 @@ class PushSubscription(TimeStampedModel):
         indexes = [models.Index(fields=["person", "is_active"])]
 
 
+class ClientOperation(models.Model):
+    """One offline action sent by a device (AGENTS.md rule 8). The unique client_uuid makes every
+    resend return the first answer instead of doing the work twice."""
+
+    client_uuid = models.UUIDField(unique=True)
+    person = models.ForeignKey("identity.Person", on_delete=models.PROTECT, related_name="+")
+    kind = models.CharField(max_length=40)
+    status = models.CharField(max_length=12)  # applied / conflict / rejected
+    result = models.JSONField(default=dict, blank=True)
+    client_at = models.DateTimeField(null=True, blank=True)
+    received_at = models.DateTimeField(default=timezone.now)
+
+    class Meta:
+        db_table = "client_operations"
+        indexes = [models.Index(fields=["person", "received_at"])]
+
+
 class SmsKind(models.TextChoices):
     LOGIN = "login", "ورود"
     OTP = "otp", "کد تأیید"

@@ -2,7 +2,7 @@
 {% block title %}نمی‌توانم{% endblock %}
 {% block header %}{% include "work/_header.html" %}{% endblock %}
 {% block content %}
-<form method="post" class="kh-card kh-stack" aria-labelledby="h-cant" data-offline="task_cant">{% csrf_token %}
+<form method="post" class="kh-card kh-stack" aria-labelledby="h-cant" data-offline="task_cant" data-task-id="{{ task.pk }}" data-offline-key="task-{{ task.pk }}">{% csrf_token %}
   <input type="hidden" name="next" value="{{ request.GET.next|default:'/' }}">
   <h1 class="kh-section-title" id="h-cant">نمی‌توانم انجام دهم: {{ task.title }}</h1>
   <fieldset class="kh-stack kh-fieldset"><legend>دلیل</legend>

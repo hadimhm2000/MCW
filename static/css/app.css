@@ -212,3 +212,7 @@ a { color: var(--kh-link); }
 .kh-hitem__text { margin: 0; }
 .kh-hitem__form textarea { min-block-size: 56px; }
 .kh-subtitle { font-size: 1rem; font-weight: 700; margin: 8px 0 0; }
+
+/* offline queue (step 2.10) */
+.kh-offline-bar { position: fixed; inset-inline: 12px; inset-block-end: 76px; z-index: 40; padding: 10px 14px; border-radius: var(--kh-radius); background: var(--kh-warn-bg); color: var(--kh-warn-text); font-weight: 700; text-align: center; box-shadow: 0 2px 8px rgb(0 0 0 / .12); }
+.kh-pending { align-self: flex-start; }

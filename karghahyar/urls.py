@@ -2,7 +2,7 @@
 
 from django.urls import include, path
 
-from core import admin_views, file_views, notification_views, pwa_views, setup_views
+from core import admin_views, file_views, notification_views, offline_views, pwa_views, setup_views
 from core import views as core_views
 from identity import auth_views, invite_views
 from identity import people_views as people
@@ -58,6 +58,7 @@ urlpatterns = [
     path("tasks/<int:task_id>/done/", task_views.task_done, name="task_done"),
     path("tasks/<int:task_id>/cant/", task_views.task_cant, name="task_cant"),
     path("forms/", work_views.forms_library, name="forms_library"),
+    path("api/offline/", offline_views.sync, name="offline_sync"),
     path("notifications/", notification_views.bell, name="notifications"),
     path("notifications/<int:note_id>/open/", notification_views.open_notification, name="notification_open"),
     path("notifications/read-all/", notification_views.read_all, name="notifications_read_all"),

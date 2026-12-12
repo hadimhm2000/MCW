@@ -16,7 +16,7 @@
   {% if task.request_id %}<a class="kh-btn kh-btn--ghost" href="/requests/{{ task.request_id }}/">مشاهده درخواست</a>{% endif %}
 </section>
 {% if mine and task.status != "done" and task.status != "closed" and task.status != "declined" %}
-<form method="post" action="/tasks/{{ task.pk }}/done/" enctype="multipart/form-data" class="kh-card kh-stack" aria-labelledby="h-done">{% csrf_token %}
+<form method="post" action="/tasks/{{ task.pk }}/done/" enctype="multipart/form-data" class="kh-card kh-stack" aria-labelledby="h-done" data-offline="task_done" data-task-id="{{ task.pk }}" data-offline-key="task-{{ task.pk }}">{% csrf_token %}
   <input type="hidden" name="next" value="/tasks/{{ task.pk }}/">
   <h2 class="kh-section-title" id="h-done">انجام و تکمیل شد</h2>
   <div class="kh-field"><label for="note">توضیح (اختیاری)</label><input id="note" name="note" maxlength="500"></div>

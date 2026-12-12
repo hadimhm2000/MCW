@@ -1,4 +1,4 @@
-{% load fa %}<article class="kh-task{% if task.late %} kh-task--late{% endif %}" id="task-{{ task.pk }}" x-data="{ cant: false }">
+{% load fa %}<article class="kh-task{% if task.late %} kh-task--late{% endif %}" id="task-{{ task.pk }}" data-offline-key="task-{{ task.pk }}" x-data="{ cant: false }">
   <div class="kh-task__top">
     <h3 class="kh-task__title"><a class="kh-task__link" href="/tasks/{{ task.pk }}/">{{ task.title }}</a></h3>
     {% if task.late %}<span class="kh-badge kh-badge--late">{% icon "clock" 14 %}{{ task.due_at|overdue|default:"دارای تأخیر" }}</span>
@@ -8,9 +8,9 @@
   <div class="kh-task__meta">ارجاع از {{ task.from_label }}{% if task.due_at %} · موعد {{ task.due_at|jwhen }}{% endif %}{% if task.request.place_text %} · {{ task.request.place_text }}{% endif %}</div>
   <div class="kh-task__actions">
     {% if task.status == "assigned" %}
-    <form method="post" action="/tasks/{{ task.pk }}/seen/" data-offline="task_seen">{% csrf_token %}<input type="hidden" name="next" value="{{ next|default:'/' }}"><button class="kh-act kh-act--seen" type="submit">مشاهده کردم</button></form>
+    <form method="post" action="/tasks/{{ task.pk }}/seen/" data-offline="task_seen" data-task-id="{{ task.pk }}">{% csrf_token %}<input type="hidden" name="next" value="{{ next|default:'/' }}"><button class="kh-act kh-act--seen" type="submit">مشاهده کردم</button></form>
     {% else %}
-    <form method="post" action="/tasks/{{ task.pk }}/done/" data-offline="task_done">{% csrf_token %}<input type="hidden" name="next" value="{{ next|default:'/' }}"><button class="kh-act kh-act--done" type="submit">{% icon "check" 20 %}انجام و تکمیل شد</button></form>
+    <form method="post" action="/tasks/{{ task.pk }}/done/" data-offline="task_done" data-task-id="{{ task.pk }}">{% csrf_token %}<input type="hidden" name="next" value="{{ next|default:'/' }}"><button class="kh-act kh-act--done" type="submit">{% icon "check" 20 %}انجام و تکمیل شد</button></form>
     {% endif %}
     <a class="kh-act kh-act--cant" href="/tasks/{{ task.pk }}/cant/?next={{ next|default:'/'|urlencode }}" @click.prevent="cant = true">نمی‌توانم</a>
   </div>

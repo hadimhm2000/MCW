@@ -1,12 +1,14 @@
-/* Karghahyar service worker: app-shell cache + offline page.
-   (The offline write queue comes in phase 2.) */
-const VERSION = "kh-shell-v2";
+/* Karghahyar service worker: app-shell cache, offline page, Web Push and the offline write queue. */
+importScripts("/static/js/kh-queue.js");
+const VERSION = "kh-shell-v3";
 const SHELL = [
   "/offline/",
   "/static/css/tokens.css",
   "/static/css/app.css",
   "/static/js/htmx.min.js",
   "/static/js/alpine.min.js",
+  "/static/js/kh-queue.js",
+  "/static/js/offline.js",
   "/static/fonts/Vazirmatn-Regular.woff2",
   "/static/fonts/Vazirmatn-Medium.woff2",
   "/static/fonts/Vazirmatn-Bold.woff2",
@@ -68,5 +70,17 @@ self.addEventListener("notificationclick", (event) => {
       for (const w of wins) { if ("focus" in w) { w.navigate(target.href); return w.focus(); } }
       return self.clients.openWindow(target.href);
     })
+  );
+});
+
+// Offline queue: Background Sync sends what was queued while offline, and tells the open pages.
+self.addEventListener("sync", (event) => {
+  if (event.tag !== "kh-offline") return;
+  event.waitUntil(
+    self.KhQueue.flush((item, data) =>
+      self.clients.matchAll({ type: "window" }).then((wins) =>
+        wins.forEach((w) => w.postMessage({ type: "kh-offline-result", item: item, data: data }))
+      )
+    )
   );
 });

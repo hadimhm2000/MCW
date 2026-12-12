@@ -31,8 +31,10 @@
   </main>
   {% block bottom_nav %}{% if request.person %}{% include "components/bottom_nav.html" %}{% endif %}{% endblock %}
   {% include "components/toasts.html" %}
+  <div id="kh-offline-bar" class="kh-offline-bar" role="status" aria-live="polite" hidden></div>
 </div>
 {% if request.login_session.is_kiosk %}<form id="kh-kiosk-logout" method="post" action="/logout/" hidden>{% csrf_token %}</form><script src="{% static 'js/kiosk.js' %}" defer></script>{% endif %}
+{% if request.person %}<script src="{% static 'js/kh-queue.js' %}" defer></script><script src="{% static 'js/offline.js' %}" defer></script>{% endif %}
 <script>
 if ("serviceWorker" in navigator) { navigator.serviceWorker.register("{% url 'pwa_sw' %}", { scope: "/" }); }
 </script>
