@@ -258,10 +258,26 @@ def _attached_to_visible_work(person: Person, record: StoredFile) -> bool:
     from shift.handover import can_see
     from shift.models import HandoverItem
 
+    if _in_readable_chat(person, record):
+        return True
     return any(
         can_see(person, item.handover)
         for item in HandoverItem.objects.filter(voice_file=record).select_related("handover")
     )
+
+
+def _in_readable_chat(person: Person, record: StoredFile) -> bool:
+    """Chat media: readable by everyone who may read the message's room (members, transparent supervisor)."""
+    from chat import services
+    from chat.models import MessageFile
+
+    for mf in MessageFile.objects.filter(file=record).select_related("message"):
+        try:
+            services.get_room(person, mf.message.room)
+        except services.ChatError:
+            continue
+        return True
+    return False
 
 
 _SIGNER_SALT = "karghahyar.files.download"

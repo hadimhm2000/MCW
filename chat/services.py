@@ -706,6 +706,10 @@ def as_payload(msg: Message) -> dict[str, Any]:
         "edited": msg.edited_at is not None,
         "client_uuid": str(msg.client_uuid),
         "at": msg.created_at.isoformat(),
+        "files": [
+            {"id": f["file_id"], "kind": f["file__kind"]}
+            for f in msg.files.filter(expired_at__isnull=True).values("file_id", "file__kind")
+        ],
     }
 
 

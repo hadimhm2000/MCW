@@ -3,6 +3,7 @@ works as a plain form post, so the page keeps working when the socket is down.""
 
 from __future__ import annotations
 
+import json
 import uuid
 from datetime import timedelta
 from typing import Any
@@ -14,7 +15,7 @@ from django.shortcuts import redirect, render
 from django.utils import timezone
 from django.views.decorators.http import require_GET, require_POST
 
-from chat import services
+from chat import media, services
 from chat.models import Channel, ChannelKind, MemberRole, Space
 from core.permissions import require_permission
 from identity.models import Person
@@ -55,6 +56,9 @@ def _context(person: Person, room: services.Room | None, request: HttpRequest) -
     rows = services.history(person, room, before_id=_int(request.GET.get("before")))
     ids = [m.pk for m in rows]
     reactions = services.reactions_of(ids)
+    from chat.uploads import files_of
+
+    files = files_of(ids)
     replies = services.reply_stats(ids)
     lines: dict[int, str] = {}
     for m in rows:
@@ -62,6 +66,7 @@ def _context(person: Person, room: services.Room | None, request: HttpRequest) -
             lines[m.sender_id] = sender_line(m.sender)
         m.sender_line = lines[m.sender_id]  # type: ignore[attr-defined]
         m.reaction_list = reactions.get(m.pk, [])  # type: ignore[attr-defined]
+        m.file_list = files.get(m.pk, [])  # type: ignore[attr-defined]
         m.reply_info = replies.get(m.pk)  # type: ignore[attr-defined]
     thread_root: Any = None
     thread_rows: list[Any] = []
@@ -92,6 +97,8 @@ def _context(person: Person, room: services.Room | None, request: HttpRequest) -
             "thread_root": thread_root,
             "thread_rows": thread_rows,
             "pins": services.pinned(room),
+            "limits_note": media.limits_note(),
+            "limits_json": json.dumps(media.limits()),
             "supervisor": supervisor,
             "space_owner": services.directory([space.owner_id]).get(space.owner_id) if space else None,
             "new_uuid": uuid.uuid4(),
@@ -360,3 +367,56 @@ def chat_archive(request: HttpRequest, room_key: str) -> HttpResponse:
     except services.ChatError as exc:
         flash.error(request, str(exc))
     return _back(room_key)
+
+
+# --- media uploads (step 3.3) -----------------------------------------------------------------
+
+
+def _upload_json(upload: Any) -> JsonResponse:
+    return JsonResponse(
+        {"id": str(upload.pk), "received": upload.received, "size": upload.size, "message": upload.message_id}
+    )
+
+
+@require_permission(PERM)
+@require_POST
+def chat_upload_start(request: HttpRequest, room_key: str) -> JsonResponse:
+    from chat import uploads
+
+    person = _person(request)
+    try:
+        upload = uploads.start(
+            person,
+            room_key,
+            request.POST.get("kind", ""),
+            _int(request.POST.get("size")) or 0,
+            request.POST.get("name", ""),
+            request.POST.get("client_uuid", ""),
+            request.POST.get("caption", ""),
+        )
+    except services.ChatError as exc:
+        return JsonResponse({"error": str(exc)}, status=400)
+    except ValueError:
+        return JsonResponse({"error": "درخواست نامعتبر است."}, status=400)
+    return _upload_json(upload)
+
+
+@require_permission(PERM)
+def chat_upload_chunk(request: HttpRequest, upload_id: uuid.UUID) -> JsonResponse:
+    """GET: where to continue. POST (raw body): one chunk at ?offset=."""
+    from chat import uploads
+    from chat.models import ChatUpload
+
+    person = _person(request)
+    if request.method == "GET":
+        upload = ChatUpload.objects.filter(pk=upload_id, person=person).first()
+        if upload is None:
+            return JsonResponse({"error": "ارسال پیدا نشد."}, status=404)
+        return _upload_json(upload)
+    if request.method != "POST":
+        return JsonResponse({"error": "درخواست نامعتبر است."}, status=405)
+    try:
+        upload = uploads.put_chunk(person, upload_id, _int(request.GET.get("offset")) or 0, request.body)
+    except services.ChatError as exc:
+        return JsonResponse({"error": str(exc)}, status=400)
+    return _upload_json(upload)

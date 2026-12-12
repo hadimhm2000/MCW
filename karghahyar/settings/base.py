@@ -117,6 +117,9 @@ if not MEDIA_ROOT.is_absolute():
     MEDIA_ROOT = BASE_DIR / MEDIA_ROOT
 
 # --- File storage -----------------------------------------------------------
+# Unfinished chat uploads (chunks) wait here until the last chunk arrives.
+CHAT_UPLOAD_DIR = Path(env.str("CHAT_UPLOAD_DIR", default=str(MEDIA_ROOT / "chat_uploads")))
+
 # FILE_STORAGE=minio (production, Docker) or local (Windows dev without Docker).
 FILE_STORAGE = env.str("FILE_STORAGE", default="minio")
 if FILE_STORAGE == "local":
@@ -203,6 +206,7 @@ CELERY_BEAT_SCHEDULE = {
     "purge-expired-files": {"task": "core.tasks.purge_expired_files", "schedule": crontab(minute=30, hour=3)},
     "hr-sync": {"task": "identity.tasks.sync_hr_sources", "schedule": crontab(minute=5)},
     "escalations": {"task": "shift.tasks.run_escalations", "schedule": crontab()},  # every minute
+    "chat-media-retention": {"task": "chat.tasks.expire_media", "schedule": crontab(minute=45, hour=3)},
     "chat-observers": {"task": "chat.tasks.refresh_observers", "schedule": crontab(minute=15)},
 }
 

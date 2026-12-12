@@ -1,0 +1,5 @@
+{% load fa %}{% if f.expired_at or f.file.deleted_at %}<div class="kh-media kh-media--gone">{% icon "clock" 16 %}این رسانه طبق زمان نگهداری حذف شد.</div>
+{% elif f.file.kind == "photo" %}<figure class="kh-media"><img src="/files/{{ f.file_id }}/" alt="عکس" loading="lazy"><figcaption>عکس · {{ f.file.size_bytes|filesizeformat }}</figcaption></figure>
+{% elif f.file.kind == "video" %}<figure class="kh-media"><video src="/files/{{ f.file_id }}/" controls preload="metadata" playsinline></video><figcaption>ویدیو{% if f.duration_seconds %} · {{ f.duration_seconds|fa_digits }} ثانیه{% endif %}</figcaption></figure>
+{% elif f.file.kind == "voice" %}<div class="kh-media kh-media--voice"><audio src="/files/{{ f.file_id }}/" controls preload="metadata"></audio>{% if f.duration_seconds %}<span class="kh-msg__sub">{{ f.duration_seconds|fa_digits }} ثانیه</span>{% endif %}</div>
+{% else %}<a class="kh-media kh-media--file" href="/files/{{ f.file_id }}/">{% icon "file-text" 18 %}{{ f.file.original_name|default:"فایل" }} · {{ f.file.size_bytes|filesizeformat }}</a>{% endif %}

@@ -229,3 +229,22 @@ class ChatPreference(TimeStampedModel):
 
     class Meta:
         db_table = "chat_prefs"
+
+
+class ChatUpload(TimeStampedModel):
+    """A resumable upload (map 9.3: on a weak connection the file waits on the device and continues).
+    The client sends chunks at `received`; the finished file becomes one message."""
+
+    id = models.UUIDField(primary_key=True)  # = the message client_uuid
+    person = models.ForeignKey("identity.Person", on_delete=models.PROTECT, related_name="+")
+    room = models.CharField(max_length=24)
+    kind = models.CharField(max_length=16)  # core FileKind: photo / video / voice / doc
+    name = models.CharField(max_length=255, blank=True)
+    size = models.PositiveBigIntegerField()
+    received = models.PositiveBigIntegerField(default=0)
+    caption = models.CharField(max_length=500, blank=True)
+    message = models.ForeignKey(Message, null=True, blank=True, on_delete=models.PROTECT, related_name="+")
+
+    class Meta:
+        db_table = "chat_uploads"
+        indexes = [models.Index(fields=["person"])]

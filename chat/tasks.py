@@ -14,3 +14,17 @@ def refresh_observers() -> int:
         services.refresh_observer(channel)
         n += 1
     return n
+
+
+@shared_task
+def expire_media() -> int:
+    """Nightly retention (map 9.3): remove expired chat media; the message text stays."""
+    from django.utils import timezone
+
+    from chat.models import MessageFile
+    from core.files import purge_expired
+
+    purge_expired()
+    return MessageFile.objects.filter(file__deleted_at__isnull=False, expired_at__isnull=True).update(
+        expired_at=timezone.now()
+    )

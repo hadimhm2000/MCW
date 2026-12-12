@@ -136,6 +136,15 @@ DEFINITIONS: tuple[SettingDef, ...] = (
         "سقف حجم رسانه",
     ),
     SettingDef(
+        "media.storage_cap_gb",
+        "int",
+        50,
+        "files",
+        "سقف فضای ذخیره رسانه (گیگابایت)",
+        min_value=1,
+        max_value=100000,
+    ),
+    SettingDef(
         "files.image_max_px",
         "int",
         1600,

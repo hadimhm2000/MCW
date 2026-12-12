@@ -109,7 +109,9 @@
       <button type="button" class="kh-icon-btn" aria-label="ضبط ویس" data-chat-voice>{% icon "mic" 22 %}</button>
       <button class="kh-chat__send" type="submit" aria-label="ارسال">{% icon "send" 20 %}</button>
     </form>
-    <div class="kh-chat__limits">ویدیو تا ۳۰ ثانیه · ویس تا ۳ دقیقه · عکس تا ۱۰ مگابایت · فایل تا ۱۰ مگابایت</div>
+    <div class="kh-chat__limits">{{ limits_note }}</div>
+    <input type="file" hidden data-chat-file accept="image/*,video/*,audio/*,application/pdf,.docx,.xlsx">
+    <script type="application/json" id="kh-chat-limits">{{ limits_json|safe }}</script>
     {% elif room.channel.archived_at %}
     <p class="kh-chat__readonly">{% icon "lock" 16 %}این کانال بسته شده و فقط‌خواندنی است.</p>
     {% else %}
@@ -147,5 +149,5 @@
   {% endif %}
 </div>
 <template id="kh-msg-tpl">{% include "chat/_message_tpl.html" %}</template>
-<script src="{% static 'js/chat.js' %}" defer></script>
+<script src="{% static 'js/chat.js' %}" defer></script><script src="{% static 'js/chat_media.js' %}" defer></script>
 {% endblock %}

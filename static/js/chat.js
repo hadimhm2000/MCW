@@ -39,6 +39,23 @@
     const text = el.querySelector(".kh-msg__text");
     text.textContent = m.deleted ? "این پیام حذف شد." : m.body;
     if (m.urgent) el.classList.add("kh-msg--urgent");
+    (m.files || []).forEach((f) => {
+      const tag = { photo: "img", video: "video", voice: "audio" }[f.kind];
+      let media;
+      if (tag) {
+        media = document.createElement(tag);
+        media.src = "/files/" + f.id + "/";
+        if (tag !== "img") { media.controls = true; media.preload = "metadata"; } else { media.alt = "عکس"; }
+      } else {
+        media = document.createElement("a");
+        media.href = "/files/" + f.id + "/";
+        media.textContent = "فایل";
+      }
+      const box = document.createElement("div");
+      box.className = "kh-media" + (f.kind === "voice" ? " kh-media--voice" : "");
+      box.appendChild(media);
+      el.querySelector(".kh-msg__body").appendChild(box);
+    });
     return el;
   }
 
