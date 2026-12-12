@@ -220,3 +220,14 @@ a { color: var(--kh-link); }
 .kh-tabs { display: flex; gap: 4px; border-block-end: 1px solid var(--kh-line); }
 .kh-tabs a { min-block-size: var(--kh-touch); padding-inline: 16px; display: inline-flex; align-items: center; color: var(--kh-text); text-decoration: none; border-block-end: 3px solid transparent; }
 .kh-tabs a[aria-current="page"] { border-block-end-color: var(--kh-primary); color: var(--kh-link); font-weight: 700; }
+
+/* Form builder (step 3.7) */
+.kh-build { display: grid; gap: 16px; }
+.kh-build--split { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+@media (max-width: 900px) { .kh-build--split { grid-template-columns: 1fr; } }
+.kh-build__source { max-block-size: 80vh; overflow: auto; }
+.kh-build__source img { inline-size: 100%; block-size: auto; border: 1px solid var(--kh-line); border-radius: 8px; margin-block-end: 8px; }
+.kh-build__editor { display: grid; gap: 12px; align-content: start; }
+.kh-build__palette { display: flex; flex-wrap: wrap; gap: 6px; }
+.kh-build__step--on { outline: 2px solid var(--kh-primary); }
+.kh-build__field { display: grid; gap: 6px; padding: 10px; border: 1px dashed var(--kh-line); border-radius: 10px; background: var(--kh-bg); cursor: grab; }

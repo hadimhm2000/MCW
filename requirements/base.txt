@@ -19,4 +19,5 @@ Pillow>=10.4,<13.0
 httpx>=0.27,<1.0
 cryptography>=43.0,<47.0
 filetype>=1.2,<2.0
+pdfplumber>=0.11,<0.12  # text PDF → draft form (runs in a sandboxed subprocess)
 pywebpush>=2.0,<2.4  # Web Push (VAPID); 2.4+ needs cryptography>=47

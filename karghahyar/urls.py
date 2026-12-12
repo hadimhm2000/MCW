@@ -5,6 +5,7 @@ from django.urls import include, path
 from core import admin_views, file_views, notification_views, offline_views, pwa_views, setup_views
 from core import views as core_views
 from forms import admin_views as form_admin
+from forms import builder_views as form_builder
 from forms import views as form_views
 from identity import auth_views, invite_views
 from identity import people_views as people
@@ -70,6 +71,14 @@ urlpatterns = [
     path("forms/<int:form_id>/favorite/", form_views.form_favorite, name="form_favorite"),
     path("admin/forms/", form_admin.form_admin_list, name="form_admin_list"),
     path("admin/forms/categories/", form_admin.categories, name="form_categories"),
+    path("admin/forms/new/", form_builder.form_new, name="form_new"),
+    path("admin/forms/import/", form_builder.form_import_view, name="form_import"),
+    path("admin/forms/<int:form_id>/build/", form_builder.form_build, name="form_build"),
+    path(
+        "admin/forms/<int:form_id>/versions/<int:version_no>/",
+        form_builder.form_version,
+        name="form_version",
+    ),
     path("admin/forms/<int:form_id>/settings/", form_admin.form_settings, name="form_settings"),
     path("api/offline/", offline_views.sync, name="offline_sync"),
     path("notifications/", notification_views.bell, name="notifications"),

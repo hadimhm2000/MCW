@@ -1,0 +1,10 @@
+{% extends "base.html" %}{% load fa %}
+{% block header_title %}فرم تازه{% endblock %}
+{% block content %}
+<form method="post" class="kh-card kh-stack">{% csrf_token %}
+  <label class="kh-label" for="n-title">عنوان فرم</label><input id="n-title" class="kh-input" name="title" maxlength="200" required>
+  <label class="kh-label" for="n-cat">دسته</label><select id="n-cat" class="kh-input" name="category"><option value="">—</option>{% for c in categories %}<option value="{{ c.pk }}">{{ c.name }}</option>{% endfor %}</select>
+  <button class="kh-btn kh-btn--primary">ساخت و رفتن به فرم‌ساز</button>
+</form>
+<p><a class="kh-btn kh-btn--ghost" href="{% url 'form_import' %}">{% icon "upload" 18 %}ساخت از PDF یا عکس</a></p>
+{% endblock %}

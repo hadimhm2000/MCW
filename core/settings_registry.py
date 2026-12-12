@@ -37,6 +37,7 @@ GROUPS: dict[str, str] = {
     "org": "ساختار سازمانی",
     "work": "کار و شیفت",
     "messenger": "پیام‌رسان و اعلان",
+    "forms": "فرم و امضا",
 }
 
 DEFINITIONS: tuple[SettingDef, ...] = (
@@ -289,6 +290,24 @@ DEFINITIONS: tuple[SettingDef, ...] = (
         True,
         "work",
         "بی‌صدا بیرون از شیفت (به‌جز فوری)",
+    ),
+    SettingDef(
+        "forms.import_timeout_seconds",
+        "int",
+        60,
+        "forms",
+        "حداکثر زمان پردازش PDF یا عکس فرم (ثانیه)",
+        min_value=10,
+        max_value=600,
+    ),
+    SettingDef(
+        "forms.import_memory_mb",
+        "int",
+        1024,
+        "forms",
+        "حداکثر حافظه پردازش PDF یا عکس فرم (مگابایت)",
+        min_value=256,
+        max_value=4096,
     ),
 )
 

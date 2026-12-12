@@ -48,7 +48,7 @@ ALLOWED_MIMES: dict[str, set[str]] = {
     FileKind.DOC: {"application/pdf", XLSX, DOCX, *IMAGE_MIMES},
     FileKind.SIGNATURE: {"image/png"},
     FileKind.LOGO: {"image/png", "image/jpeg", "image/webp"},
-    FileKind.PDF_SOURCE: {"application/pdf"},
+    FileKind.PDF_SOURCE: {"application/pdf", *IMAGE_MIMES},  # blank form to import (PDF or photo)
 }
 EXTENSIONS = {
     "image/jpeg": "jpg",
@@ -70,6 +70,8 @@ EXTENSIONS = {
 TIMED_KINDS = {FileKind.VIDEO, FileKind.VOICE}
 # Purposes whose files every logged-in colleague may open (e.g. the profile photo).
 PUBLIC_PURPOSES = {"profile_photo", "logo"}
+# Blank forms uploaded to the form builder and their page previews: form builders only.
+BUILDER_PURPOSES = {"form_source", "form_preview"}
 
 
 class FileRejectedError(ValueError):
@@ -231,6 +233,10 @@ def can_read_file(person: Person | None, record: StoredFile) -> bool:
         return False
     if record.owner_id == person.pk or record.purpose in PUBLIC_PURPOSES:
         return True
+    if record.purpose in BUILDER_PURPOSES:
+        from org.access import can
+
+        return can(person, "forms.build")
     if record.owner is not None:
         from org.visibility import can_see_person
 

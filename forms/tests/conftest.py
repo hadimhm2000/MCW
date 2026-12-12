@@ -6,6 +6,7 @@ from collections.abc import Sequence
 from typing import Any
 
 import pytest
+from django.utils import timezone
 
 from forms.library import refresh_search
 from forms.models import Form, FormCategory, FormStatus, FormVersion, FormVisibility
@@ -46,7 +47,9 @@ def make_form(
     )
     refresh_search(form)
     form.save()
-    version = FormVersion.objects.create(form=form, version_no=1, schema=schema or SIMPLE_SCHEMA)
+    version = FormVersion.objects.create(
+        form=form, version_no=1, schema=schema or SIMPLE_SCHEMA, published_at=timezone.now()
+    )
     form.current_version = version
     form.save(update_fields=["current_version"])
     for target_type, target_id in targets:

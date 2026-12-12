@@ -87,6 +87,12 @@ class FormVersion(models.Model):
     published_by = models.ForeignKey(
         "identity.Person", null=True, blank=True, on_delete=models.PROTECT, related_name="+"
     )
+    # a draft made by the PDF/image import; the admin must save an edit before it can be published
+    from_import = models.BooleanField(default=False)
+    edited_at = models.DateTimeField(null=True, blank=True)  # last admin save of this draft
+    edited_by = models.ForeignKey(
+        "identity.Person", null=True, blank=True, on_delete=models.PROTECT, related_name="+"
+    )
 
     class Meta:
         db_table = "form_versions"
@@ -213,3 +219,28 @@ class Signature(models.Model):
     class Meta:
         db_table = "signatures"
         indexes = [models.Index(fields=["person"]), models.Index(fields=["target_type", "target_id"])]
+
+
+class ImportStatus(models.TextChoices):
+    PENDING = "pending", "در صف پردازش"
+    DONE = "done", "پیش‌نویس آماده است"
+    FAILED = "failed", "پردازش نشد"
+
+
+class FormImport(TimeStampedModel):
+    """One PDF/image upload turned into a draft form (step 3.7). Processed in a sandboxed worker."""
+
+    form = models.ForeignKey(Form, on_delete=models.PROTECT, related_name="imports")
+    source_file = models.ForeignKey("core.StoredFile", on_delete=models.PROTECT, related_name="+")
+    # rendered page images shown next to the draft (StoredFile ids, in page order)
+    page_files = models.JSONField(default=list, blank=True)
+    status = models.CharField(max_length=10, choices=ImportStatus.choices, default=ImportStatus.PENDING)
+    method = models.CharField(max_length=10, blank=True)  # text / ocr / none
+    pages = models.PositiveSmallIntegerField(default=0)
+    found_fields = models.PositiveSmallIntegerField(default=0)
+    error = models.CharField(max_length=300, blank=True)
+    created_by = models.ForeignKey("identity.Person", on_delete=models.PROTECT, related_name="+")
+
+    class Meta:
+        db_table = "form_imports"
+        indexes = [models.Index(fields=["form"])]

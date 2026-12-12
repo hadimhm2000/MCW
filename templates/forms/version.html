@@ -1,0 +1,8 @@
+{% extends "base.html" %}{% load fa %}
+{% block header_title %}{{ form.title }} · نسخه {{ version.version_no|fa_digits }}{% endblock %}
+{% block content %}
+<div class="kh-card kh-stack">
+  {% include "forms/_rows.html" %}
+</div>
+<a class="kh-btn kh-btn--ghost" href="{% url 'form_build' form.pk %}">بازگشت به فرم‌ساز</a>
+{% endblock %}

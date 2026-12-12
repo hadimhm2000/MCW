@@ -1,0 +1,7 @@
+{% load fa %}<div id="kh-import-status"{% if job.status == "pending" %} hx-get="?poll=1" hx-trigger="every 3s" hx-swap="outerHTML"{% endif %}>
+{% if job %}
+  {% if job.status == "pending" %}<div class="kh-banner kh-banner--info">{% icon "progress" 20 %}<span>در صف پردازش… پس از آماده شدن، صفحه را دوباره باز کنید.</span></div>
+  {% elif job.status == "failed" %}<div class="kh-banner kh-banner--danger">{% icon "urgent" 20 %}<span>{{ job.error }}</span></div>
+  {% else %}<div class="kh-banner kh-banner--warn">{% icon "warn" 20 %}<span>پیش‌نویس آماده است: {{ job.found_fields|fa_digits }} فیلد در {{ job.pages|fa_digits }} صفحه پیدا شد{% if job.method == "none" %}؛ متن این فایل خوانده نشد (OCR فارسی روی سرور نصب نیست) و باید فیلدها را دستی بسازید{% elif job.method == "ocr" %} (با OCR){% endif %}.</span></div>{% endif %}
+{% endif %}
+</div>

@@ -1,0 +1,13 @@
+{% extends "base.html" %}{% load fa %}
+{% block header_title %}ساخت فرم از PDF یا عکس{% endblock %}
+{% block content %}
+<div class="kh-banner kh-banner--warn">{% icon "warn" 20 %}<span>{{ note }}</span></div>
+<form method="post" enctype="multipart/form-data" class="kh-card kh-stack">{% csrf_token %}
+  <p class="kh-muted">ادمین PDF یا عکس فرم <strong>خالی</strong> (چندصفحه‌ای هم ممکن) را بارگذاری می‌کند. فرم پرشده با نام و امضای افراد نباید وارد شود.</p>
+  <label class="kh-label" for="i-title">عنوان فرم (اختیاری)</label><input id="i-title" class="kh-input" name="title" maxlength="200">
+  <label class="kh-label" for="i-file">فایل PDF یا عکس</label><input id="i-file" class="kh-input" type="file" name="file" accept="application/pdf,image/png,image/jpeg,image/webp" required>
+  <label class="kh-check"><input type="checkbox" name="blank" value="1" required> این فرم خالی است و نام یا امضای کسی روی آن نیست.</label>
+  <p class="kh-muted">پردازش روی سرور خود کارخانه انجام می‌شود و فایل به سرویس خارجی نمی‌رود.</p>
+  <button class="kh-btn kh-btn--primary">{% icon "upload" 18 %}بارگذاری و ساخت پیش‌نویس</button>
+</form>
+{% endblock %}
