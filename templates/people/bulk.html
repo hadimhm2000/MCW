@@ -1,0 +1,47 @@
+{% extends "base.html" %}{% load fa %}
+{% block title %}تخصیص گروهی{% endblock %}
+{% block header_title %}تخصیص گروهی{% endblock %}
+{% block content %}
+<form method="get" class="kh-card kh-stack" aria-label="فیلتر">
+  <div class="kh-grid-2">
+    <div class="kh-field"><label for="f-unit">واحد</label><select id="f-unit" name="unit"><option value="">همه</option>{% for u in units %}<option value="{{ u.pk }}"{% if filters.unit_id == u.pk %} selected{% endif %}>{{ u.name }}</option>{% endfor %}</select></div>
+    <div class="kh-field"><label for="f-shift">شیفت</label><select id="f-shift" name="shift"><option value="">همه</option>{% for s in shifts %}<option value="{{ s.pk }}"{% if filters.shift_id == s.pk %} selected{% endif %}>{{ s.name }}</option>{% endfor %}</select></div>
+    <div class="kh-field"><label for="f-post">پست</label><select id="f-post" name="post"><option value="">همه</option>{% for p in posts %}<option value="{{ p.pk }}"{% if filters.position_id == p.pk %} selected{% endif %}>{{ p.title }} ({{ p.unit.name }})</option>{% endfor %}</select></div>
+    <div class="kh-field"><label for="f-q">نام یا کد</label><input id="f-q" name="q" value="{{ filters.query }}"></div>
+  </div>
+  <label class="kh-check"><input type="checkbox" name="no_superior" value="1"{% if filters.no_superior %} checked{% endif %}> فقط افراد بدون بالادست تعیین‌شده</label>
+  <button class="kh-btn kh-btn--secondary" type="submit">فیلتر</button>
+</form>
+
+<form method="post" class="kh-stack" x-data="{ kind: 'set_superior' }">{% csrf_token %}
+  <section class="kh-card kh-stack" aria-labelledby="ppl-h">
+    <h2 class="kh-section-title" id="ppl-h">افراد ({{ people|length|fa_digits }})</h2>
+    <label class="kh-check"><input type="checkbox" name="all_results" value="1"> انتخاب همه نتایج</label>
+    <div class="kh-stack" style="max-block-size:360px;overflow:auto">
+    {% for p in people %}<label class="kh-check"><input type="checkbox" name="people" value="{{ p.pk }}"> {{ p.full_name }} <span class="kh-muted" dir="ltr">{{ p.employee_code }}</span></label>
+    {% empty %}{% include "components/empty_state.html" with title="فردی با این فیلتر پیدا نشد" %}{% endfor %}
+    </div>
+  </section>
+  <section class="kh-card kh-stack" aria-labelledby="op-h">
+    <h2 class="kh-section-title" id="op-h">عملیات</h2>
+    {% for value, label in kinds %}<label class="kh-check"><input type="radio" name="kind" value="{{ value }}" x-model="kind"{% if forloop.first %} checked{% endif %}> {{ label }}</label>{% endfor %}
+    <div class="kh-field" x-show="kind === 'set_superior' || kind === 'set_shift_supervisor'"><label for="t-person">کد پرسنلی بالادست / سرپرست شیفت</label><input id="t-person" name="target" :disabled="!(kind === 'set_superior' || kind === 'set_shift_supervisor')"></div>
+    <div class="kh-field" x-show="kind === 'set_shift'" style="display:none"><label for="t-shift">شیفت</label><select id="t-shift" name="target" :disabled="kind !== 'set_shift'" disabled>{% for s in shifts %}<option value="{{ s.pk }}">{{ s.name }}</option>{% endfor %}</select></div>
+    <div class="kh-field" x-show="kind === 'move_unit'" style="display:none"><label for="t-post">پست مقصد در واحد دیگر</label><select id="t-post" name="target" :disabled="kind !== 'move_unit'" disabled>{% for p in posts %}<option value="{{ p.pk }}">{{ p.title }} ({{ p.unit.name }})</option>{% endfor %}</select></div>
+    <button class="kh-btn kh-btn--primary kh-btn--main" type="submit">پیش‌نمایش</button>
+  </section>
+</form>
+
+<form method="post" enctype="multipart/form-data" class="kh-card kh-stack">{% csrf_token %}<input type="hidden" name="source" value="file">
+  <h2 class="kh-section-title">راه دوم: فایل Excel</h2>
+  <p class="kh-muted">دو ستون: «کد فرد» و «کد بالادست».</p>
+  <div class="kh-row"><input type="file" name="file" accept=".xlsx,.csv" required><button class="kh-btn kh-btn--secondary" type="submit">پیش‌نمایش</button></div>
+</form>
+
+{% if ops %}
+<section class="kh-stack" aria-labelledby="ops-h"><h2 class="kh-section-title" id="ops-h">عملیات اخیر</h2>
+{% for op in ops %}<div class="kh-card kh-row"><span style="flex:1">{{ op.get_kind_display }} · {{ op.changes|length|fa_digits }} نفر · {{ op.applied_at|jdatetime }}</span>
+  {% if op.undone_at %}{% status_badge "neutral" "برگردانده شد" %}{% elif op.undo_until > now %}<form method="post" action="{% url 'bulk_undo' op.pk %}">{% csrf_token %}<button class="kh-btn kh-btn--secondary" type="submit">برگرداندن</button></form>{% endif %}</div>{% endfor %}
+</section>
+{% endif %}
+{% endblock %}

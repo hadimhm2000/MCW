@@ -1,0 +1,14 @@
+{% extends "base.html" %}{% load fa %}
+{% block title %}نگاشت ستون‌ها{% endblock %}
+{% block header_title %}نگاشت ستون‌ها{% endblock %}
+{% block header_sub %}{{ rows|fa_digits }} ردیف در فایل{% endblock %}
+{% block content %}
+{% if profiles %}<div class="kh-row"><span class="kh-muted">نگاشت‌های ذخیره‌شده:</span>{% for p in profiles %}<a class="kh-btn kh-btn--secondary" href="?profile={{ p.pk }}">{{ p.name }}</a>{% endfor %}</div>{% endif %}
+<div class="kh-scroll"><table class="kh-table"><caption class="kh-muted">نمونه ردیف‌های فایل</caption><thead><tr>{% for h in headers %}<th scope="col">{{ h }}</th>{% endfor %}</tr></thead><tbody>
+{% for row in sample %}<tr>{% for h, v in row.items %}<td>{{ v }}</td>{% endfor %}</tr>{% endfor %}</tbody></table></div>
+<form method="post" class="kh-card kh-stack" novalidate>{% csrf_token %}
+  <p class="kh-muted">برای هر مورد، ستون فایل خودتان را انتخاب کنید. موارد ستاره‌دار لازم‌اند.</p>
+  {% include "components/form_fields.html" %}
+  <button class="kh-btn kh-btn--primary kh-btn--main" type="submit">پیش‌نمایش</button>
+</form>
+{% endblock %}

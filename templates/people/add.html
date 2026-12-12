@@ -1,0 +1,9 @@
+{% extends "base.html" %}{% load fa %}
+{% block title %}افزودن فرد{% endblock %}
+{% block header_title %}افزودن یک نفر{% endblock %}
+{% block content %}
+<form method="post" class="kh-card kh-stack" novalidate>{% csrf_token %}
+  {% include "components/form_fields.html" %}
+  <button class="kh-btn kh-btn--primary kh-btn--main" type="submit">ذخیره</button>
+</form>
+{% endblock %}

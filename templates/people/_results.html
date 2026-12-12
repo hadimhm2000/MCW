@@ -1,0 +1,4 @@
+{% load fa %}<div id="kh-results" class="kh-stack">
+{% for c in results %}<a class="kh-person" href="{% url 'person_profile' c.id %}">{% include "components/avatar.html" with person=c %}<span><strong>{{ c.full_name }}</strong><br><span class="kh-person__meta">{% for p in c.posts %}{{ p.title }} · {{ p.unit }}{% if not forloop.last %}، {% endif %}{% empty %}بدون پست{% endfor %} · <span dir="ltr">{{ c.employee_code }}</span></span></span></a>
+{% empty %}{% if query %}{% include "components/empty_state.html" with title="کسی پیدا نشد" text="نام، کد پرسنلی، عنوان پست یا واحد را امتحان کنید." icon="search" %}{% endif %}{% endfor %}
+</div>

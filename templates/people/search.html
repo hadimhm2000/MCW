@@ -1,0 +1,12 @@
+{% extends "base.html" %}{% load fa %}
+{% block title %}جستجوی همکاران{% endblock %}
+{% block header_title %}جستجوی همکاران{% endblock %}
+{% block content %}
+<form method="get" role="search" class="kh-row">
+  <label class="kh-sr-only" for="q">جستجو</label>
+  <input id="q" type="search" name="q" value="{{ query }}" placeholder="نام، کد پرسنلی، پست یا واحد" style="flex:1" autofocus
+         hx-get="{% url 'people_search' %}" hx-trigger="input changed delay:300ms, search" hx-target="#kh-results" hx-swap="outerHTML">
+  <button class="kh-btn kh-btn--primary" type="submit">{% icon "search" 18 %} جستجو</button>
+</form>
+{% include "people/_results.html" %}
+{% endblock %}

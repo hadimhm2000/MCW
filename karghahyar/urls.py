@@ -4,6 +4,7 @@ from django.urls import path
 
 from core import admin_views, file_views, pwa_views, setup_views
 from core import views as core_views
+from identity import people_views as people
 from org import role_views
 from org import views as org_views
 
@@ -25,6 +26,19 @@ urlpatterns = [
     path("org/positions/new/", role_views.new_role, name="org_role_new"),
     path("org/positions/<int:position_id>/edit/", role_views.edit_role, name="org_role_edit"),
     path("org/import/", org_views.tree_import, name="org_tree_import"),
+    path("me/", people.profile_me, name="profile_me"),
+    path("people/search/", people.people_search, name="people_search"),
+    path("people/<int:person_id>/", people.person_profile, name="person_profile"),
+    path("people/import/", people.people_import, name="people_import"),
+    path("people/import/map/", people.people_import_map, name="people_import_map"),
+    path("people/import/<int:job_id>/", people.people_import_preview, name="people_import_preview"),
+    path("people/import/template.xlsx", people.people_import_template, name="people_import_template"),
+    path("people/add/", people.people_add, name="people_add"),
+    path("people/hr-api/new/", people.hr_api_source, name="hr_api_source_new"),
+    path("people/hr-api/<int:source_id>/", people.hr_api_source, name="hr_api_source_edit"),
+    path("people/bulk/", people.bulk_assign, name="bulk_assign"),
+    path("people/bulk/apply/", people.bulk_apply, name="bulk_apply"),
+    path("people/bulk/<int:op_id>/undo/", people.bulk_undo, name="bulk_undo"),
     path("files/upload", file_views.upload, name="file_upload"),
     path("files/<int:file_id>/", file_views.download, name="file_download"),
     path("files/d/<str:token>/", file_views.signed_download, name="file_signed_download"),

@@ -1,0 +1,17 @@
+{% extends "base.html" %}{% load fa %}
+{% block title %}API منابع انسانی{% endblock %}
+{% block header_title %}اتصال API منابع انسانی{% endblock %}
+{% block content %}
+<a class="kh-btn kh-btn--secondary" href="{% url 'people_import' %}">بازگشت</a>
+<form method="post" class="kh-card kh-stack" novalidate>{% csrf_token %}
+  {% include "components/form_fields.html" %}
+  <button class="kh-btn kh-btn--primary kh-btn--main" type="submit">ذخیره</button>
+</form>
+{% if source %}
+<form method="post" class="kh-card kh-stack">{% csrf_token %}<input type="hidden" name="action" value="preview">
+  <h2 class="kh-section-title">همگام‌سازی دستی</h2>
+  <label class="kh-check"><input type="checkbox" name="deactivate_missing" value="1"> افرادی که در پاسخ API نیستند غیرفعال شوند</label>
+  <button class="kh-btn kh-btn--secondary" type="submit">دریافت و پیش‌نمایش</button>
+</form>
+{% endif %}
+{% endblock %}

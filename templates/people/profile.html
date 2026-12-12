@@ -1,0 +1,33 @@
+{% extends "base.html" %}{% load fa %}
+{% block title %}{{ card.full_name }}{% endblock %}
+{% block header_title %}{% if is_me %}پروفایل من{% else %}پروفایل{% endif %}{% endblock %}
+{% block content %}
+<section class="kh-card kh-stack" style="align-items:center;text-align:center">
+  <span class="kh-avatar kh-avatar--lg" aria-hidden="true">{% if card.photo_file_id %}<img src="{% url 'file_download' card.photo_file_id %}" alt="">{% else %}{{ card.initials }}{% endif %}</span>
+  <h1 class="kh-section-title" style="justify-content:center">{{ card.full_name }}</h1>
+  <div class="kh-muted">کد پرسنلی: <span dir="ltr">{{ card.employee_code|fa_digits }}</span></div>
+  {% if card.status != "active" %}{% status_badge "neutral" "غیرفعال" %}{% endif %}
+</section>
+<section class="kh-card kh-stack" aria-label="اطلاعات">
+  {% for p in card.posts %}<div class="kh-row"><span class="kh-muted">{% if p.is_primary %}پست{% else %}پست دیگر{% endif %}</span><strong>{{ p.title }}</strong><span class="kh-muted">{{ p.unit }}</span></div>{% empty %}<div class="kh-muted">بدون پست</div>{% endfor %}
+  <div class="kh-row"><span class="kh-muted">شیفت</span><span>{{ card.shift_name|default:"—" }}</span></div>
+  <div class="kh-row"><span class="kh-muted">بالادست</span><span>{{ card.superior|default:"—" }}</span></div>
+  <div class="kh-row"><span class="kh-muted">شماره تماس</span>{% if card.phone %}<span dir="ltr">{{ card.phone|fa_digits }}</span>{% else %}<span class="kh-muted">فقط برای زنجیره بالادست و همکاران</span>{% endif %}</div>
+</section>
+{% if card.phone and not is_me %}<a class="kh-btn kh-btn--primary kh-btn--main" href="tel:{{ card.phone }}">{% icon "phone" 20 %} تماس</a>{% endif %}
+{% if is_me %}
+<form method="post" enctype="multipart/form-data" class="kh-card kh-stack">{% csrf_token %}<input type="hidden" name="action" value="photo">
+  <h2 class="kh-section-title">عکس پروفایل</h2>
+  <div class="kh-row"><input type="file" name="photo" accept="image/*" required><button class="kh-btn kh-btn--secondary" type="submit">بارگذاری</button></div>
+</form>
+<div class="kh-row"><a class="kh-btn kh-btn--secondary" href="/security/">تنظیمات امنیتی من</a></div>
+{% endif %}
+{% if can_manage %}
+<form method="post" class="kh-card kh-stack">{% csrf_token %}<input type="hidden" name="action" value="phone_visibility">
+  <h2 class="kh-section-title">نمایش شماره تماس</h2>
+  <label class="kh-check"><input type="radio" name="phone_visibility" value="all"{% if card.phone_visibility == "all" %} checked{% endif %}> همه همکاران</label>
+  <label class="kh-check"><input type="radio" name="phone_visibility" value="chain"{% if card.phone_visibility == "chain" %} checked{% endif %}> فقط زنجیره بالادست و همکاران من</label>
+  <button class="kh-btn kh-btn--secondary" type="submit">ذخیره</button>
+</form>
+{% endif %}
+{% endblock %}

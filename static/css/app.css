@@ -110,3 +110,9 @@ a { color: var(--kh-link); }
 .kh-tn__btn { min-block-size: 44px; padding: 0 12px; border: 1px solid var(--kh-field-border); border-radius: 8px; background: var(--kh-card); color: var(--kh-text);
   font: inherit; font-size: .8125rem; font-weight: 700; display: inline-flex; align-items: center; justify-content: center; text-decoration: none; }
 .kh-tn__btn--icon { inline-size: 44px; padding: 0; flex: none; }
+.kh-icon-btn { inline-size: var(--kh-touch); block-size: var(--kh-touch); display: inline-flex; align-items: center; justify-content: center; border-radius: 50%; color: inherit; }
+.kh-icon-btn:hover { background: rgb(255 255 255 / .12); }
+.kh-avatar--lg { inline-size: 96px; block-size: 96px; font-size: 2rem; }
+.kh-person { display: flex; gap: 12px; align-items: center; padding: 10px 12px; background: var(--kh-card); border: 1px solid var(--kh-line); border-radius: var(--kh-radius-sm); color: inherit; text-decoration: none; }
+.kh-person__meta { font-size: .8125rem; color: var(--kh-muted); }
+.kh-scroll { overflow-x: auto; }

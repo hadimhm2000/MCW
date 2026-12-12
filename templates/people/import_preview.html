@@ -1,0 +1,29 @@
+{% extends "base.html" %}{% load fa %}
+{% block title %}پیش‌نمایش ورود افراد{% endblock %}
+{% block header_title %}پیش‌نمایش ورود افراد{% endblock %}
+{% block header_sub %}{{ job.get_source_display }} · {{ job.get_status_display }}{% endblock %}
+{% block content %}
+<div class="kh-grid-2">
+  <div class="kh-card"><strong>{{ stats.create|default:0|fa_digits }}</strong> جدید</div>
+  <div class="kh-card"><strong>{{ stats.update|default:0|fa_digits }}</strong> تغییرکرده</div>
+  <div class="kh-card"><strong>{{ stats.duplicate|default:0|fa_digits }}</strong> تکراری</div>
+  <div class="kh-card"><strong>{{ stats.error|default:0|fa_digits }}</strong> خطادار</div>
+</div>
+<p class="kh-muted">{{ stats.skip|default:0|fa_digits }} نفر بدون تغییر{% if stats.missing %} · {{ stats.missing|length|fa_digits }} نفر در منبع نیستند و غیرفعال می‌شوند{% endif %}</p>
+{% if stats.result %}<div class="kh-alert kh-alert--ok" role="status">{% icon "check" 18 %}اعمال شد: {{ stats.result.created|fa_digits }} نفر اضافه، {{ stats.result.updated|fa_digits }} نفر به‌روز، {{ stats.result.deactivated|fa_digits }} نفر غیرفعال، {{ stats.result.failed|fa_digits }} ردیف ناموفق.</div>{% endif %}
+{% if no_post %}<section class="kh-card kh-stack"><h2 class="kh-section-title">بدون پست ({{ no_post|length|fa_digits }})</h2>
+  <p class="kh-muted">عنوان پست این افراد در درخت پیدا نشد؛ بعد از ورود در فهرست «افراد بدون پست» می‌مانند تا پستشان را تعیین کنید.</p>
+  <p dir="ltr">{{ no_post|join:", " }}</p></section>{% endif %}
+{% if problem_rows %}
+<section class="kh-stack" aria-labelledby="pr-h"><h2 class="kh-section-title" id="pr-h">ردیف‌های ناموفق</h2>
+<table class="kh-table"><thead><tr><th scope="col">ردیف</th><th scope="col">کد پرسنلی</th><th scope="col">علت</th></tr></thead><tbody>
+{% for r in problem_rows %}<tr><td>{{ r.row_number|fa_digits }}</td><td dir="ltr">{{ r.raw.employee_code }}</td><td>{% if r.action == "duplicate" %}{% status_badge "warn" "تکراری" %}{% else %}{% status_badge "urgent" "خطا" %}{% endif %} {{ r.error_text }}</td></tr>{% endfor %}
+</tbody></table></section>
+{% endif %}
+{% if job.status == "preview" %}
+<form method="post" class="kh-row">{% csrf_token %}
+  <button class="kh-btn kh-btn--primary kh-btn--main" type="submit" name="action" value="apply" style="flex:1">تأیید و اعمال</button>
+  <button class="kh-btn kh-btn--secondary kh-btn--main" type="submit" name="action" value="cancel">لغو</button>
+</form>
+{% else %}<a class="kh-btn kh-btn--secondary" href="{% url 'people_import' %}">بازگشت</a>{% endif %}
+{% endblock %}

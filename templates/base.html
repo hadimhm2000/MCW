@@ -23,7 +23,7 @@
       <div>{% block header_title %}{% if request.person %}سلام، {{ request.person.full_name }}{% else %}کارگاه‌یار{% endif %}{% endblock %}</div>
       <div class="kh-header__sub">{% block header_sub %}{{ kh.today }}{% endblock %}</div>
     </div>
-    {% block header_actions %}{% endblock %}
+    {% block header_actions %}{% if request.person %}<a class="kh-icon-btn" href="/people/search/" aria-label="جستجوی همکاران">{% icon "search" 24 %}</a>{% endif %}{% endblock %}
   </header>
   {% endblock %}
   <main class="kh-main" id="main">

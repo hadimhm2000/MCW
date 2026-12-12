@@ -1,0 +1,18 @@
+{% extends "base.html" %}{% load fa %}
+{% block title %}پیش‌نمایش تخصیص گروهی{% endblock %}
+{% block header_title %}پیش‌نمایش پیش از اعمال{% endblock %}
+{% block content %}
+<section class="kh-card kh-stack">
+  {% for from, to, n in preview.summary %}<p><strong>{{ n|fa_digits }} نفر</strong> از {{ from }} به {{ to }} منتقل می‌شوند.</p>{% empty %}<p>هیچ ردیف قابل اعمالی وجود ندارد.</p>{% endfor %}
+</section>
+{% if preview.errors %}
+<section class="kh-stack" aria-labelledby="er-h"><h2 class="kh-section-title" id="er-h">خطاها ({{ preview.errors|length|fa_digits }})</h2>
+<table class="kh-table"><thead><tr><th scope="col">فرد</th><th scope="col">علت</th></tr></thead><tbody>
+{% for i in preview.errors %}<tr><td>{{ i.person.full_name }} <span dir="ltr" class="kh-muted">{{ i.person.employee_code }}</span></td><td>{% status_badge "urgent" "خطا" %} {{ i.error }}</td></tr>{% endfor %}
+</tbody></table></section>
+{% endif %}
+<form method="post" action="{% url 'bulk_apply' %}" class="kh-row">{% csrf_token %}
+  {% if preview.ok_items %}<button class="kh-btn kh-btn--primary kh-btn--main" type="submit" style="flex:1">اعمال روی {{ preview.ok_items|length|fa_digits }} نفر</button>{% endif %}
+  <a class="kh-btn kh-btn--secondary kh-btn--main" href="{% url 'bulk_assign' %}">انصراف</a>
+</form>
+{% endblock %}

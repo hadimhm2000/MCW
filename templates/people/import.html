@@ -1,0 +1,38 @@
+{% extends "base.html" %}{% load fa %}
+{% block title %}ورود افراد{% endblock %}
+{% block header_title %}ورود افراد از منابع انسانی{% endblock %}
+{% block content %}
+<div class="kh-row">
+  <a class="kh-btn kh-btn--secondary" href="{% url 'people_add' %}">{% icon "plus" 18 %} افزودن یک نفر</a>
+  <a class="kh-btn kh-btn--secondary" href="{% url 'people_import_template' %}">دریافت فایل Excel خام</a>
+  <a class="kh-btn kh-btn--secondary" href="{% url 'hr_api_source_new' %}">اتصال API منابع انسانی</a>
+</div>
+<section class="kh-card kh-stack" aria-labelledby="f-h">
+  <h2 class="kh-section-title" id="f-h">بارگذاری فایل (Excel یا CSV)</h2>
+  <p class="kh-muted">فایل خود کارخانه را بارگذاری کنید؛ در مرحله بعد ستون‌ها را نگاشت می‌کنید. هیچ چیز قبل از تأیید نهایی اعمال نمی‌شود.</p>
+  <form method="post" enctype="multipart/form-data" class="kh-row">{% csrf_token %}
+    <input type="file" name="file" accept=".xlsx,.csv,text/csv" required>
+    <button class="kh-btn kh-btn--primary" type="submit">ادامه</button>
+  </form>
+</section>
+{% if sources %}
+<section class="kh-card kh-stack" aria-labelledby="api-h">
+  <h2 class="kh-section-title" id="api-h">منابع API</h2>
+  {% for s in sources %}<a href="{% url 'hr_api_source_edit' s.pk %}">{{ s.name }}</a>{% endfor %}
+</section>
+{% endif %}
+{% if without_post %}
+<section class="kh-card kh-stack" aria-labelledby="np-h">
+  <h2 class="kh-section-title" id="np-h">افراد بدون پست ({{ without_post|length|fa_digits }})</h2>
+  {% for p in without_post %}<div class="kh-row"><a href="{% url 'person_profile' p.pk %}" style="flex:1">{{ p.full_name }} <span class="kh-muted" dir="ltr">{{ p.employee_code }}</span></a><a class="kh-btn kh-btn--secondary" href="/org/positions/new/">ساخت پست</a></div>{% endfor %}
+</section>
+{% endif %}
+{% if jobs %}
+<section class="kh-stack" aria-labelledby="j-h">
+  <h2 class="kh-section-title" id="j-h">آخرین ورودها</h2>
+  <table class="kh-table"><thead><tr><th scope="col">زمان</th><th scope="col">منبع</th><th scope="col">وضعیت</th><th scope="col">جدید</th><th scope="col">خطا</th></tr></thead><tbody>
+  {% for j in jobs %}<tr><td><a href="{% url 'people_import_preview' j.pk %}">{{ j.created_at|jdatetime }}</a></td><td>{{ j.get_source_display }}</td><td>{{ j.get_status_display }}</td><td>{{ j.stats.create|default:0|fa_digits }}</td><td>{{ j.stats.error|default:0|fa_digits }}</td></tr>{% endfor %}
+  </tbody></table>
+</section>
+{% endif %}
+{% endblock %}

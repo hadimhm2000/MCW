@@ -195,3 +195,11 @@ LOGGING: dict[str, Any] = {
     "handlers": {"console": {"class": "logging.StreamHandler", "formatter": "plain"}},
     "root": {"handlers": ["console"], "level": env.str("LOG_LEVEL", default="INFO")},
 }
+
+# Periodic jobs (celery beat). Times that matter to the business come from the settings table.
+from celery.schedules import crontab  # noqa: E402
+
+CELERY_BEAT_SCHEDULE = {
+    "purge-expired-files": {"task": "core.tasks.purge_expired_files", "schedule": crontab(minute=30, hour=3)},
+    "hr-sync": {"task": "identity.tasks.sync_hr_sources", "schedule": crontab(minute=5)},
+}

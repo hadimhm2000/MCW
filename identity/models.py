@@ -171,6 +171,9 @@ class LoginSession(models.Model):
     end_reason = models.CharField(max_length=30, blank=True)
     trusted_until = models.DateTimeField(null=True, blank=True)
     is_kiosk = models.BooleanField(default=False)
+    mfa_at = models.DateTimeField(
+        null=True, blank=True, help_text="When the second factor was passed in this session."
+    )
 
     class Meta:
         db_table = "sessions"
