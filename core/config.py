@@ -83,6 +83,15 @@ def get_int(key: str) -> int:
     return int(get_setting(key))
 
 
+def get_dict(key: str) -> dict[str, Any]:
+    """A dict setting merged over its declared default, so new fields get their default value."""
+    default = dict(_definition(key).default or {})
+    stored = get_setting(key)
+    if isinstance(stored, dict):
+        default.update(stored)
+    return default
+
+
 @transaction.atomic
 def set_setting(key: str, value: Any, *, actor: Person | None, scope: str = "global") -> Any:
     """Validate and store a value, writing a before/after audit event."""

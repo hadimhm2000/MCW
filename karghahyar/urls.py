@@ -8,6 +8,7 @@ from identity import auth_views, invite_views
 from identity import people_views as people
 from org import role_views
 from org import views as org_views
+from work import admin_views as work_admin
 
 urlpatterns = [
     path("", pwa_views.home, name="home"),
@@ -22,6 +23,16 @@ urlpatterns = [
     path("admin/holidays/", admin_views.holidays, name="holidays"),
     path("admin/config/", admin_views.config_import, name="config_import"),
     path("admin/config/export/", admin_views.config_export, name="config_export"),
+    path("admin/request-types/", work_admin.type_list, name="request_types"),
+    path("admin/request-types/new/", work_admin.type_edit, name="request_type_new"),
+    path("admin/request-types/<int:type_id>/", work_admin.type_edit, name="request_type_edit"),
+    path("admin/request-types/import/", work_admin.type_import, name="request_types_import"),
+    path("admin/request-types/export.<str:fmt>", work_admin.type_export, name="request_types_export"),
+    path("admin/home-buttons/", work_admin.home_buttons, name="home_buttons"),
+    path("admin/home-buttons/<int:position_id>/", work_admin.home_buttons_edit, name="home_buttons_edit"),
+    path(
+        "admin/home-buttons/<int:position_id>/copy/", work_admin.home_buttons_copy, name="home_buttons_copy"
+    ),
     path("org/", org_views.org_tree, name="org_tree"),
     path("org/export/", org_views.tree_export, name="org_tree_export"),
     path("org/positions/new/", role_views.new_role, name="org_role_new"),

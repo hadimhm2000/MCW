@@ -1,0 +1,11 @@
+{% extends "base.html" %}{% load fa %}
+{% block title %}{% if rtype %}ویرایش نوع درخواست{% else %}نوع درخواست تازه{% endif %}{% endblock %}
+{% block header_title %}{% if rtype %}ویرایش «{{ rtype.name }}»{% else %}نوع درخواست تازه{% endif %}{% endblock %}
+{% block content %}
+<a class="kh-btn kh-btn--secondary" href="{% url 'request_types' %}">بازگشت به فهرست</a>
+<form method="post" class="kh-card kh-stack" novalidate>{% csrf_token %}
+  {% include "components/form_fields.html" %}
+  <p class="kh-muted">موعد خالی یعنی مقدار پیش‌فرض تنظیمات («موعد پیش‌فرض کار»). نوعی مثل «گزارش حادثه» می‌تواند بدون تأیید سرپرست مستقیم ارجاع شود.</p>
+  <div class="kh-row"><button class="kh-btn kh-btn--primary kh-btn--main" type="submit">ذخیره</button></div>
+</form>
+{% endblock %}

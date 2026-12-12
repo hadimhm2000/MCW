@@ -40,7 +40,7 @@ if TYPE_CHECKING:
     from identity.models import Person
 
 FORMAT = "karghahyar-config"
-SECTIONS = ("templates", "shifts", "units", "positions", "settings", "holidays")
+SECTIONS = ("templates", "shifts", "units", "request_types", "positions", "settings", "holidays")
 
 
 class ConfigError(ValueError):
@@ -122,6 +122,7 @@ def validate_config(data: Any) -> list[str]:
         if unit["key"] in unit_keys:
             errors.append(f"کلید تکراری واحد: {unit['key']}.")
         unit_keys.add(unit["key"])
+    type_codes = _validate_request_types(data.get("request_types", []), unit_keys, errors)
     pos_keys: set[str] = set()
     for pos in data.get("positions", []):
         title = pos.get("title", "")
@@ -141,6 +142,9 @@ def validate_config(data: Any) -> list[str]:
             errors.append(f"پست «{title}» بالادست ندارد (فقط هیئت مدیره بدون بالادست است).")
         if parent is not None and parent not in pos_keys:
             errors.append(f"بالادست «{parent}» برای «{title}» پیش از آن تعریف نشده است.")
+        for code in pos.get("home_buttons", []) or []:
+            if code not in type_codes:
+                errors.append(f"دکمه «{code}» برای «{title}» نوع درخواست تعریف‌شده‌ای نیست.")
         pos_keys.add(pos["key"])
     for shift in data.get("shifts", []):
         if not shift.get("name"):
@@ -159,6 +163,29 @@ def validate_config(data: Any) -> list[str]:
         except ValueError:
             errors.append(f"تاریخ تعطیل نامعتبر: {holiday.get('date')}.")
     return errors
+
+
+def _validate_request_types(items: list[Any], unit_keys: set[str], errors: list[str]) -> set[str]:
+    """Check the request_types section; returns every code a home button may refer to."""
+    from work.models import Priority, RequestType
+    from work.request_types import CODE_RE
+
+    codes = set(RequestType.objects.values_list("code", flat=True))
+    for item in items:
+        code = str(item.get("code", ""))
+        if not CODE_RE.match(code) or not item.get("name"):
+            errors.append(f"نوع درخواست «{code or item.get('name', '')}» کد یا عنوان معتبر ندارد.")
+            continue
+        if item.get("responder_unit") and item["responder_unit"] not in unit_keys:
+            errors.append(f"واحد پاسخگوی «{item['name']}» تعریف نشده است.")
+        if item.get("default_priority", "normal") not in Priority.values:
+            errors.append(f"اولویت نامعتبر برای «{item['name']}».")
+        for prio in Priority.values:
+            value = item.get(f"due_{prio}")
+            if value not in (None, "") and not (isinstance(value, int | float) and 0 < value <= 720):
+                errors.append(f"موعد {prio} برای «{item['name']}» نامعتبر است.")
+        codes.add(code)
+    return codes
 
 
 # --- plan / apply --------------------------------------------------------------------
@@ -238,6 +265,8 @@ def _run(data: dict[str, Any], *, actor: Person | None, apply: bool) -> Plan:
             else None
         )
 
+    _run_request_types(data.get("request_types", []), unit_map, plan, actor=actor, apply=apply)
+
     templates = {t.code: t for t in PermissionTemplate.objects.all()}
     pos_map: dict[str, Position | None] = {}
     for pos in data.get("positions", []):
@@ -289,6 +318,40 @@ def _run(data: dict[str, Any], *, actor: Person | None, apply: bool) -> Plan:
             new_holiday = Holiday.objects.create(date=day, title=str(holiday.get("title", ""))[:200])
             log_event("holiday.created", actor=actor, obj=new_holiday, after={"date": str(day)})
     return plan
+
+
+def _run_request_types(
+    items: list[Any], unit_map: dict[str, Unit | None], plan: Plan, *, actor: Person | None, apply: bool
+) -> None:
+    from work.models import RequestType
+    from work.request_types import save_type
+
+    for item in items:
+        if RequestType.objects.filter(code=item["code"]).exists():
+            plan.existing.append(f"نوع درخواست: {item['name']}")
+            continue
+        plan.create.append(f"نوع درخواست: {item['name']}")
+        if not apply:
+            continue
+        due = {p: float(item[f"due_{p}"]) for p in ("urgent", "important", "normal") if item.get(f"due_{p}")}
+        save_type(
+            actor=actor,
+            clean={
+                "code": item["code"],
+                "name": str(item["name"])[:120],
+                "icon": item.get("icon") or "file-text",
+                "responder_unit": unit_map.get(item["responder_unit"])
+                if item.get("responder_unit")
+                else None,
+                "due_hours": due,
+                "default_priority": item.get("default_priority", "normal"),
+                "needs_supervisor_approval": bool(item.get("needs_supervisor_approval", True)),
+                "big_button": bool(item.get("big_button", True)),
+                "button_style": item.get("button_style") or "default",
+                "action": item.get("action") or "request",
+                "sort_order": int(item.get("sort_order", 0) or 0),
+            },
+        )
 
 
 def plan_config(data: dict[str, Any]) -> Plan:
@@ -351,6 +414,24 @@ def export_config() -> dict[str, Any]:
     for p in positions:
         add_pos(p)
 
+    from work.models import RequestType
+
+    request_types = [
+        {
+            "code": t.code,
+            "name": t.name,
+            "icon": t.icon,
+            "responder_unit": unit_keys.get(t.responder_unit_id) if t.responder_unit_id else None,
+            "default_priority": t.default_priority,
+            "needs_supervisor_approval": t.needs_supervisor_approval,
+            "big_button": t.big_button,
+            "button_style": t.button_style,
+            "action": t.action,
+            "sort_order": t.sort_order,
+            **{f"due_{p}": (t.due_hours or {}).get(p) for p in ("urgent", "important", "normal")},
+        }
+        for t in RequestType.objects.filter(status="active").order_by("sort_order", "id")
+    ]
     templates = []
     for tpl in PermissionTemplate.objects.filter(is_system=False, status="active").order_by("id"):
         keys = sorted(tpl.permissions.values_list("key", flat=True))
@@ -382,6 +463,7 @@ def export_config() -> dict[str, Any]:
             }
             for u in ordered_units
         ],
+        "request_types": request_types,
         "positions": [
             {
                 "key": f"p{p.pk}",
@@ -426,10 +508,31 @@ _XLSX_COLUMNS: dict[str, list[str]] = {
         "home_buttons",
         "sort_order",
     ],
+    "request_types": [
+        "code",
+        "name",
+        "icon",
+        "responder_unit",
+        "default_priority",
+        "needs_supervisor_approval",
+        "big_button",
+        "button_style",
+        "action",
+        "sort_order",
+        "due_urgent",
+        "due_important",
+        "due_normal",
+    ],
     "holidays": ["date", "title"],
 }
 _LIST_COLUMNS = {"permissions", "home_buttons"}
-_BOOL_COLUMNS = {"crosses_midnight", "is_board", "is_shift_position"}
+_BOOL_COLUMNS = {
+    "crosses_midnight",
+    "is_board",
+    "is_shift_position",
+    "needs_supervisor_approval",
+    "big_button",
+}
 
 
 def config_to_xlsx(data: dict[str, Any]) -> bytes:
@@ -485,11 +588,12 @@ def xlsx_to_config(content: bytes) -> dict[str, Any]:
                     row[col] = [x.strip() for x in str(row[col] or "").split(",") if x.strip()]
                 for col in _BOOL_COLUMNS & row.keys():
                     row[col] = str(row[col]).strip().lower() in {"1", "true", "yes", "بله"}
-                for col in ("key", "parent", "unit", "date", "start_time", "end_time"):
+                for col in ("key", "parent", "unit", "date", "start_time", "end_time", "responder_unit"):
                     if col in row and row[col] is not None:
                         row[col] = str(row[col])
-                if "parent" in row and row["parent"] in ("", "None"):
-                    row["parent"] = None
+                for col in ("parent", "responder_unit"):
+                    if col in row and row[col] in ("", "None"):
+                        row[col] = None
                 rows.append(row)
         data[section] = rows
     if "settings" in wb.sheetnames:

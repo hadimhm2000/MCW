@@ -7,6 +7,7 @@ rules below come from section 15 of the map (docs/common/map_02_access_templates
 
 from __future__ import annotations
 
+import csv
 import json
 import re
 from pathlib import Path
@@ -15,6 +16,7 @@ from typing import Any
 ROOT = Path(__file__).resolve().parents[2]
 SOURCE = ROOT / "docs" / "ui" / "org_tree_original_reference.html"
 TARGET = Path(__file__).resolve().parent / "pack.json"
+REQUEST_TYPES = Path(__file__).resolve().parent / "request_types.csv"
 
 GROUP_NODES = {"ستاد مدیرعامل"}  # a grouping of posts, not a post itself
 SHIFT_SUBTREES = {"مدیر تولید", "مدیر نگهداری و تعمیرات"}
@@ -119,6 +121,7 @@ def build() -> dict[str, Any]:
     )
     return {
         "format": "karghahyar-config",
+        "request_types": request_types(units, positions),
         "version": 1,
         "name": "tile_factory",
         "title": "نمونه کارخانه کاشی",
@@ -142,6 +145,41 @@ def build() -> dict[str, Any]:
         "settings": {},
         "holidays": [],
     }
+
+
+def _loose(text: str) -> str:
+    return re.sub(r"[\W_]+", "", text.replace("ي", "ی").replace("ك", "ک"))
+
+
+def request_types(units: list[dict[str, Any]], positions: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    """Suggested request types from request_types.csv; the responding post's unit becomes the responder."""
+    by_title = {_loose(p["title"]): p["unit"] for p in positions}
+    by_unit = {_loose(u["name"]): u["key"] for u in units}
+    result = []
+    with REQUEST_TYPES.open(encoding="utf-8") as handle:
+        for order, row in enumerate(csv.DictReader(handle), start=1):
+            responder = row["responding_unit_fa"].strip()
+            unit_key = by_title.get(_loose(responder)) or by_unit.get(_loose(responder)) if responder else None
+            if responder and unit_key is None:
+                raise SystemExit(f"Responding unit not found: {responder}")
+            result.append(
+                {
+                    "code": row["code"],
+                    "name": row["title_fa"],
+                    "icon": row["icon"],
+                    "responder_unit": unit_key,
+                    "default_priority": row["default_priority"],
+                    "needs_supervisor_approval": row["needs_approval"] == "yes",
+                    "big_button": True,
+                    "button_style": "danger" if row["default_priority"] == "urgent" else "default",
+                    "action": "forms" if row["code"] == "other_request" else "request",
+                    "sort_order": order,
+                    "due_urgent": float(row["due_urgent_hours"]),
+                    "due_important": float(row["due_important_hours"]),
+                    "due_normal": float(row["due_normal_hours"]),
+                }
+            )
+    return result
 
 
 if __name__ == "__main__":

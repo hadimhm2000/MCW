@@ -1,0 +1,13 @@
+{% extends "base.html" %}{% load fa %}
+{% block title %}دکمه‌های صفحه اصلی{% endblock %}
+{% block header_title %}دکمه‌های صفحه اصلی هر پست{% endblock %}
+{% block content %}
+{% if not has_types %}
+{% include "components/empty_state.html" with icon="file-text" title="ابتدا نوع درخواست بسازید" text="دکمه‌های بزرگ صفحه اصلی از «انواع درخواست» ساخته می‌شوند." action_label="انواع درخواست" action_href="/admin/request-types/" %}
+{% else %}
+<form method="get" class="kh-row" role="search"><input class="kh-input" type="search" name="q" value="{{ q }}" placeholder="جستجوی پست یا واحد" aria-label="جستجوی پست یا واحد"><button class="kh-btn kh-btn--secondary" type="submit">{% icon "search" 20 %}جستجو</button></form>
+<table class="kh-table"><thead><tr><th scope="col">پست</th><th scope="col">واحد</th><th scope="col">دکمه‌ها</th><th scope="col"><span class="kh-sr-only">ویرایش</span></th></tr></thead><tbody>
+{% for p in rows %}<tr><td>{{ p.title }}</td><td>{{ p.unit.name }}</td><td>{% for code in p.home_buttons %}{% with n=names|get_item:code %}<span class="kh-badge kh-badge--neutral">{{ n|default:code }}</span> {% endwith %}{% empty %}<span class="kh-muted">بدون دکمه</span>{% endfor %}</td><td><a class="kh-btn kh-btn--secondary" href="{% url 'home_buttons_edit' p.pk %}">ویرایش</a></td></tr>{% endfor %}
+</tbody></table>
+{% endif %}
+{% endblock %}

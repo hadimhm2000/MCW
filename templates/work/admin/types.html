@@ -1,0 +1,42 @@
+{% extends "base.html" %}{% load fa %}
+{% block title %}انواع درخواست{% endblock %}
+{% block header_title %}انواع درخواست{% endblock %}
+{% block content %}
+<div class="kh-row">
+  <a class="kh-btn kh-btn--primary" href="{% url 'request_type_new' %}">{% icon "plus" 20 %}نوع تازه</a>
+  <a class="kh-btn kh-btn--secondary" href="{% url 'request_types_import' %}">{% icon "upload" 20 %}ورود از فایل</a>
+  {% if types %}<a class="kh-btn kh-btn--secondary" href="{% url 'request_types_export' 'xlsx' %}">{% icon "download" 20 %}خروجی Excel</a>
+  <a class="kh-btn kh-btn--secondary" href="{% url 'request_types_export' 'csv' %}">خروجی CSV</a>{% endif %}
+  <a class="kh-btn kh-btn--ghost" href="{% url 'home_buttons' %}">دکمه‌های صفحه اصلی هر پست</a>
+</div>
+{% if types %}
+<table class="kh-table">
+  <thead><tr><th scope="col">ترتیب</th><th scope="col">نوع درخواست</th><th scope="col">واحد پاسخگو</th><th scope="col">موعد (فوری / مهم / عادی)</th><th scope="col">تأیید سرپرست</th><th scope="col">وضعیت</th><th scope="col"><span class="kh-sr-only">کارها</span></th></tr></thead>
+  <tbody>
+  {% for t in types %}
+  <tr>
+    <td>
+      <form method="post" class="kh-row">{% csrf_token %}<input type="hidden" name="type_id" value="{{ t.pk }}">
+        <button class="kh-icon-btn" name="action" value="up" aria-label="بالاتر"{% if forloop.first %} disabled{% endif %}>{% icon "arrow-up" 18 %}</button>
+        <button class="kh-icon-btn" name="action" value="down" aria-label="پایین‌تر"{% if forloop.last %} disabled{% endif %}>{% icon "arrow-down" 18 %}</button>
+      </form>
+    </td>
+    <td><span class="kh-row">{% icon t.icon 22 %}<strong>{{ t.name }}</strong></span><div class="kh-muted" dir="ltr">{{ t.code }}</div>{% if t.button_style == "danger" %}{% include "components/status_badge.html" with kind="urgent" icon_name="alert" text="دکمه قرمز" %}{% endif %}</td>
+    <td>{{ t.responder_unit.name|default:"—" }}</td>
+    <td>{% with d=t.due_hours %}{{ d.urgent|default:defaults.urgent|num }} / {{ d.important|default:defaults.important|num }} / {{ d.normal|default:defaults.normal|num }}{% endwith %}</td>
+    <td>{% if t.needs_supervisor_approval %}{% include "components/status_badge.html" with kind="ok" icon_name="check" text="دارد" %}{% else %}{% include "components/status_badge.html" with kind="warn" icon_name="alert" text="بدون تأیید" %}{% endif %}</td>
+    <td>{% if t.status == "active" %}{% include "components/status_badge.html" with kind="ok" icon_name="check" text="فعال" %}{% else %}{% include "components/status_badge.html" with kind="neutral" icon_name="x" text="غیرفعال" %}{% endif %}</td>
+    <td class="kh-row">
+      <a class="kh-btn kh-btn--secondary" href="{% url 'request_type_edit' t.pk %}">ویرایش</a>
+      <form method="post">{% csrf_token %}<input type="hidden" name="type_id" value="{{ t.pk }}">
+        {% if t.status == "active" %}<button class="kh-btn kh-btn--ghost" name="action" value="disable">غیرفعال کردن</button>{% else %}<button class="kh-btn kh-btn--ghost" name="action" value="enable">فعال کردن</button>{% endif %}
+      </form>
+    </td>
+  </tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% else %}
+{% include "components/empty_state.html" with icon="file-text" title="هنوز هیچ نوع درخواستی تعریف نشده است" text="نوع درخواست همان دکمه‌های بزرگ صفحه اصلی است (مثل «درخواست تعمیر»). با «نوع تازه» اولین نوع را بسازید، یا فهرست آماده را از فایل CSV/Excel یا بسته نمونه (تنظیمات › پیکربندی) وارد کنید. بعد برای هر پست دکمه‌هایش را انتخاب کنید." action_label="ساخت اولین نوع درخواست" action_href="/admin/request-types/new/" %}
+{% endif %}
+{% endblock %}

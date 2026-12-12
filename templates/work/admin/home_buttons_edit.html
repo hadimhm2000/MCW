@@ -1,0 +1,24 @@
+{% extends "base.html" %}{% load fa %}
+{% block title %}دکمه‌های {{ position.title }}{% endblock %}
+{% block header_title %}دکمه‌های «{{ position.title }}»{% endblock %}
+{% block content %}
+<a class="kh-btn kh-btn--secondary" href="{% url 'home_buttons' %}">بازگشت</a>
+<form method="post" class="kh-card kh-stack">{% csrf_token %}
+  <p class="kh-muted">به همین ترتیب در صفحه اصلی دیده می‌شوند. خانه خالی یعنی بدون دکمه.</p>
+  {% if error %}<div class="kh-alert kh-alert--error" role="alert">{{ error }}</div>{% endif %}
+  {% for code in slots %}
+  <div class="kh-field"><label for="slot{{ forloop.counter0 }}">دکمه {{ forloop.counter|fa_digits }}</label>
+    <select id="slot{{ forloop.counter0 }}" name="slot{{ forloop.counter0 }}"><option value="">—</option>{% for t in types %}<option value="{{ t.code }}"{% if t.code == code %} selected{% endif %}>{{ t.name }}</option>{% endfor %}</select>
+  </div>
+  {% endfor %}
+  <button class="kh-btn kh-btn--primary kh-btn--main" type="submit">ذخیره</button>
+</form>
+<form method="post" action="{% url 'home_buttons_copy' position.pk %}" class="kh-card kh-stack" aria-labelledby="h-copy">{% csrf_token %}
+  <h2 class="kh-section-title" id="h-copy">رونوشت همین دکمه‌ها روی پست‌های دیگر</h2>
+  <label class="kh-check"><input type="checkbox" name="same_template" value="1"> همه پست‌های هم‌قالب «{{ position.template.name }}»</label>
+  <details><summary>انتخاب پست‌ها</summary>
+    <div class="kh-stack">{% for p in others %}<label class="kh-check"><input type="checkbox" name="targets" value="{{ p.pk }}"> {{ p.title }} <span class="kh-muted">({{ p.unit.name }})</span></label>{% endfor %}</div>
+  </details>
+  <button class="kh-btn kh-btn--secondary" type="submit">{% icon "copy" 20 %}رونوشت</button>
+</form>
+{% endblock %}

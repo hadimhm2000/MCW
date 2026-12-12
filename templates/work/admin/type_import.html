@@ -1,0 +1,29 @@
+{% extends "base.html" %}{% load fa %}
+{% block title %}ورود انواع درخواست{% endblock %}
+{% block header_title %}ورود انواع درخواست از فایل{% endblock %}
+{% block content %}
+<a class="kh-btn kh-btn--secondary" href="{% url 'request_types' %}">بازگشت به فهرست</a>
+<section class="kh-card kh-stack">
+  <p>فایل CSV (UTF-8) یا Excel با این ستون‌ها: <span dir="ltr" class="kh-muted">{{ columns|join:", " }}</span>. می‌توانید خروجی همین صفحه را ویرایش کنید و دوباره بفرستید. تا «اعمال» را نزنید هیچ تغییری ذخیره نمی‌شود.</p>
+  <form method="post" enctype="multipart/form-data" class="kh-row">{% csrf_token %}
+    <input type="file" name="file" accept=".csv,.xlsx" required>
+    <button class="kh-btn kh-btn--primary" type="submit">پیش‌نمایش</button>
+  </form>
+</section>
+{% if preview %}
+<section class="kh-card kh-stack" aria-labelledby="h-prev">
+  <h2 class="kh-section-title" id="h-prev">پیش‌نمایش</h2>
+  <div class="kh-row">
+    <span class="kh-badge kh-badge--ok">{% icon "plus" 14 %}تازه: {{ preview.counts.new|fa_digits }}</span>
+    <span class="kh-badge kh-badge--progress">{% icon "pencil" 14 %}تغییر: {{ preview.counts.changed|fa_digits }}</span>
+    <span class="kh-badge kh-badge--neutral">{% icon "check" 14 %}بدون تغییر: {{ preview.counts.same|fa_digits }}</span>
+    <span class="kh-badge kh-badge--urgent">{% icon "x" 14 %}خطا: {{ preview.counts.error|fa_digits }}</span>
+  </div>
+  <table class="kh-table"><thead><tr><th scope="col">ردیف</th><th scope="col">کد</th><th scope="col">عنوان</th><th scope="col">نتیجه</th></tr></thead><tbody>
+  {% for r in preview.rows %}<tr><td>{{ r.line|fa_digits }}</td><td dir="ltr">{{ r.code }}</td><td>{{ r.name }}</td><td>{% if r.action == "error" %}{% include "components/status_badge.html" with kind="urgent" icon_name="x" text="خطا" %} {{ r.errors|join:"؛ " }}{% elif r.action == "new" %}{% include "components/status_badge.html" with kind="ok" icon_name="plus" text="تازه" %}{% elif r.action == "changed" %}{% include "components/status_badge.html" with kind="progress" icon_name="pencil" text="تغییر" %}{% else %}{% include "components/status_badge.html" with kind="neutral" icon_name="check" text="بدون تغییر" %}{% endif %}</td></tr>{% endfor %}
+  </tbody></table>
+  {% if preview.ok %}<form method="post">{% csrf_token %}<button class="kh-btn kh-btn--primary kh-btn--main" name="action" value="apply">اعمال</button></form>
+  {% else %}<div class="kh-alert kh-alert--error" role="alert">ردیف‌های دارای خطا را در فایل درست کنید و دوباره بفرستید. هیچ تغییری اعمال نشد.</div>{% endif %}
+</section>
+{% endif %}
+{% endblock %}
