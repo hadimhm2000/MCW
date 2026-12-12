@@ -1,0 +1,10 @@
+{% extends "base.html" %}{% load fa %}
+{% block header_title %}دعوت به #{{ channel.name }}{% endblock %}
+{% block content %}
+<section class="kh-card kh-stack">
+  <p>این لینک یک‌بار مصرف است و تا ۲۴ ساعت اعتبار دارد.</p>
+  <div class="kh-qr">{{ qr|safe }}</div>
+  <input class="kh-input" dir="ltr" readonly value="{{ url }}" aria-label="لینک دعوت" onclick="this.select()">
+  <a class="kh-btn kh-btn--secondary" href="/chat/c{{ channel.pk }}/">بازگشت به کانال</a>
+</section>
+{% endblock %}

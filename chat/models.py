@@ -40,6 +40,14 @@ class Channel(TimeStampedModel):
     kind = models.CharField(max_length=16, choices=ChannelKind.choices, default=ChannelKind.TEXT)
     owner = models.ForeignKey("identity.Person", on_delete=models.PROTECT, related_name="+")
     archived_at = models.DateTimeField(null=True, blank=True)
+    # Transparent supervisor (map 9.1): the owner's direct upstream reads the channel. Refreshed from the
+    # org tree by chat.services.refresh_observer (on use and hourly); a post covers holders and delegates.
+    observer_position = models.ForeignKey(
+        "org.Position", null=True, blank=True, on_delete=models.PROTECT, related_name="+"
+    )
+    observer_person = models.ForeignKey(
+        "identity.Person", null=True, blank=True, on_delete=models.PROTECT, related_name="+"
+    )
 
     class Meta:
         db_table = "channels"

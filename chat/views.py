@@ -15,7 +15,7 @@ from django.utils import timezone
 from django.views.decorators.http import require_GET, require_POST
 
 from chat import services
-from chat.models import Channel, ChannelKind, Space
+from chat.models import Channel, ChannelKind, MemberRole, Space
 from core.permissions import require_permission
 from identity.models import Person
 from work.views import header_context
@@ -72,9 +72,18 @@ def _context(person: Person, room: services.Room | None, request: HttpRequest) -
         except services.ChatError:
             thread_root = None
     space = room.channel.space if room.channel is not None else None
+    supervisor = ""
+    if room.channel is not None:
+        services.refresh_observer(room.channel)
+        supervisor = services.observer_label(room.channel)
+    if room.is_manager:
+        from org.models import Unit
+
+        ctx["units"] = Unit.objects.filter(status="active", deleted_at__isnull=True).order_by("name")
+        ctx["roles"] = [(v, lbl) for v, lbl in MemberRole.choices if v != MemberRole.OWNER]
     ctx.update(
         {
-            "messages": rows,
+            "chat_messages": rows,
             "last_id": ids[-1] if ids else 0,
             "members": (panel := services.members_panel(room)),
             "member_total": sum(len(v) for v in panel.values()),
@@ -83,6 +92,8 @@ def _context(person: Person, room: services.Room | None, request: HttpRequest) -
             "thread_root": thread_root,
             "thread_rows": thread_rows,
             "pins": services.pinned(room),
+            "supervisor": supervisor,
+            "space_owner": services.directory([space.owner_id]).get(space.owner_id) if space else None,
             "new_uuid": uuid.uuid4(),
             "muted": room.member.muted_until
             if room.member and room.member.muted_until and room.member.muted_until > timezone.now()
@@ -97,10 +108,11 @@ def sender_line(person: Person) -> str:
     """«پست · شیفت» under a name, as in the design."""
     from work import routing
 
-    row = routing.primary_row(person)
-    parts = [row.position.title] if row else []
-    if person.shift is not None:
-        parts.append(f"شیفت {person.shift.name}")
+    with services._system():
+        row = routing.primary_row(person)
+        parts = [row.position.title] if row else []
+        if person.shift is not None:
+            parts.append(f"شیفت {person.shift.name}")
     return " · ".join(parts)
 
 
@@ -200,7 +212,7 @@ def chat_since(request: HttpRequest) -> JsonResponse:
 @require_POST
 def chat_dm(request: HttpRequest, person_id: int) -> HttpResponse:
     person = _person(request)
-    other = Person.objects.filter(pk=person_id).first()
+    other = services.directory([person_id]).get(person_id)
     if other is None:
         flash.error(request, "این همکار را نمی‌شود انتخاب کرد.")
         return redirect("/chat/")
@@ -217,7 +229,7 @@ def chat_new_group(request: HttpRequest) -> HttpResponse:
     person = _person(request)
     if request.method == "POST":
         ids = [int(x) for x in request.POST.getlist("people") if x.isdigit()]
-        people = list(Person.objects.filter(pk__in=ids))
+        people = list(services.directory(ids).values())
         try:
             conv = services.create_group(person, request.POST.get("title", ""), people)
         except services.ChatError as exc:
@@ -282,3 +294,69 @@ def chat_dnd(request: HttpRequest) -> HttpResponse:
     services.set_dnd(person, timezone.now() + span if span else None)
     back = request.POST.get("room", "")
     return _back(back) if back else redirect("/chat/")
+
+
+def _channel(person: Person, room_key: str) -> Channel:
+    room = services.get_room(person, room_key)
+    if room.channel is None:
+        raise services.ChatError(services.NOT_FOUND)
+    return room.channel
+
+
+@require_permission(PERM)
+@require_POST
+def chat_members(request: HttpRequest, room_key: str) -> HttpResponse:
+    """Owner/admin: add people (picked or a whole unit) with a role, or remove a member."""
+    person = _person(request)
+    try:
+        channel = _channel(person, room_key)
+        action = request.POST.get("action")
+        role = request.POST.get("role", MemberRole.MEMBER)
+        if action == "remove":
+            pid = _int(request.POST.get("person")) or 0
+            target = services.directory([pid]).get(pid)
+            if target is not None:
+                services.remove_channel_member(person, channel, target)
+        elif action == "add":
+            ids = [int(x) for x in request.POST.getlist("people") if x.isdigit()]
+            for target in services.directory(ids).values():
+                if target.is_active:
+                    services.add_channel_member(person, channel, target, role)
+            unit_id = _int(request.POST.get("unit"))
+            if unit_id:
+                services.add_unit(person, channel, unit_id, role)
+            flash.success(request, "اعضا به‌روز شد.")
+    except services.ChatError as exc:
+        flash.error(request, str(exc))
+    return _back(room_key)
+
+
+@require_permission(PERM)
+@require_POST
+def chat_invite(request: HttpRequest, room_key: str) -> HttpResponse:
+    from identity import mfa
+
+    person = _person(request)
+    try:
+        channel = _channel(person, room_key)
+        created = services.channel_invite(person, channel)
+    except services.ChatError as exc:
+        flash.error(request, str(exc))
+        return _back(room_key)
+    url = request.build_absolute_uri(f"/i/{created.token}/")
+    return render(
+        request,
+        "chat/invite.html",
+        {"channel": channel, "url": url, "qr": mfa.qr_svg(url), "nav": "messages", **header_context(person)},
+    )
+
+
+@require_permission(PERM)
+@require_POST
+def chat_archive(request: HttpRequest, room_key: str) -> HttpResponse:
+    person = _person(request)
+    try:
+        services.archive_channel(person, _channel(person, room_key))
+    except services.ChatError as exc:
+        flash.error(request, str(exc))
+    return _back(room_key)

@@ -1,0 +1,12 @@
+{% load fa %}<div class="kh-stack kh-chat__manage">
+  <form method="post" action="/chat/{{ room.key }}/members/" class="kh-stack">{% csrf_token %}
+    <div class="kh-chat__group-title">افزودن عضو</div>
+    <input class="kh-input" type="search" name="q" placeholder="نام، کد پرسنلی یا پست" aria-label="جستجوی همکار" hx-get="/people/search/?pick=1" hx-trigger="input changed delay:300ms" hx-target="#kh-pick-{{ room.key }}">
+    <div id="kh-pick-{{ room.key }}"></div>
+    <select class="kh-input" name="unit" aria-label="همه افراد یک واحد"><option value="">— همه افراد یک واحد —</option>{% for u in units %}<option value="{{ u.pk }}">{{ u.name }}</option>{% endfor %}</select>
+    <select class="kh-input" name="role" aria-label="نقش">{% for value, label in roles %}<option value="{{ value }}"{% if value == "member" %} selected{% endif %}>{{ label }}</option>{% endfor %}</select>
+    <button class="kh-btn kh-btn--primary" name="action" value="add">افزودن</button>
+  </form>
+  <form method="post" action="/chat/{{ room.key }}/invite/">{% csrf_token %}<button class="kh-btn kh-btn--secondary kh-btn--block" type="submit">{% icon "qr" 18 %}دعوت با لینک یا QR</button></form>
+  {% if room.role == "owner" %}<form method="post" action="/chat/{{ room.key }}/archive/">{% csrf_token %}<button class="kh-btn kh-btn--ghost" type="submit">بستن کانال</button></form>{% endif %}
+</div>

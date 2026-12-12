@@ -17,4 +17,7 @@ urlpatterns = [
     path("chat/<str:room_key>/", views.chat_room, name="chat_room"),
     path("chat/<str:room_key>/send/", views.chat_send, name="chat_send"),
     path("chat/<str:room_key>/mute/", views.chat_mute, name="chat_mute"),
+    path("chat/<str:room_key>/members/", views.chat_members, name="chat_members"),
+    path("chat/<str:room_key>/invite/", views.chat_invite, name="chat_invite"),
+    path("chat/<str:room_key>/archive/", views.chat_archive, name="chat_archive"),
 ]

@@ -67,5 +67,9 @@ def offline_send(person: Person, payload: dict[str, Any], client_uuid: uuid.UUID
 
 
 def register_all() -> None:
+    from identity.invites import register_on_use
+    from identity.models import InvitePurpose
+
     feeds.register("messages", messages_feed)
+    register_on_use(InvitePurpose.JOIN_CHANNEL, services.join_from_invite)
     offline.register("chat_send", offline_send)

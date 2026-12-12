@@ -26,7 +26,7 @@
 
   <aside class="kh-chat__list" aria-label="گفتگوها">
     <div class="kh-chat__list-head">
-      {% if space %}<div class="kh-chat__list-title">{{ space.name }}</div><div class="kh-chat__list-sub">مالک: {{ space.owner.full_name }}</div>
+      {% if space %}<div class="kh-chat__list-title">{{ space.name }}</div><div class="kh-chat__list-sub">مالک: {{ space_owner.full_name }}</div>
       {% else %}<div class="kh-chat__list-title">پیام‌ها</div>{% endif %}
     </div>
     <div class="kh-chat__list-body">
@@ -60,6 +60,12 @@
         {% for ch in side.loose %}<a class="kh-chat__item" href="/chat/{{ ch.key }}/"{% if room.key == ch.key %} aria-current="page"{% endif %}><span aria-hidden="true">#</span><span class="kh-chat__item-name">{{ ch.name }}</span>{% if ch.unread %}<span class="kh-chat__badge">{{ ch.unread|fa_digits }}</span>{% endif %}</a>{% endfor %}
       </div>
       {% endif %}
+      {% if side.observed %}
+      <div class="kh-chat__group">
+        <div class="kh-chat__group-title">ناظر شفاف</div>
+        {% for ch in side.observed %}<a class="kh-chat__item" href="/chat/{{ ch.key }}/"{% if room.key == ch.key %} aria-current="page"{% endif %}>{% icon "eye" 16 %}<span class="kh-chat__item-name">{{ ch.name }}</span><span class="kh-chat__muted">فقط‌خواندنی</span></a>{% endfor %}
+      </div>
+      {% endif %}
       <div class="kh-chat__group">
         <div class="kh-chat__group-title">پیام‌های مستقیم</div>
         {% for d in side.direct %}
@@ -90,7 +96,7 @@
     {% if supervisor %}<div class="kh-chat__banner">{% icon "eye" 16 %}ناظر شفاف: {{ supervisor }} (بالادست مالک کانال) می‌تواند این گفتگو را ببیند.</div>{% endif %}
     {% if pins %}<div class="kh-chat__pins">{% icon "map-pin" 16 %}{% for p in pins %}<a href="#m{{ p.pk }}">{{ p.body|truncatechars:60 }}</a>{% endfor %}</div>{% endif %}
     <div class="kh-chat__messages" id="kh-messages" aria-live="polite">
-      {% for m in messages %}
+      {% for m in chat_messages %}
       {% ifchanged m.created_at.date %}<div class="kh-chat__day"><span>{{ m.created_at|jdate|fa_digits }}</span></div>{% endifchanged %}
       {% include "chat/_message.html" with m=m %}
       {% empty %}<p class="kh-chat__muted kh-chat__pad" id="kh-chat-empty">هنوز پیامی نیست. اولین پیام را بفرستید.</p>{% endfor %}
@@ -104,6 +110,8 @@
       <button class="kh-chat__send" type="submit" aria-label="ارسال">{% icon "send" 20 %}</button>
     </form>
     <div class="kh-chat__limits">ویدیو تا ۳۰ ثانیه · ویس تا ۳ دقیقه · عکس تا ۱۰ مگابایت · فایل تا ۱۰ مگابایت</div>
+    {% elif room.channel.archived_at %}
+    <p class="kh-chat__readonly">{% icon "lock" 16 %}این کانال بسته شده و فقط‌خواندنی است.</p>
     {% else %}
     <p class="kh-chat__readonly">{% icon "lock" 16 %}در این کانال فقط می‌توانید بخوانید.</p>
     {% endif %}
@@ -133,6 +141,7 @@
     {% if members.admins %}<div class="kh-chat__group-title">مدیران کانال</div>{% for p in members.admins %}{% include "chat/_member.html" with p=p %}{% endfor %}{% endif %}
     {% if members.members %}<div class="kh-chat__group-title">اعضا</div>{% for p in members.members %}{% include "chat/_member.html" with p=p %}{% endfor %}{% endif %}
     {% if members.read_only %}<div class="kh-chat__group-title">فقط‌خواننده</div>{% for p in members.read_only %}{% include "chat/_member.html" with p=p %}{% endfor %}{% endif %}
+    {% if room.is_manager and room.channel and not room.channel.archived_at %}{% include "chat/_manage.html" %}{% endif %}
     {% endif %}
   </aside>
   {% endif %}

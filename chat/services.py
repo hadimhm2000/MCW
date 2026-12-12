@@ -59,6 +59,7 @@ class Room:
     channel: Channel | None = None
     conversation: Conversation | None = None
     member: ChannelMember | ConversationMember | None = None
+    observer: bool = False  # transparent supervisor: reads, never writes
 
     @property
     def title(self) -> str:
@@ -68,6 +69,8 @@ class Room:
 
     @property
     def role(self) -> str:
+        if self.observer:
+            return "observer"
         if isinstance(self.member, ChannelMember):
             return self.member.role
         return MemberRole.MEMBER
@@ -80,6 +83,33 @@ class Room:
         if self.channel is not None:
             return Q(channel_id=self.channel.pk)
         return Q(conversation_id=self.conversation.pk if self.conversation is not None else 0)
+
+
+# --- directory ---------------------------------------------------------------------------------
+
+
+def directory(ids: Any) -> dict[int, Person]:
+    """Directory rows (name, initials, photo) of chat peers. Everyone may see a colleague's card
+    (phase 1, section 4.3), but the persons RLS policy hides people outside one's scope, so the
+    trusted service reads them; only directory fields are shown."""
+    from core.rls import system_context
+
+    with system_context():
+        return Person.objects.in_bulk(list({int(i) for i in ids}))
+
+
+def with_senders(rows: list[Message]) -> list[Message]:
+    people = directory(m.sender_id for m in rows)
+    for m in rows:
+        if m.sender_id in people:
+            m.sender = people[m.sender_id]
+    return rows
+
+
+def _system() -> Any:
+    from core.rls import system_context
+
+    return system_context()
 
 
 # --- rooms and membership -------------------------------------------------------------------------
@@ -103,10 +133,14 @@ def get_room(person: Person, key: str) -> Room:
     kind, pk = match.group(1), int(match.group(2))
     if kind == "c":
         channel = Channel.objects.select_related("space").filter(pk=pk).first()
-        member = channel_member(person, pk) if channel else None
-        if channel is None or member is None:
+        if channel is None:
             raise ChatError(NOT_FOUND)
-        return Room(key, channel=channel, member=member)
+        member = channel_member(person, pk)
+        if member is not None:
+            return Room(key, channel=channel, member=member)
+        if is_observer(person, channel):
+            return Room(key, channel=channel, observer=True)
+        raise ChatError(NOT_FOUND)
     conversation = Conversation.objects.filter(pk=pk).first()
     cmember = conversation_member(person, pk) if conversation else None
     if conversation is None or cmember is None:
@@ -117,6 +151,8 @@ def get_room(person: Person, key: str) -> Room:
 def can_post(room: Room) -> bool:
     if room.channel is None:
         return True
+    if room.observer:
+        return False
     if room.channel.archived_at is not None or room.role == MemberRole.READ_ONLY:
         return False
     if room.channel.kind == ChannelKind.ANNOUNCE_ONLY:
@@ -185,15 +221,14 @@ def create_channel(
         )
         ChannelMember.objects.create(channel=channel, person=actor, role=MemberRole.OWNER)
         log_event("chat.channel.created", actor=actor, obj=channel, after={"name": name, "kind": kind})
+    refresh_observer(channel)
     return channel
 
 
 def add_channel_member(
     actor: Person, channel: Channel, person: Person, role: str = MemberRole.MEMBER
 ) -> None:
-    room = get_room(actor, f"c{channel.pk}")
-    if not room.is_manager:
-        raise ChatError("فقط مالک یا مدیر کانال عضو اضافه می‌کند.")
+    room = _manager_room(actor, channel)
     if role not in (MemberRole.ADMIN, MemberRole.MEMBER, MemberRole.READ_ONLY):
         raise ChatError("نقش مجاز نیست.")
     if role == MemberRole.ADMIN and room.role != MemberRole.OWNER:
@@ -414,7 +449,8 @@ def react(person: Person, message_id: int, emoji: str) -> bool:
     if emoji not in EMOJIS:
         raise ChatError("این واکنش مجاز نیست.")
     msg, room = _readable(person, message_id)
-    del room  # read-only members may still react (map 9.2: "only reactions")
+    if room.observer:  # read-only members may still react (map 9.2), the observer only reads
+        raise ChatError("ناظر فقط می‌خواند.")
     with transaction.atomic():
         row = MessageReaction.objects.filter(message=msg, person=person, emoji=emoji).first()
         if row is None:
@@ -489,41 +525,44 @@ def dnd_until(person: Person) -> datetime | None:
 def my_room_filter(person: Person) -> Q:
     channels = ChannelMember.objects.filter(person=person, left_at__isnull=True).values("channel_id")
     convs = ConversationMember.objects.filter(person=person, left_at__isnull=True).values("conversation_id")
-    return Q(channel_id__in=channels) | Q(conversation_id__in=convs)
+    return (
+        Q(channel_id__in=channels)
+        | Q(channel_id__in=observed_channels(person).values("id"))
+        | Q(conversation_id__in=convs)
+    )
 
 
 def history(person: Person, room: Room, *, before_id: int | None = None, limit: int = 50) -> list[Message]:
     qs = Message.objects.filter(room.filter(), parent__isnull=True)
     if before_id:
         qs = qs.filter(id__lt=before_id)
-    rows = list(qs.select_related("sender").order_by("-id")[:limit])
+    rows = list(qs.order_by("-id")[:limit])
     rows.reverse()
-    return rows
+    return with_senders(rows)
 
 
 def thread(person: Person, message_id: int) -> tuple[Message, list[Message]]:
     root, room = _readable(person, message_id)
-    replies = Message.objects.filter(room.filter(), parent=root).select_related("sender").order_by("id")
-    return root, list(replies)
+    replies = list(Message.objects.filter(room.filter(), parent=root).order_by("id"))
+    with_senders([root, *replies])
+    return root, replies
 
 
 def since(person: Person, last_id: int, limit: int = 500) -> list[Message]:
     """Missed-message recovery after a reconnect: everything newer than the last id the client saw."""
-    return list(
-        Message.objects.filter(my_room_filter(person), id__gt=last_id)
-        .select_related("sender")
-        .order_by("id")[:limit]
+    return with_senders(
+        list(Message.objects.filter(my_room_filter(person), id__gt=last_id).order_by("id")[:limit])
     )
 
 
-def search(person: Person, query: str, room: Room | None = None, limit: int = 50) -> QuerySet[Message]:
+def search(person: Person, query: str, room: Room | None = None, limit: int = 50) -> list[Message]:
     key = normalize_fa(query)
     if len(key) < 2:
-        return Message.objects.none()
+        return []
     qs = Message.objects.filter(my_room_filter(person), deleted_at__isnull=True, search_text__contains=key)
     if room is not None:
         qs = qs.filter(room.filter())
-    return qs.select_related("sender").order_by("-id")[:limit]
+    return with_senders(list(qs.order_by("-id")[:limit]))
 
 
 def unread_by_room(person: Person) -> dict[str, int]:
@@ -607,17 +646,15 @@ def sidebar(person: Person) -> dict[str, Any]:
 
 def members_panel(room: Room) -> dict[str, list[Any]]:
     if room.channel is None:
-        people = Person.objects.filter(pk__in=room_member_ids(room)).order_by("last_name")
-        return {"owner": [], "admins": [], "members": list(people), "read_only": []}
-    rows = (
-        ChannelMember.objects.filter(channel=room.channel, left_at__isnull=True)
-        .select_related("person")
-        .order_by("person__last_name")
-    )
+        listed = sorted(directory(room_member_ids(room)).values(), key=lambda p: p.last_name)
+        return {"owner": [], "admins": [], "members": listed, "read_only": []}
+    rows = list(ChannelMember.objects.filter(channel=room.channel, left_at__isnull=True))
+    people = directory(r.person_id for r in rows)
     groups: dict[str, list[Any]] = {"owner": [], "admins": [], "members": [], "read_only": []}
     key = {"owner": "owner", "admin": "admins", "member": "members", "read_only": "read_only"}
-    for r in rows:
-        groups[key[r.role]].append(r.person)
+    for r in sorted(rows, key=lambda r: people[r.person_id].last_name if r.person_id in people else ""):
+        if r.person_id in people:
+            groups[key[r.role]].append(people[r.person_id])
     return groups
 
 
@@ -651,7 +688,7 @@ def read_by(message: Message) -> list[Person]:
         .filter(last_read_message_id__gte=message.pk)
         .values("person_id")
     )
-    return list(Person.objects.filter(pk__in=ids).exclude(pk=message.sender_id))
+    return [p for pid, p in directory(i["person_id"] for i in ids).items() if pid != message.sender_id]
 
 
 def as_payload(msg: Message) -> dict[str, Any]:
@@ -673,8 +710,13 @@ def as_payload(msg: Message) -> dict[str, Any]:
 
 
 def audience(msg: Message) -> list[int]:
-    """Who receives a message live: the members of its room."""
-    return sorted(set(member_rows(msg.channel_id, msg.conversation_id).values_list("person_id", flat=True)))
+    """Who receives a message live: the members of its room (and the channel's transparent supervisor)."""
+    ids = set(member_rows(msg.channel_id, msg.conversation_id).values_list("person_id", flat=True))
+    if msg.channel_id:
+        channel = Channel.objects.filter(pk=msg.channel_id).first()
+        if channel is not None:
+            ids.update(observer_ids(channel))
+    return sorted(ids)
 
 
 def pinned(room: Room) -> list[Message]:
@@ -684,3 +726,147 @@ def pinned(room: Room) -> list[Message]:
     return list(
         Message.objects.filter(room.filter(), pk__in=ids).select_related("sender").order_by("-id")[:5]
     )
+
+
+# --- transparent supervisor and membership management (step 3.2) ---------------------------------
+
+
+def refresh_observer(channel: Channel) -> None:
+    """Set the channel's observer to the owner's current direct upstream (org tree, overrides, delegates)."""
+    from core.rls import system_context
+    from work import routing
+
+    with _system():
+        sup = routing.supervisor_of(Person.objects.get(pk=channel.owner_id))
+    pos_id = sup.position.pk if sup.position is not None else None
+    person_id = sup.person.pk if sup.person is not None else None
+    if (channel.observer_position_id, channel.observer_person_id) == (pos_id, person_id):
+        return
+    with transaction.atomic(), system_context():
+        before = {"position": channel.observer_position_id, "person": channel.observer_person_id}
+        Channel.objects.filter(pk=channel.pk).update(
+            observer_position_id=pos_id, observer_person_id=person_id
+        )
+        channel.observer_position_id, channel.observer_person_id = pos_id, person_id
+        log_event(
+            "chat.channel.observer",
+            obj=channel,
+            before=before,
+            after={"position": pos_id, "person": person_id},
+        )
+
+
+def observer_ids(channel: Channel) -> list[int]:
+    from work import routing
+
+    if channel.observer_person_id:
+        return [channel.observer_person_id]
+    if channel.observer_position_id:
+        with _system():
+            from org.models import Position
+
+            position = Position.objects.filter(pk=channel.observer_position_id).first()
+            return [p.pk for p in routing.people_for_position(position)] if position else []
+    return []
+
+
+def is_observer(person: Person, channel: Channel) -> bool:
+    return person.pk in observer_ids(channel)
+
+
+def observed_channels(person: Person) -> QuerySet[Channel]:
+    from org.access import acting_positions
+
+    positions = [p.pk for p in acting_positions(person)]
+    return Channel.objects.filter(Q(observer_person=person) | Q(observer_position_id__in=positions)).exclude(
+        pk__in=ChannelMember.objects.filter(person=person, left_at__isnull=True).values("channel_id")
+    )
+
+
+def observer_label(channel: Channel) -> str:
+    """Banner text part: the observer's post title (as in the design), else the name."""
+    from work import routing
+
+    with _system():
+        channel = Channel.objects.select_related("observer_position", "observer_person").get(pk=channel.pk)
+        if channel.observer_position is not None:
+            return channel.observer_position.title
+        if channel.observer_person is not None:
+            row = routing.primary_row(channel.observer_person)
+            return row.position.title if row else channel.observer_person.full_name
+    return ""
+
+
+def _manager_room(actor: Person, channel: Channel) -> Room:
+    room = get_room(actor, f"c{channel.pk}")
+    if not room.is_manager:
+        raise ChatError("فقط مالک یا مدیر کانال اعضا را مدیریت می‌کند.")
+    return room
+
+
+def remove_channel_member(actor: Person, channel: Channel, person: Person) -> None:
+    _manager_room(actor, channel)
+    with transaction.atomic():
+        row = ChannelMember.objects.filter(channel=channel, person=person, left_at__isnull=True).first()
+        if row is None:
+            return
+        if row.role == MemberRole.OWNER:
+            raise ChatError("مالک کانال را نمی‌شود حذف کرد.")
+        row.left_at = timezone.now()
+        row.save(update_fields=["left_at", "updated_at"])
+        log_event(
+            "chat.member.removed", actor=actor, obj=channel, before={"person_id": person.pk, "role": row.role}
+        )
+
+
+def add_unit(actor: Person, channel: Channel, unit_id: int, role: str = MemberRole.MEMBER) -> int:
+    """Everyone in a unit (and its sub-units) with one tap."""
+    from work import routing
+
+    _manager_room(actor, channel)
+    added = 0
+    with _system():
+        people = [p for p, _post in routing.unit_members(unit_id)]
+    for person in people:
+        if person.pk != actor.pk:
+            add_channel_member(actor, channel, person, role)
+            added += 1
+    return added
+
+
+def archive_channel(actor: Person, channel: Channel) -> None:
+    """Map 9.1: a closed channel stays read-only."""
+    room = get_room(actor, f"c{channel.pk}")
+    if room.role != MemberRole.OWNER:
+        raise ChatError("فقط مالک کانال آن را می‌بندد.")
+    with transaction.atomic():
+        channel.archived_at = timezone.now()
+        channel.save(update_fields=["archived_at", "updated_at"])
+        log_event("chat.channel.archived", actor=actor, obj=channel)
+
+
+def channel_invite(actor: Person, channel: Channel) -> Any:
+    """A single-use 24-hour link/QR (phase 1 invite service) that adds the user as a member."""
+    from identity import invites
+    from identity.models import InvitePurpose
+
+    _manager_room(actor, channel)
+    try:
+        return invites.create_invite(
+            actor=actor, purpose=InvitePurpose.JOIN_CHANNEL, target_type="channel", target_id=str(channel.pk)
+        )
+    except invites.InviteError as exc:
+        raise ChatError(str(exc)) from exc
+
+
+def join_from_invite(link: Any, person: Person, request: Any) -> None:
+    """invite on-use hook: the link creator was a manager when making it, so the user joins as a member."""
+    from core.rls import system_context
+
+    channel = (
+        Channel.objects.filter(pk=int(link.target_id)).first() if str(link.target_id).isdigit() else None
+    )
+    if channel is None or channel.archived_at is not None:
+        return
+    with system_context():
+        _put_member(link.created_by, channel, person, MemberRole.MEMBER)
