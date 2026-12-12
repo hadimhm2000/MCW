@@ -251,3 +251,5 @@ a { color: var(--kh-link); }
 .kh-pin__dots span.on { background: var(--kh-primary); border-color: var(--kh-primary); }
 .kh-sign-img { max-block-size: 80px; background: #FFFFFF; border-radius: 8px; }
 .kh-hash { font-family: ui-monospace, monospace; direction: ltr; word-break: break-all; font-size: 12px; }
+.kh-lh-preview { border-block-end: 2px solid var(--kh-navy, #1E3A5F); padding-block-end: 8px; }
+.kh-lh-preview__co { font-weight: 700; font-size: 18px; color: #1E3A5F; }

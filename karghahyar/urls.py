@@ -7,6 +7,7 @@ from core import views as core_views
 from forms import admin_views as form_admin
 from forms import builder_views as form_builder
 from forms import fill_views as form_fill
+from forms import print_views as form_print
 from forms import views as form_views
 from identity import auth_views, invite_views
 from identity import people_views as people
@@ -78,6 +79,15 @@ urlpatterns = [
     path("forms/s/<int:sub_id>/cancel/", form_fill.submission_cancel, name="submission_cancel"),
     path("forms/steps/<int:step_id>/<str:action>/", form_fill.step_decide, name="step_decide"),
     path("api/forms/submissions/<int:sub_id>/", form_fill.submission_api, name="submission_api"),
+    path("forms/s/<int:sub_id>/print/", form_print.print_submission, name="print_submission"),
+    path("api/print/<str:target_type>/<int:target_id>/", form_print.print_api, name="print_api"),
+    path("prints/<int:log_id>/", form_print.print_status, name="print_status"),
+    path("prints/<int:log_id>/pdf/", form_print.print_download, name="print_download"),
+    path("v/<str:token>/", form_print.verify, name="print_verify"),
+    path("admin/letterheads/", form_print.letterhead_list, name="letterhead_list"),
+    path("admin/letterheads/new/", form_print.letterhead_edit, name="letterhead_new"),
+    path("admin/letterheads/<int:lh_id>/", form_print.letterhead_edit, name="letterhead_edit"),
+    path("admin/letterheads/preview/", form_print.letterhead_preview, name="letterhead_preview"),
     path("admin/forms/", form_admin.form_admin_list, name="form_admin_list"),
     path("admin/forms/categories/", form_admin.categories, name="form_categories"),
     path("admin/forms/new/", form_builder.form_new, name="form_new"),

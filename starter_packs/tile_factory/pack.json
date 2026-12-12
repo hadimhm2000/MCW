@@ -1947,5 +1947,530 @@
   }
  ],
  "settings": {},
- "holidays": []
+ "holidays": [],
+ "forms": [
+  {
+   "title": "درخواست مرخصی",
+   "category": "منابع انسانی",
+   "keywords": "مرخصی استحقاقی استعلاجی روزانه",
+   "schema": {
+    "steps": [
+     {
+      "title": "نوع و تاریخ",
+      "fields": [
+       {
+        "key": "kind",
+        "type": "choice",
+        "label": "نوع مرخصی",
+        "required": true,
+        "options": [
+         "استحقاقی",
+         "استعلاجی",
+         "بدون حقوق"
+        ]
+       },
+       {
+        "key": "from_date",
+        "type": "date",
+        "label": "از تاریخ",
+        "required": true
+       },
+       {
+        "key": "to_date",
+        "type": "date",
+        "label": "تا تاریخ",
+        "required": true
+       },
+       {
+        "key": "days",
+        "type": "number",
+        "label": "تعداد روز",
+        "required": true,
+        "unit": "روز"
+       }
+      ]
+     },
+     {
+      "title": "توضیح و مدارک",
+      "fields": [
+       {
+        "key": "doctor_note",
+        "type": "photo",
+        "label": "گواهی پزشک",
+        "required": true,
+        "show_if": {
+         "field": "kind",
+         "value": "استعلاجی"
+        }
+       },
+       {
+        "key": "substitute",
+        "type": "person",
+        "label": "جانشین در مدت مرخصی",
+        "required": false
+       },
+       {
+        "key": "note",
+        "type": "text",
+        "label": "توضیح",
+        "required": false
+       }
+      ]
+     }
+    ]
+   },
+   "description": "",
+   "confidentiality": "normal",
+   "requires_approver_signature": false,
+   "visibility": [
+    {
+     "type": "all"
+    }
+   ],
+   "direct_superior": true
+  },
+  {
+   "title": "مرخصی ساعتی",
+   "category": "منابع انسانی",
+   "keywords": "پاس ساعتی خروج",
+   "schema": {
+    "steps": [
+     {
+      "title": "زمان",
+      "fields": [
+       {
+        "key": "day",
+        "type": "date",
+        "label": "تاریخ",
+        "required": true
+       },
+       {
+        "key": "from_time",
+        "type": "time",
+        "label": "از ساعت",
+        "required": true
+       },
+       {
+        "key": "to_time",
+        "type": "time",
+        "label": "تا ساعت",
+        "required": true
+       },
+       {
+        "key": "reason",
+        "type": "text",
+        "label": "دلیل",
+        "required": false
+       }
+      ]
+     }
+    ]
+   },
+   "description": "",
+   "confidentiality": "normal",
+   "requires_approver_signature": false,
+   "visibility": [
+    {
+     "type": "all"
+    }
+   ],
+   "direct_superior": true
+  },
+  {
+   "title": "درخواست اضافه‌کار",
+   "category": "منابع انسانی",
+   "keywords": "اضافه کار ساعت اضافه",
+   "schema": {
+    "steps": [
+     {
+      "title": "اطلاعات",
+      "fields": [
+       {
+        "key": "day",
+        "type": "date",
+        "label": "تاریخ",
+        "required": true
+       },
+       {
+        "key": "hours",
+        "type": "number",
+        "label": "مدت",
+        "required": true,
+        "unit": "ساعت"
+       },
+       {
+        "key": "work",
+        "type": "text",
+        "label": "شرح کار",
+        "required": true
+       },
+       {
+        "key": "holiday",
+        "type": "checkbox",
+        "label": "در روز تعطیل",
+        "required": false
+       }
+      ]
+     }
+    ]
+   },
+   "description": "",
+   "confidentiality": "normal",
+   "requires_approver_signature": false,
+   "visibility": [
+    {
+     "type": "all"
+    }
+   ],
+   "direct_superior": true
+  },
+  {
+   "title": "درخواست قطعه یدکی",
+   "category": "فنی و نگهداری",
+   "keywords": "قطعه یدکی انبار",
+   "schema": {
+    "steps": [
+     {
+      "title": "قطعه‌ها",
+      "fields": [
+       {
+        "key": "equipment",
+        "type": "text",
+        "label": "دستگاه یا محل",
+        "required": true
+       },
+       {
+        "key": "items",
+        "type": "table",
+        "label": "قطعه‌های لازم",
+        "required": true,
+        "columns": [
+         "نام قطعه",
+         "کد یا مشخصات",
+         "تعداد"
+        ]
+       },
+       {
+        "key": "urgent",
+        "type": "checkbox",
+        "label": "فوری است",
+        "required": false
+       },
+       {
+        "key": "photo",
+        "type": "photo",
+        "label": "عکس قطعه یا خرابی",
+        "required": false
+       }
+      ]
+     }
+    ]
+   },
+   "description": "",
+   "confidentiality": "normal",
+   "requires_approver_signature": false,
+   "visibility": [
+    {
+     "type": "all"
+    }
+   ],
+   "direct_superior": true
+  },
+  {
+   "title": "درخواست مأموریت",
+   "category": "اداری و مالی",
+   "keywords": "ماموریت سفر",
+   "schema": {
+    "steps": [
+     {
+      "title": "مأموریت",
+      "fields": [
+       {
+        "key": "place",
+        "type": "text",
+        "label": "محل مأموریت",
+        "required": true
+       },
+       {
+        "key": "from_date",
+        "type": "date",
+        "label": "از تاریخ",
+        "required": true
+       },
+       {
+        "key": "to_date",
+        "type": "date",
+        "label": "تا تاریخ",
+        "required": true
+       },
+       {
+        "key": "purpose",
+        "type": "text",
+        "label": "هدف مأموریت",
+        "required": true
+       },
+       {
+        "key": "vehicle",
+        "type": "choice",
+        "label": "وسیله رفت‌وآمد",
+        "required": false,
+        "options": [
+         "خودروی شرکت",
+         "خودروی شخصی",
+         "وسیله عمومی"
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "description": "",
+   "confidentiality": "normal",
+   "requires_approver_signature": false,
+   "visibility": [
+    {
+     "type": "all"
+    }
+   ],
+   "direct_superior": true
+  },
+  {
+   "title": "گزارش شبه‌حادثه",
+   "category": "ایمنی",
+   "keywords": "ایمنی شبه حادثه خطر",
+   "schema": {
+    "steps": [
+     {
+      "title": "رویداد",
+      "fields": [
+       {
+        "key": "day",
+        "type": "date",
+        "label": "تاریخ",
+        "required": true
+       },
+       {
+        "key": "time",
+        "type": "time",
+        "label": "ساعت",
+        "required": true
+       },
+       {
+        "key": "place",
+        "type": "text",
+        "label": "محل",
+        "required": true
+       },
+       {
+        "key": "what",
+        "type": "text",
+        "label": "چه اتفاقی افتاد؟",
+        "required": true
+       },
+       {
+        "key": "photo",
+        "type": "photo",
+        "label": "عکس",
+        "required": false
+       },
+       {
+        "key": "voice",
+        "type": "voice",
+        "label": "توضیح صوتی",
+        "required": false
+       }
+      ]
+     }
+    ]
+   },
+   "description": "",
+   "confidentiality": "normal",
+   "requires_approver_signature": false,
+   "visibility": [
+    {
+     "type": "all"
+    }
+   ],
+   "direct_superior": true
+  },
+  {
+   "title": "درخواست مساعده",
+   "category": "اداری و مالی",
+   "keywords": "مساعده وام پیش پرداخت",
+   "confidentiality": "limited",
+   "schema": {
+    "steps": [
+     {
+      "title": "مبلغ",
+      "fields": [
+       {
+        "key": "amount",
+        "type": "number",
+        "label": "مبلغ",
+        "required": true,
+        "unit": "ریال"
+       },
+       {
+        "key": "reason",
+        "type": "text",
+        "label": "دلیل",
+        "required": false
+       }
+      ]
+     }
+    ]
+   },
+   "description": "",
+   "requires_approver_signature": false,
+   "visibility": [
+    {
+     "type": "all"
+    }
+   ],
+   "direct_superior": true
+  },
+  {
+   "title": "تحویل تجهیزات ایمنی فردی",
+   "category": "ایمنی",
+   "keywords": "تجهیزات حفاظت فردی کفش دستکش",
+   "schema": {
+    "steps": [
+     {
+      "title": "تجهیزات",
+      "fields": [
+       {
+        "key": "items",
+        "type": "multichoice",
+        "label": "تجهیزات تحویلی",
+        "required": true,
+        "options": [
+         "کفش ایمنی",
+         "دستکش",
+         "عینک",
+         "گوشی",
+         "کلاه",
+         "ماسک"
+        ]
+       },
+       {
+        "key": "receiver_sign",
+        "type": "signature",
+        "label": "امضای تحویل‌گیرنده",
+        "required": true
+       }
+      ]
+     }
+    ]
+   },
+   "description": "",
+   "confidentiality": "normal",
+   "requires_approver_signature": false,
+   "visibility": [
+    {
+     "type": "all"
+    }
+   ],
+   "direct_superior": true
+  },
+  {
+   "title": "درخواست خرید کالا",
+   "category": "اداری و مالی",
+   "keywords": "خرید کالا تدارکات",
+   "schema": {
+    "steps": [
+     {
+      "title": "کالاها",
+      "fields": [
+       {
+        "key": "items",
+        "type": "table",
+        "label": "کالاهای لازم",
+        "required": true,
+        "columns": [
+         "نام کالا",
+         "مشخصات",
+         "تعداد",
+         "واحد"
+        ]
+       },
+       {
+        "key": "need_by",
+        "type": "date",
+        "label": "تاریخ نیاز",
+        "required": false
+       },
+       {
+        "key": "file",
+        "type": "file",
+        "label": "پیش‌فاکتور یا مشخصات",
+        "required": false
+       }
+      ]
+     }
+    ]
+   },
+   "description": "",
+   "confidentiality": "normal",
+   "requires_approver_signature": false,
+   "visibility": [
+    {
+     "type": "all"
+    }
+   ],
+   "direct_superior": true
+  },
+  {
+   "title": "درخواست ورود مهمان یا پیمانکار",
+   "category": "اداری و مالی",
+   "keywords": "مهمان پیمانکار ورود نگهبانی",
+   "schema": {
+    "steps": [
+     {
+      "title": "مهمان",
+      "fields": [
+       {
+        "key": "guest",
+        "type": "text",
+        "label": "نام مهمان یا شرکت",
+        "required": true
+       },
+       {
+        "key": "day",
+        "type": "date",
+        "label": "تاریخ",
+        "required": true
+       },
+       {
+        "key": "time",
+        "type": "time",
+        "label": "ساعت ورود",
+        "required": false
+       },
+       {
+        "key": "host",
+        "type": "person",
+        "label": "میزبان",
+        "required": true
+       },
+       {
+        "key": "reason",
+        "type": "text",
+        "label": "هدف بازدید",
+        "required": false
+       }
+      ]
+     }
+    ]
+   },
+   "description": "",
+   "confidentiality": "normal",
+   "requires_approver_signature": false,
+   "visibility": [
+    {
+     "type": "all"
+    }
+   ],
+   "direct_superior": true
+  }
+ ]
 }

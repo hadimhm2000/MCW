@@ -244,3 +244,57 @@ class FormImport(TimeStampedModel):
     class Meta:
         db_table = "form_imports"
         indexes = [models.Index(fields=["form"])]
+
+
+class Letterhead(TimeStampedModel):
+    """Official letterhead (map 11.6): admin data, several per factory (units, affiliated companies)."""
+
+    name = models.CharField(max_length=120)
+    unit = models.ForeignKey("org.Unit", null=True, blank=True, on_delete=models.PROTECT, related_name="+")
+    logo_file = models.ForeignKey(
+        "core.StoredFile", null=True, blank=True, on_delete=models.PROTECT, related_name="+"
+    )
+    # company, address, phone, fax, website, footer
+    fields = models.JSONField(default=dict, blank=True)
+    is_default = models.BooleanField(default=False)
+    active = models.BooleanField(default=True)
+
+    class Meta:
+        db_table = "letterheads"
+        constraints = [
+            models.UniqueConstraint(
+                fields=["is_default"],
+                condition=models.Q(is_default=True, active=True),
+                name="letterheads_one_default",
+            )
+        ]
+
+    def __str__(self) -> str:
+        return self.name
+
+
+class PrintStatus(models.TextChoices):
+    PENDING = "pending", "در حال ساخت"
+    DONE = "done", "آماده"
+    FAILED = "failed", "ساخته نشد"
+
+
+class PrintLog(models.Model):
+    """Every official print/PDF (who, what, when, which letterhead, watermark, verification QR)."""
+
+    person = models.ForeignKey("identity.Person", on_delete=models.PROTECT, related_name="+")
+    target_type = models.CharField(max_length=20)  # submission / letter
+    target_id = models.BigIntegerField()
+    letterhead = models.ForeignKey(Letterhead, on_delete=models.PROTECT, related_name="+")
+    at = models.DateTimeField(default=timezone.now)
+    watermark_text = models.CharField(max_length=200)
+    qr_token = models.CharField(max_length=64, unique=True)  # SHA-256 of the token printed in the QR
+    status = models.CharField(max_length=10, choices=PrintStatus.choices, default=PrintStatus.PENDING)
+    pdf_file = models.ForeignKey(
+        "core.StoredFile", null=True, blank=True, on_delete=models.PROTECT, related_name="+"
+    )
+    downloads = models.PositiveIntegerField(default=0)
+
+    class Meta:
+        db_table = "print_logs"
+        indexes = [models.Index(fields=["target_type", "target_id"]), models.Index(fields=["person"])]

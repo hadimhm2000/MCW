@@ -1,7 +1,9 @@
 """Test settings. Tests always run against a real PostgreSQL server."""
 
+from pathlib import Path
+
 from .base import *  # noqa: F403
-from .base import DATABASE_OWNER, DATABASES
+from .base import DATABASE_OWNER, DATABASES, PLAYWRIGHT_CHROMIUM
 
 # The test runner creates the test database, so it connects as the owner.
 # RLS tests switch to the app role with SET LOCAL ROLE.
@@ -29,3 +31,7 @@ FIELD_ENCRYPTION_KEY = "y7mN0sYk3kH2l8b1QXo3yN1dI0nT5uE9mVf8Zr2c4wA="
 CACHES = {"default": {"BACKEND": "django.core.cache.backends.locmem.LocMemCache"}}
 SMS_PROVIDER = "identity.sms.MockSmsProvider"
 PUSH_PROVIDER = "core.delivery.MockPushProvider"
+
+# The cloud test box ships Chromium outside Playwright's cache; elsewhere leave it to Playwright.
+if not PLAYWRIGHT_CHROMIUM and Path("/opt/pw-browsers/chromium").exists():
+    PLAYWRIGHT_CHROMIUM = "/opt/pw-browsers/chromium"

@@ -221,6 +221,8 @@ CACHES = {
 
 # Public address used in SMS links ("it wasn't me"); falls back to the request host.
 SITE_URL = env.str("SITE_URL", default="")
+# Chromium for official PDFs (Playwright). Empty = the browser installed by `playwright install chromium`.
+PLAYWRIGHT_CHROMIUM = env.str("PLAYWRIGHT_CHROMIUM", default="")
 # SMS gateway: dotted path of an identity.sms.SmsProvider implementation.
 SMS_PROVIDER = env.str("SMS_PROVIDER", default="identity.sms.MockSmsProvider")
 

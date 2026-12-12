@@ -138,7 +138,19 @@ def _read_context(person: Person, sub: Submission) -> dict[str, Any]:
         "signature": signature,
         "verified": submissions.verify(sub),
         "is_mine": sub.submitter_id == person.pk,
+        **_print_context(person, sub),
     }
+
+
+def _print_context(person: Person, sub: Submission) -> dict[str, Any]:
+    from forms import printing
+    from forms.models import Letterhead
+
+    if not printing.can_print(person, "submission", sub.pk):
+        return {"can_print": False}
+    with system_context():
+        heads = list(Letterhead.objects.filter(active=True).order_by("-is_default", "name"))
+    return {"can_print": True, "letterheads": heads}
 
 
 @require_login

@@ -11,4 +11,5 @@ A *starter pack* is only an optional set of sample data that can be loaded on fi
 The exact file format is defined by step 1.7 of Phase 1 (`load_starter_pack` command). The files here are examples:
 - `tile_factory/request_types.csv` — suggested request types and responding units (edit freely).
 - `tile_factory/demo_people.csv`  — FAKE people, used only in tests and demos.
+- `tile_factory/forms.json`        — 10 sample forms (leave, overtime, spare part...), loaded as ordinary editable forms.
 Nothing in this folder is required to run the app, and nothing here may be hard-coded in the source.

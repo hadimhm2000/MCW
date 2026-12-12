@@ -1,0 +1,12 @@
+{% extends "base.html" %}{% load fa %}
+{% block title %}تأیید اصالت · کارگاه‌یار{% endblock %}
+{% block header_title %}تأیید اصالت سند{% endblock %}
+{% block header_actions %}{% endblock %}{% block bottom_nav %}{% endblock %}
+{% block content %}
+<section class="kh-card kh-stack">
+{% if info and info.valid %}<div class="kh-banner kh-banner--info">{% icon "ok" 24 %}<span>معتبر است</span></div>
+  <div>{{ info.title }} · شماره {{ info.number|fa_digits }}{% if info.date %} · {{ info.date|jdate }}{% endif %}</div>
+{% elif info %}<div class="kh-banner kh-banner--danger">{% icon "urgent" 24 %}<span>این سند معتبر نیست؛ محتوای آن پس از امضا تغییر کرده یا لغو شده است.</span></div>
+{% else %}<div class="kh-banner kh-banner--danger">{% icon "urgent" 24 %}<span>این کد در سامانه پیدا نشد.</span></div>{% endif %}
+</section>
+{% endblock %}

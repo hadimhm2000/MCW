@@ -49,5 +49,14 @@
   <div>{% if verified %}{% status_badge "ok" "محتوا از زمان امضا تغییر نکرده است" %}{% else %}{% status_badge "urgent" "محتوا با اثر انگشت امضا نمی‌خواند" %}{% endif %}</div>
 </section>
 {% endif %}
+{% if can_print %}
+<section class="kh-card kh-stack" aria-label="چاپ رسمی">
+  <h2 class="kh-section-title">چاپ رسمی</h2>
+  {% if letterheads %}<form method="post" action="{% url 'print_submission' sub.pk %}" class="kh-row">{% csrf_token %}
+    {% if letterheads|length > 1 %}<select class="kh-input" name="letterhead" aria-label="سربرگ">{% for lh in letterheads %}<option value="{{ lh.pk }}">{{ lh.name }}</option>{% endfor %}</select>{% endif %}
+    <button class="kh-btn kh-btn--secondary">{% icon "download" 18 %}چاپ با سربرگ (PDF)</button></form>
+  {% else %}<div class="kh-banner kh-banner--warn">{% icon "warn" 20 %}<span>هنوز سربرگی تعریف نشده است. ادمین باید ابتدا یک سربرگ بسازد.</span></div><a class="kh-btn kh-btn--ghost" href="{% url 'letterhead_list' %}">مدیریت سربرگ‌ها</a>{% endif %}
+</section>
+{% endif %}
 <a class="kh-btn kh-btn--ghost" href="{% url 'my_forms' %}">فرم‌های من</a>
 {% endblock %}

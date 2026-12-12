@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import io
 import json
+from collections.abc import Callable
 from dataclasses import dataclass, field
 from datetime import date, time
 from pathlib import Path
@@ -41,6 +42,23 @@ if TYPE_CHECKING:
 
 FORMAT = "karghahyar-config"
 SECTIONS = ("templates", "shifts", "units", "request_types", "positions", "settings", "holidays")
+
+
+@dataclass(frozen=True)
+class ExtraSection:
+    """A section owned by another app (forms, letterheads...): list of dicts in JSON,
+    one JSON cell per row in Excel."""
+
+    validate: Callable[[list[Any], list[str]], None]
+    run: Callable[..., None]  # (items, plan, *, actor, apply)
+    export: Callable[[], list[dict[str, Any]]]
+
+
+EXTRA_SECTIONS: dict[str, ExtraSection] = {}
+
+
+def register_section(name: str, section: ExtraSection) -> None:
+    EXTRA_SECTIONS[name] = section
 
 
 class ConfigError(ValueError):
@@ -162,6 +180,12 @@ def validate_config(data: Any) -> list[str]:
             date.fromisoformat(str(holiday.get("date")))
         except ValueError:
             errors.append(f"تاریخ تعطیل نامعتبر: {holiday.get('date')}.")
+    for extra_name, extra in EXTRA_SECTIONS.items():
+        items = data.get(extra_name, [])
+        if not isinstance(items, list):
+            errors.append(f"بخش «{extra_name}» ساختار درستی ندارد.")
+        else:
+            extra.validate(items, errors)
     return errors
 
 
@@ -318,6 +342,8 @@ def _run(data: dict[str, Any], *, actor: Person | None, apply: bool) -> Plan:
         if apply:
             new_holiday = Holiday.objects.create(date=day, title=str(holiday.get("title", ""))[:200])
             log_event("holiday.created", actor=actor, obj=new_holiday, after={"date": str(day)})
+    for name, section in EXTRA_SECTIONS.items():
+        section.run(data.get(name, []), plan, actor=actor, apply=apply)
     return plan
 
 
@@ -489,6 +515,7 @@ def export_config() -> dict[str, Any]:
         "holidays": [
             {"date": h.date.isoformat(), "title": h.title} for h in Holiday.objects.order_by("date")
         ],
+        **{name: section.export() for name, section in EXTRA_SECTIONS.items()},
     }
 
 
@@ -556,6 +583,14 @@ def config_to_xlsx(data: dict[str, Any]) -> bytes:
                     value = ",".join(value or [])
                 values.append(value)
             sheet.append(values)
+    for name in EXTRA_SECTIONS:
+        sheet = wb.create_sheet(name)
+        sheet.append(["json"])
+        for row in data.get(name, []):
+            text = json.dumps(row, ensure_ascii=False)
+            if len(text) > 32000 and "logo" in row:  # an Excel cell holds 32,767 characters
+                text = json.dumps({**row, "logo": ""}, ensure_ascii=False)
+            sheet.append([text])
     sheet = wb.create_sheet("settings")
     sheet.append(["key", "value_json"])
     for key, value in data.get("settings", {}).items():
@@ -598,6 +633,18 @@ def xlsx_to_config(content: bytes) -> dict[str, Any]:
                         row[col] = None
                 rows.append(row)
         data[section] = rows
+    for name in EXTRA_SECTIONS:
+        items: list[Any] = []
+        if name in wb.sheetnames:
+            it = wb[name].iter_rows(values_only=True)
+            next(it, None)
+            for cell, *_rest in it:
+                if cell:
+                    try:
+                        items.append(json.loads(str(cell)))
+                    except json.JSONDecodeError:
+                        raise ConfigError(f"یک ردیف بخش {name} JSON معتبر نیست.") from None
+        data[name] = items
     if "settings" in wb.sheetnames:
         it = wb["settings"].iter_rows(values_only=True)
         next(it, None)

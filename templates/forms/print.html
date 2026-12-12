@@ -1,0 +1,45 @@
+{% load fa %}<!doctype html>
+<html lang="fa" dir="rtl"><head><meta charset="utf-8"><title>{{ doc.title }}</title>
+<style>
+{{ fonts|safe }}
+@page { size: A4; margin: 14mm 14mm 18mm; }
+* { box-sizing: border-box; }
+body { font-family: Vazirmatn, system-ui, sans-serif; color: #0F172A; font-size: 12pt; margin: 0; padding-block-end: 10mm; }
+.lh { display: flex; align-items: center; gap: 12px; border-block-end: 2px solid #1E3A5F; padding-block-end: 8px; }
+.lh img { max-block-size: 64px; max-inline-size: 120px; }
+.lh .co { font-weight: 700; font-size: 15pt; color: #1E3A5F; }
+.lh .meta { font-size: 9pt; color: #475569; }
+.lh .qr { margin-inline-start: auto; inline-size: 84px; text-align: center; font-size: 7pt; color: #475569; }
+.lh .qr svg { inline-size: 84px; block-size: 84px; }
+h1 { font-size: 15pt; text-align: center; margin: 14px 0 6px; }
+.info { display: flex; justify-content: space-between; font-size: 10pt; margin-block-end: 8px; }
+table { inline-size: 100%; border-collapse: collapse; }
+td, th { border: 1px solid #CBD5E1; padding: 5px 8px; vertical-align: top; text-align: start; }
+th { background: #F1F5F9; inline-size: 34%; font-weight: 700; }
+.step td { background: #DBEAFE; font-weight: 700; }
+.sigs { display: flex; flex-wrap: wrap; gap: 12px; margin-block-start: 14px; }
+.sig { border: 1px solid #CBD5E1; border-radius: 6px; padding: 6px; inline-size: 30%; text-align: center; font-size: 9pt; }
+.sig img { max-block-size: 60px; max-inline-size: 100%; }
+.hash { direction: ltr; font-family: monospace; font-size: 7pt; color: #475569; word-break: break-all; margin-block-start: 10px; }
+.foot { position: fixed; inset-block-end: 0; inset-inline: 0; text-align: center; font-size: 8pt; color: #475569; }
+.wm { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; pointer-events: none; }
+.wm span { transform: rotate(-30deg); font-size: 22pt; color: rgba(15, 23, 42, 0.08); white-space: nowrap; }
+</style></head>
+<body>
+<div class="wm" aria-hidden="true"><span>{{ watermark }}</span></div>
+<header class="lh">
+  {% if logo %}<img src="{{ logo }}" alt="">{% endif %}
+  <div><div class="co">{{ lh_fields.company|default:lh.name }}</div>
+    <div class="meta">{% if lh_fields.address %}{{ lh_fields.address }}{% endif %}{% if lh_fields.phone %} · تلفن: {{ lh_fields.phone|fa_digits }}{% endif %}{% if lh_fields.fax %} · دورنگار: {{ lh_fields.fax|fa_digits }}{% endif %}{% if lh_fields.website %} · {{ lh_fields.website }}{% endif %}</div></div>
+  <div class="qr">{{ qr|safe }}<div>تأیید اصالت</div></div>
+</header>
+<h1>{{ doc.title }}</h1>
+<div class="info"><span>شماره: {{ doc.number|fa_digits }}</span><span>تاریخ: {% if doc.date %}{{ doc.date|jdate }}{% endif %}</span></div>
+<div class="info"><span>{{ doc.person_name }}</span><span>{{ doc.person_meta|fa_digits }}</span></div>
+<table>
+{% for r in doc.rows %}{% if r.step %}<tr class="step"><td colspan="2">{{ r.step }}</td></tr>{% elif r.html %}<tr><td colspan="2">{{ r.html }}</td></tr>{% else %}<tr><th>{{ r.field.label }}</th><td>{% if r.field.type == "table" and r.value.0 %}<table>{% if r.field.columns %}<tr>{% for c in r.field.columns %}<th>{{ c }}</th>{% endfor %}</tr>{% endif %}{% for row in r.value %}<tr>{% for c in row %}<td>{{ c|fa_digits }}</td>{% endfor %}</tr>{% endfor %}</table>{% else %}{{ r.value|fa_digits }}{% endif %}</td></tr>{% endif %}{% endfor %}
+</table>
+<div class="sigs">{% for s in doc.signatures %}<div class="sig"><div>{{ s.role }}</div>{% if s.image %}<img src="{{ s.image }}" alt="امضا">{% endif %}<div><strong>{{ s.name }}</strong></div>{% if s.at %}<div>{{ s.at|jdatetime }}</div>{% endif %}</div>{% endfor %}</div>
+{% if doc.content_hash %}<div class="hash">SHA-256: {{ doc.content_hash }}</div>{% endif %}
+<div class="foot">{{ lh_fields.footer }} · چاپ: {{ watermark }}</div>
+</body></html>

@@ -1,0 +1,14 @@
+{% extends "base.html" %}{% load fa %}
+{% block header_title %}{% if lh %}سربرگ: {{ lh.name }}{% else %}سربرگ تازه{% endif %}{% endblock %}
+{% block content %}
+<form method="post" enctype="multipart/form-data" class="kh-card kh-stack" hx-post="{% url 'letterhead_preview' %}" hx-trigger="input delay:300ms" hx-target="#kh-lh-preview" hx-swap="innerHTML">{% csrf_token %}
+  <label class="kh-label" for="lh-name">نام سربرگ</label><input id="lh-name" class="kh-input" name="name" value="{{ lh.name|default:'' }}" maxlength="120" required>
+  {% for key, label in labels.items %}<label class="kh-label" for="lh-{{ key }}">{{ label }}</label><input id="lh-{{ key }}" class="kh-input" name="{{ key }}" value="{{ lh_fields|get_item:key|default:'' }}" maxlength="300">{% endfor %}
+  <label class="kh-label" for="lh-unit">واحد (اختیاری)</label><select id="lh-unit" class="kh-input" name="unit"><option value="">همه واحدها</option>{% for u in units %}<option value="{{ u.pk }}"{% if lh and u.pk == lh.unit_id %} selected{% endif %}>{{ u.name }}</option>{% endfor %}</select>
+  <label class="kh-label" for="lh-logo">لوگو</label>{% if lh.logo_file_id %}<img class="kh-sign-img" src="/files/{{ lh.logo_file_id }}/" alt="لوگو">{% endif %}<input id="lh-logo" class="kh-input" type="file" name="logo" accept="image/png,image/jpeg,image/webp">
+  <label class="kh-check"><input type="checkbox" name="is_default" value="1"{% if lh.is_default %} checked{% endif %}> سربرگ پیش‌فرض</label>
+  <button class="kh-btn kh-btn--primary">ذخیره</button>
+</form>
+<section class="kh-card kh-stack" aria-label="پیش‌نمایش"><h2 class="kh-section-title">پیش‌نمایش</h2><div id="kh-lh-preview">{% include "forms/_letterhead_preview.html" with name=lh.name %}</div></section>
+{% if lh %}<form method="post">{% csrf_token %}<input type="hidden" name="action" value="deactivate"><button class="kh-btn kh-btn--ghost">غیرفعال کردن</button></form>{% endif %}
+{% endblock %}
