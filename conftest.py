@@ -1,1 +1,82 @@
-"""Project-wide pytest fixtures."""
+"""Project-wide pytest fixtures and small factories."""
+
+from __future__ import annotations
+
+from typing import Any
+
+import pytest
+
+from identity.models import Person
+from org.models import PermissionTemplate, Position, Unit
+
+
+@pytest.fixture
+def make_person(db: Any) -> Any:
+    counter = {"n": 0}
+
+    def _make(**kwargs: Any) -> Person:
+        counter["n"] += 1
+        defaults = {
+            "employee_code": f"E{counter['n']:04d}",
+            "first_name": "نام",
+            "last_name": f"نمونه{counter['n']}",
+            "phone": f"0912000{counter['n']:04d}",
+        }
+        defaults.update(kwargs)
+        return Person.objects.create(**defaults)
+
+    return _make
+
+
+@pytest.fixture
+def template(db: Any) -> PermissionTemplate:
+    tpl, _ = PermissionTemplate.objects.get_or_create(
+        code="executive", defaults={"name": "اجرایی", "base_scope": "self"}
+    )
+    return tpl
+
+
+@pytest.fixture
+def org_tree(db: Any, template: PermissionTemplate) -> dict[str, Any]:
+    """board -> ceo -> manager -> (head_a -> worker_a), (head_b -> worker_b)."""
+    from org import services
+
+    unit = Unit.objects.create(name="سازمان", kind="board")
+    t = template.pk
+    board = services.create_position(
+        actor=None, unit=unit, title="هیئت مدیره", level="ceo", template_id=t, parent=None, is_board=True
+    )
+    ceo = services.create_position(
+        actor=None, unit=unit, title="مدیرعامل", level="ceo", template_id=t, parent=board
+    )
+    manager = services.create_position(
+        actor=None, unit=unit, title="مدیر", level="manager", template_id=t, parent=ceo
+    )
+    head_a = services.create_position(
+        actor=None, unit=unit, title="رئیس الف", level="head", template_id=t, parent=manager
+    )
+    head_b = services.create_position(
+        actor=None, unit=unit, title="رئیس ب", level="head", template_id=t, parent=manager
+    )
+    worker_a = services.create_position(
+        actor=None, unit=unit, title="اپراتور الف", level="staff", template_id=t, parent=head_a
+    )
+    worker_b = services.create_position(
+        actor=None, unit=unit, title="اپراتور ب", level="staff", template_id=t, parent=head_b
+    )
+    return {
+        "unit": unit,
+        "board": board,
+        "ceo": ceo,
+        "manager": manager,
+        "head_a": head_a,
+        "head_b": head_b,
+        "worker_a": worker_a,
+        "worker_b": worker_b,
+    }
+
+
+def paths_of(position: Position) -> set[tuple[int, int]]:
+    from org.models import PositionPath
+
+    return set(PositionPath.objects.filter(descendant=position).values_list("ancestor_id", "depth"))
