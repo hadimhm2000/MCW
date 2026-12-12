@@ -1,0 +1,7 @@
+code,title_fa,icon,responding_unit_fa,default_priority,needs_approval,due_normal_hours,due_important_hours,due_urgent_hours,note
+repair,درخواست تعمیر,wrench,مدیر نگهداری و تعمیرات,normal,yes,24,8,2,starter suggestion (editable in admin)
+breakdown,گزارش خرابی,triangle-alert,مدیر نگهداری و تعمیرات,important,yes,8,2,1,starter suggestion (editable in admin)
+cleaning_services,درخواست نظافت یا خدمات,sparkles,مدیر منابع انسانی و اداری,normal,yes,24,8,2,starter suggestion (editable in admin)
+it_issue,مشکل IT,monitor,مدیر فناوری اطلاعات,normal,yes,24,8,2,starter suggestion (editable in admin)
+incident_hazard,گزارش حادثه یا خطر,shield-alert,مدیر ایمنی بهداشت و محیط زیست (HSE),urgent,no,2,1,0.5,starter suggestion (may skip approval)
+other_request,ثبت درخواست دیگر,file-text,,normal,yes,24,8,2,opens the form library (phase 3)

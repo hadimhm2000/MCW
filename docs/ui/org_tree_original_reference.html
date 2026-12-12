@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>نمودار درختی منابع انسانی کارخانه کاشی</title>
+<style>
+:root{--bg:#ffffff;--text:#1f1f1e;--muted:#5f5e5a;--line:#c9c7bf;--accent-bg:#e6f1fb;--accent-text:#0c447c;--neutral-bg:#f1efe8;--card:#ffffff;--radius:8px}
+@media (prefers-color-scheme:dark){:root{--bg:#1c1c1b;--text:#ececea;--muted:#a8a69e;--line:#4a4944;--accent-bg:#0c447c;--accent-text:#b5d4f4;--neutral-bg:#2c2c2a;--card:#242423}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:"Vazirmatn","Segoe UI",Tahoma,"Noto Sans Arabic",sans-serif;line-height:1.7}
+main{max-width:720px;margin:0 auto;padding:20px 14px 48px}
+h1{font-size:20px;font-weight:500;margin:0 0 4px}
+p.sub{margin:0 0 14px;color:var(--muted);font-size:14px}
+.bar{display:flex;gap:8px;margin-bottom:12px}
+button{font:inherit;font-size:14px;color:var(--text);background:transparent;border:1px solid var(--line);border-radius:var(--radius);padding:6px 14px;cursor:pointer}
+button:hover{background:var(--neutral-bg)}
+:focus-visible{outline:2px solid var(--accent-text);outline-offset:2px}
+.n{display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:var(--radius);font-size:14px;line-height:1.5;margin:4px 0;cursor:pointer;user-select:none}
+.d0,.d1{background:var(--accent-bg);color:var(--accent-text);font-weight:500}
+.d2{background:var(--neutral-bg);font-weight:500}
+.d3{background:var(--card);border:1px solid var(--line)}
+.lf{font-size:13px;color:var(--muted);padding:3px 10px;margin:2px 0}
+.k{border-inline-start:1px solid var(--line);margin-inline-start:12px;padding-inline-start:8px}
+.s{width:16px;text-align:center;flex:none}
+.c{font-size:12px;opacity:.8;margin-inline-start:auto;white-space:nowrap}
+ul.notes{margin:22px 0 0;padding-inline-start:20px;color:var(--muted);font-size:14px}
+</style>
+</head>
+<body>
+<main>
+<h1>نمودار درختی منابع انسانی کارخانه کاشی</h1>
+<p class="sub">روی هر بخش بزنید تا زیرمجموعه‌هایش باز یا بسته شود.</p>
+<div class="bar">
+<button id="ea" type="button">باز کردن همه</button>
+<button id="ca" type="button">بستن همه</button>
+</div>
+<div id="t"></div>
+<ul class="notes">
+<li>کوره کاشی معمولاً شبانه‌روزی کار می‌کند؛ واحدهای تولید، کوره و نگهداری در ۳ شیفت اجرا می‌شوند و هر شیفت سرپرست شیفت جدا دارد.</li>
+<li>در کارخانه‌های کوچک‌تر برخی واحدها ادغام می‌شوند (مثلاً HSE با منابع انسانی، یا IT با مالی).</li>
+<li>مسیر پیشرفت معمول در تولید: کارگر ساده ← اپراتور ← اپراتور ارشد یا کوره‌بان ← سرپرست شیفت ← رئیس واحد ← مدیر تولید.</li>
+</ul>
+</main>
+<script>
+var D=[["هیئت مدیره و مجمع عمومی",[["مدیرعامل",[
+["ستاد مدیرعامل",[["دفتر مدیرعامل و منشی"],["مشاور حقوقی"],["حسابرس داخلی"],["حراست"]]],
+["مدیر تولید",[
+["رئیس آماده‌سازی مواد اولیه",[["سرپرست شیفت"],["اپراتور سنگ‌شکن و آسیاب بالمیل"],["اپراتور اسپری‌درایر"],["لودرکار"],["کارگر ساده تغذیه مواد"]]],
+["رئیس پرس و خشک‌کن",[["سرپرست شیفت"],["اپراتور پرس"],["اپراتور خشک‌کن"],["کارگر ساده خط"]]],
+["رئیس لعاب و چاپ",[["لعاب‌ساز"],["اپراتور خط لعاب"],["اپراتور چاپ دیجیتال و سیلک"],["کارگر ساده"]]],
+["رئیس کوره و پخت",[["کوره‌بان (اپراتور ارشد)"],["اپراتور بارگیری و تخلیه"],["کارگر ساده"]]],
+["رئیس سورتینگ و بسته‌بندی",[["اپراتور پولیش و برش"],["سورتر کیفی"],["بسته‌بند و پالت‌بند"],["لیفتراک‌دار"]]],
+["کارشناس برنامه‌ریزی تولید"]
+]],
+["مدیر فنی و تحقیق و توسعه",[["مهندس فرآیند"],["کارشناس طراحی بدنه و لعاب"],["طراح نقش و دیزاین"],["کارشناس توسعه محصول"]]],
+["مدیر کنترل کیفیت",[
+["رئیس آزمایشگاه",[["کارشناس آزمایشگاه"],["تکنسین آزمایشگاه"]]],
+["بازرس کیفی خط تولید"],["بازرس کیفی نهایی"],["کارشناس استاندارد و ایزو"]
+]],
+["مدیر نگهداری و تعمیرات",[
+["رئیس مکانیک",[["مکانیک"],["جوشکار"],["تراشکار"]]],
+["رئیس برق و ابزار دقیق",[["برقکار صنعتی"],["کارشناس اتوماسیون و PLC"]]],
+["رئیس تأسیسات",[["تکنسین گاز و بویلر"],["تکنسین آب و هوای فشرده"]]],
+["قالب‌ساز و تعمیرکار قالب پرس"]
+]],
+["مدیر تأمین و زنجیره تأمین",[
+["کارشناس خرید مواد اولیه"],["کارشناس خرید قطعات و یدکی"],
+["رئیس انبارها",[["انباردار مواد اولیه"],["انباردار قطعات"],["انباردار محصول"],["کمک انباردار"]]],
+["رئیس ترابری",[["راننده"],["باسکول‌دار"],["کارشناس ترخیص"]]]
+]],
+["مدیر بازرگانی و فروش",[
+["رئیس فروش داخلی",[["کارشناس فروش"],["ویزیتور"],["نمایندگان فروش"]]],
+["کارشناس صادرات"],["کارشناس بازاریابی و برندینگ"],["خدمات پس از فروش"]
+]],
+["مدیر مالی",[
+["رئیس حسابداری",[["حسابدار صنعتی"],["حسابدار کل"]]],
+["کارشناس خزانه‌داری"],["کارشناس بودجه و کنترل هزینه"]
+]],
+["مدیر منابع انسانی و اداری",[
+["کارشناس جذب و استخدام"],["کارشناس آموزش"],["کارشناس روابط کار و رفاه"],["کارشناس حقوق و دستمزد"],
+["رئیس خدمات اداری",[["دبیرخانه"],["آبدارچی و نظافت"],["راننده سرویس"]]],
+["رئیس انتظامات",[["نگهبان"]]]
+]],
+["مدیر ایمنی، بهداشت و محیط زیست (HSE)",[["کارشناس ایمنی"],["کارشناس محیط زیست"],["پزشک یا بهیار کار"],["آتش‌نشان داخلی"]]],
+["مدیر فناوری اطلاعات",[["کارشناس شبکه و سخت‌افزار"],["کارشناس نرم‌افزار و ERP"]]]
+]]]]];
+var root=document.getElementById('t');
+function count(a){var n=0;a.forEach(function(x){n+=x[1]?count(x[1]):1});return n}
+function build(items,depth,par){
+items.forEach(function(it){
+var kids=it[1],w=document.createElement('div');
+if(!kids){var l=document.createElement('div');l.className='lf';l.textContent='• '+it[0];par.appendChild(l);return}
+var h=document.createElement('div');
+h.className='n d'+Math.min(depth,3);
+h.setAttribute('role','button');h.tabIndex=0;
+var s=document.createElement('span');s.className='s';
+var tx=document.createElement('span');tx.textContent=it[0];
+var c=document.createElement('span');c.className='c';c.textContent=count(kids)+' پست';
+h.appendChild(s);h.appendChild(tx);if(depth>=2)h.appendChild(c);
+var k=document.createElement('div');k.className='k';
+build(kids,depth+1,k);
+function set(o){k.style.display=o?'block':'none';s.textContent=o?'−':'+';h._o=o;h.setAttribute('aria-expanded',o)}
+h._set=set;
+h.onclick=function(){set(!h._o)};
+h.onkeydown=function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();set(!h._o)}};
+set(depth<2);
+w.appendChild(h);w.appendChild(k);par.appendChild(w);
+});
+}
+build(D,0,root);
+function all(o){root.querySelectorAll('.n').forEach(function(h){h._set(o)})}
+document.getElementById('ea').onclick=function(){all(true)};
+document.getElementById('ca').onclick=function(){all(false);root.querySelector('.n')._set(true)};
+</script>
+</body>
+</html>
