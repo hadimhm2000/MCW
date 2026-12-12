@@ -84,6 +84,7 @@ urlpatterns = [
     path("prints/<int:log_id>/", form_print.print_status, name="print_status"),
     path("prints/<int:log_id>/pdf/", form_print.print_download, name="print_download"),
     path("v/<str:token>/", form_print.verify, name="print_verify"),
+    path("letters/", include("letters.urls")),
     path("admin/letterheads/", form_print.letterhead_list, name="letterhead_list"),
     path("admin/letterheads/new/", form_print.letterhead_edit, name="letterhead_new"),
     path("admin/letterheads/<int:lh_id>/", form_print.letterhead_edit, name="letterhead_edit"),

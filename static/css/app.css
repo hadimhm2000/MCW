@@ -253,3 +253,4 @@ a { color: var(--kh-link); }
 .kh-hash { font-family: ui-monospace, monospace; direction: ltr; word-break: break-all; font-size: 12px; }
 .kh-lh-preview { border-block-end: 2px solid var(--kh-navy, #1E3A5F); padding-block-end: 8px; }
 .kh-lh-preview__co { font-weight: 700; font-size: 18px; color: #1E3A5F; }
+.kh-letter-body { white-space: normal; line-height: 1.9; }

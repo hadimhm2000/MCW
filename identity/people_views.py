@@ -578,4 +578,8 @@ def people_search(request: HttpRequest) -> HttpResponse:
         template = "people/_pick.html"  # checkboxes for pickers (small chat groups, channel members)
     field = request.GET.get("field", "")
     one = field if field.replace("_", "").isalnum() and field.isascii() else ""  # a form's person field
-    return render(request, template, {"query": query, "results": results, "nav": "search", "one": one})
+    many = request.GET.get("name", "")
+    many = many if many in ("to", "cc") else "people"  # letter recipients / carbon copies
+    return render(
+        request, template, {"query": query, "results": results, "nav": "search", "one": one, "many": many}
+    )

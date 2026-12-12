@@ -270,6 +270,10 @@ def _attached_to_visible_work(person: Person, record: StoredFile) -> bool:
 
     if can_read_form_file(person, record):
         return True
+    from letters.access import can_read_letter_file
+
+    if can_read_letter_file(person, record):
+        return True
     return any(
         can_see(person, item.handover)
         for item in HandoverItem.objects.filter(voice_file=record).select_related("handover")

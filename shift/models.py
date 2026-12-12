@@ -107,6 +107,7 @@ class DelayKind(models.TextChoices):
     TASK_LATE = "task_late", "تأخیر در انجام کار"
     APPROVAL_LATE = "approval_late", "تأخیر در تأیید"
     ACK_LATE = "ack_late", "تأخیر در دیدن وظیفه"
+    LETTER_LATE = "letter_late", "تأخیر در پاسخ نامه"
 
 
 class DelayStatus(models.TextChoices):

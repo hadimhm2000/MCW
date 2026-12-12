@@ -85,6 +85,7 @@ HOME_LINKS: tuple[tuple[str | None, str, str, str], ...] = (
     (None, "announcements", "megaphone", "اعلان عمومی"),
     (None, "collab_list", "users", "کار مشترک"),
     (None, "my_forms", "file-text", "فرم‌های من"),
+    (None, "letters_inbox", "mail", "نامه‌ها"),
     ("shift.handover", "my_handover", "repeat", "تحویل شیفت من"),
     ("shift.handover", "handover_received", "repeat", "تحویل دریافتی"),
     ("shift.handover.approve", "handover_review", "check", "بازبینی تحویل شیفت"),

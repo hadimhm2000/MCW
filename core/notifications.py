@@ -80,6 +80,10 @@ KINDS: dict[str, Kind] = {
     "form.next_step": Kind("فرم شما به مرحله بعد رفت", NotificationLevel.NORMAL, "/forms/s/{ref_id}/"),
     "form.approved": Kind("فرم شما تأیید شد", NotificationLevel.NORMAL, "/forms/s/{ref_id}/"),
     "form.rejected": Kind("فرم شما رد شد", url="/forms/s/{ref_id}/"),
+    # letters (section 10): never the subject or the text
+    "letter.new": Kind("نامه تازه دارید", url="/letters/{ref_id}/"),
+    "letter.referred": Kind("نامه‌ای به شما ارجاع شد", url="/letters/{ref_id}/"),
+    "letter.replied": Kind("به نامه شما پاسخ داده شد", NotificationLevel.NORMAL, "/letters/{ref_id}/"),
     # messenger (section 9.1): never the text, only that something arrived
     # shared multi-person task (section 8.2)
     "collab.approval_needed": Kind("عضویت در یک کار مشترک منتظر تأیید شماست", url="/collab/approvals/"),

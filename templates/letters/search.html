@@ -1,0 +1,11 @@
+{% extends "base.html" %}{% load fa %}
+{% block header_title %}جستجو در نامه‌ها{% endblock %}
+{% block content %}
+<form class="kh-card kh-stack" method="get">
+  <input class="kh-input" type="search" name="q" value="{{ q }}" placeholder="شماره، موضوع یا فرستنده" aria-label="جستجو">
+  <div class="kh-row"><input class="kh-input" name="from" value="{{ from }}" placeholder="از تاریخ ۱۴۰۵/۰۱/۰۱" aria-label="از تاریخ"><input class="kh-input" name="to" value="{{ to }}" placeholder="تا تاریخ" aria-label="تا تاریخ"></div>
+  <button class="kh-btn kh-btn--secondary">جستجو</button>
+</form>
+{% if error %}{% status_badge "urgent" error %}{% endif %}
+<div class="kh-stack">{% for l in rows %}{% include "letters/_row.html" %}{% empty %}{% if q or from or to %}<p class="kh-muted">نامه‌ای پیدا نشد.</p>{% endif %}{% endfor %}</div>
+{% endblock %}

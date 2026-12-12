@@ -1,0 +1,46 @@
+{% extends "base.html" %}{% load fa static %}
+{% block head %}<script src="{% static 'js/form_fill.js' %}" defer></script>{% endblock %}
+{% block header_title %}{{ letter.subject }}{% endblock %}
+{% block header_sub %}{{ letter.number_text|fa_digits }}{% if letter.sent_at %} · {{ letter.sent_at|jdate }}{% endif %}{% endblock %}
+{% block content %}
+<section class="kh-card kh-stack" aria-label="نامه">
+  <div class="kh-row">{% if letter.kind == "incoming" %}{% status_badge "neutral" "وارده" %}{% endif %}{% if letter.urgency != "normal" %}{% status_badge "urgent" letter.get_urgency_display %}{% endif %}{% if letter.confidentiality != "normal" %}{% status_badge "warn" letter.get_confidentiality_display %}{% endif %}{% if letter.reply_due_at %}{% status_badge "progress" "مهلت پاسخ" %} <span class="kh-muted">{{ letter.reply_due_at|jdate }}</span>{% endif %}</div>
+  <div><strong>فرستنده:</strong> {% if letter.external_sender %}{{ letter.external_sender }}{% if letter.external_number %} (شماره {{ letter.external_number|fa_digits }}){% endif %} · ثبت: {{ letter.sender.full_name }}{% else %}{{ letter.sender.full_name }}{% if letter.sender_position %} ({{ letter.sender_position.title }}){% endif %}{% endif %}</div>
+  {% if row and row.note %}<div class="kh-banner kh-banner--info">{% icon "send" 18 %}<span>ارجاع: {{ row.note }}</span></div>{% endif %}
+  <div class="kh-letter-body">{{ letter.body|linebreaksbr }}</div>
+  {% for f in files %}<a class="kh-row" href="/files/{{ f.file_id }}/">{% icon "file-text" 18 %}{% if f.is_scan %}اسکن نامه اصلی{% else %}{{ f.file.original_name|default:"پیوست" }}{% endif %}</a>{% endfor %}
+  {% if letter.content_hash %}<div class="kh-hash">{{ letter.content_hash }}</div><div>{% if verified %}{% status_badge "ok" "محتوا از زمان امضا تغییر نکرده است" %}{% else %}{% status_badge "urgent" "محتوا با اثر انگشت امضا نمی‌خواند" %}{% endif %}</div>{% endif %}
+</section>
+
+{% if row and row.status != "archived" %}
+<section class="kh-card kh-stack" aria-label="کنش‌ها" x-data="{ open: '', stage: 'idle', to: '', toLabel: '', replyBody: '' }">
+  <div class="kh-row">
+    {% status_badge "ok" "دیدم" %}
+    {% if can_reply %}<button type="button" class="kh-btn kh-btn--primary" @click="open = open === 'reply' ? '' : 'reply'">{% icon "send" 18 %}پاسخ</button>{% endif %}
+    <button type="button" class="kh-btn kh-btn--secondary" @click="open = open === 'fwd' ? '' : 'fwd'">ارجاع به دیگری</button>
+    <form method="post" action="{% url 'letter_act' letter.pk 'archive' %}">{% csrf_token %}<button class="kh-btn kh-btn--ghost">بایگانی</button></form>
+  </div>
+  <form method="post" action="{% url 'letter_act' letter.pk 'forward' %}" class="kh-stack" x-show="open === 'fwd'" x-cloak>{% csrf_token %}
+    <input class="kh-input" type="search" name="q" form="kh-none" placeholder="نام، کد پرسنلی یا پست" aria-label="ارجاع به" hx-get="/people/search/?pick=1&field=to" hx-trigger="input changed delay:300ms" hx-target="#fwd-results"><div id="fwd-results"></div>
+    <label class="kh-label" for="fwd-note">توضیح</label><textarea id="fwd-note" class="kh-input" name="note" rows="2" required></textarea>
+    <button class="kh-btn kh-btn--secondary">ارجاع</button>
+  </form>
+  {% if can_reply %}
+  <div class="kh-stack" x-show="open === 'reply'" x-cloak>
+    <label class="kh-label" for="reply-body">متن پاسخ</label><textarea id="reply-body" class="kh-input" rows="5" x-model="replyBody"></textarea>
+    <button type="button" class="kh-btn kh-btn--primary" @click="stage = 'sign'">امضا و ارسال پاسخ</button>
+  </div>
+  {% url 'letter_act' letter.pk 'reply' as reply_url %}{% include "forms/_signature_sheet.html" with post_url=reply_url confirm_js="'تأیید و ارسال پاسخ'" sheet_title=letter.subject extra_body=1 %}
+  {% endif %}
+</section>
+{% endif %}
+
+<section class="kh-card kh-stack" aria-label="گیرندگان">
+  <h2 class="kh-section-title">چه کسی کی دیده</h2>
+  {% for r in recipients %}<div class="kh-row"><span class="kh-grow">{{ r.name }} <span class="kh-muted">· {{ r.row.get_kind_display }}{% if r.row.kind == "ref" and r.by %} از {{ r.by }}{% endif %}</span></span>{% if r.row.seen_at %}{% status_badge "ok" "دیده شد" %} <span class="kh-muted">{{ r.row.seen_at|jdatetime }}</span>{% else %}{% status_badge "warn" "دیده نشده" %}{% endif %}{% if r.row.status == "replied" %} {% status_badge "progress" "پاسخ داده شد" %}{% elif r.row.status == "forwarded" %} {% status_badge "neutral" "ارجاع شد" %}{% endif %}</div>{% endfor %}
+</section>
+
+{% if can_print %}<form method="post" action="{% url 'letter_act' letter.pk 'print' %}">{% csrf_token %}<button class="kh-btn kh-btn--secondary">{% icon "download" 18 %}چاپ با سربرگ (PDF)</button></form>{% endif %}
+{% if is_sender and not row %}<form method="post" action="{% url 'letter_act' letter.pk 'archive' %}">{% csrf_token %}<button class="kh-btn kh-btn--ghost">بایگانی</button></form>{% endif %}
+<a class="kh-btn kh-btn--ghost" href="{% url 'letters_inbox' %}">نامه‌ها</a>
+{% endblock %}

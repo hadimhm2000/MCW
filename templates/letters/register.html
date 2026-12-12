@@ -1,0 +1,16 @@
+{% extends "base.html" %}{% load fa %}
+{% block header_title %}ثبت نامه وارده{% endblock %}
+{% block content %}
+<form method="post" enctype="multipart/form-data" class="kh-card kh-stack">{% csrf_token %}
+  <label class="kh-label" for="r-from">فرستنده (سازمان یا شخص)</label><input id="r-from" class="kh-input" name="external_sender" maxlength="200" required>
+  <label class="kh-label" for="r-num">شماره و تاریخ نامه اصلی</label><input id="r-num" class="kh-input" name="external_number" maxlength="60">
+  <label class="kh-label" for="r-subject">موضوع</label><input id="r-subject" class="kh-input" name="subject" maxlength="250" required>
+  <label class="kh-label" for="r-sum">خلاصه (اختیاری)</label><textarea id="r-sum" class="kh-input" name="summary" rows="3"></textarea>
+  <label class="kh-label" for="r-scan">اسکن نامه (PDF یا عکس)</label><input id="r-scan" class="kh-input" type="file" name="scan" accept="application/pdf,image/*" required>
+  <label class="kh-label" for="r-to">گیرنده</label><input id="r-to" class="kh-input" type="search" name="q" form="kh-none" placeholder="نام، کد پرسنلی یا پست" hx-get="/people/search/?pick=1&name=to" hx-trigger="input changed delay:300ms" hx-target="#r-to-results"><div id="r-to-results"></div>
+  <label class="kh-label" for="r-cc">رونوشت</label><input id="r-cc" class="kh-input" type="search" name="q" form="kh-none" placeholder="نام، کد پرسنلی یا پست" hx-get="/people/search/?pick=1&name=cc" hx-trigger="input changed delay:300ms" hx-target="#r-cc-results"><div id="r-cc-results"></div>
+  <div class="kh-row"><select class="kh-input" name="confidentiality" aria-label="سطح محرمانگی">{% for v, l in confidentiality %}<option value="{{ v }}">{{ l }}</option>{% endfor %}</select><select class="kh-input" name="urgency" aria-label="درجه فوریت">{% for v, l in urgency %}<option value="{{ v }}">{{ l }}</option>{% endfor %}</select></div>
+  <label class="kh-label" for="r-due">مهلت پاسخ (اختیاری)</label><input id="r-due" class="kh-input" name="reply_due" inputmode="numeric" placeholder="۱۴۰۵/۰۱/۱۵">
+  <button class="kh-btn kh-btn--primary">ثبت، شماره‌دهی و ارسال</button>
+</form>
+{% endblock %}

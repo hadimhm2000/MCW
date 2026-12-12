@@ -249,6 +249,14 @@ DEFINITIONS: tuple[SettingDef, ...] = (
         "پیگیری تأیید درخواست‌ها (دقیقه)",
     ),
     SettingDef(
+        "escalation.letter",
+        "dict",
+        {"remind_before_minutes": 240, "supervisor_after_minutes": 60},
+        "work",
+        "پیگیری مهلت پاسخ نامه (دقیقه)",
+        "یادآوری به گیرنده پیش از پایان مهلت و هشدار به سرپرست او پس از گذشتن مهلت.",
+    ),
+    SettingDef(
         "announce.reminder_hours",
         "int",
         24,

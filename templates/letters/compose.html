@@ -1,0 +1,27 @@
+{% extends "base.html" %}{% load fa static %}
+{% block head %}<script src="{% static 'js/form_fill.js' %}" defer></script>{% endblock %}
+{% block header_title %}{% if letter %}پیش‌نویس نامه{% else %}نامه تازه{% endif %}{% endblock %}
+{% block content %}
+<form method="post" enctype="multipart/form-data" class="kh-card kh-stack">{% csrf_token %}
+  <label class="kh-label" for="l-subject">موضوع</label><input id="l-subject" class="kh-input" name="subject" value="{{ letter.subject|default:'' }}" maxlength="250" required>
+  {% if recipients %}<div><strong>گیرندگان:</strong> {% for r in recipients %}{{ r.name }} <span class="kh-muted">({{ r.row.get_kind_display }})</span>{% if not forloop.last %}، {% endif %}{% endfor %}</div>{% endif %}
+  <label class="kh-label" for="l-to">{% if recipients %}تغییر گیرندگان{% else %}گیرنده{% endif %}</label><input id="l-to" class="kh-input" type="search" name="q" form="kh-none" placeholder="نام، کد پرسنلی یا پست" hx-get="/people/search/?pick=1&name=to" hx-trigger="input changed delay:300ms" hx-target="#to-results"><div id="to-results"></div>
+  <label class="kh-label" for="l-cc">رونوشت</label><input id="l-cc" class="kh-input" type="search" name="q" form="kh-none" placeholder="نام، کد پرسنلی یا پست" hx-get="/people/search/?pick=1&name=cc" hx-trigger="input changed delay:300ms" hx-target="#cc-results"><div id="cc-results"></div>
+  <label class="kh-label" for="l-body">متن نامه</label><textarea id="l-body" class="kh-input" name="body" rows="10">{{ letter.body|default:'' }}</textarea>
+  <div class="kh-row">
+    <label class="kh-label" for="l-conf">سطح محرمانگی</label><select id="l-conf" class="kh-input" name="confidentiality">{% for v, l in confidentiality %}<option value="{{ v }}"{% if letter and v == letter.confidentiality %} selected{% endif %}>{{ l }}</option>{% endfor %}</select>
+    <label class="kh-label" for="l-urg">درجه فوریت</label><select id="l-urg" class="kh-input" name="urgency">{% for v, l in urgency %}<option value="{{ v }}"{% if letter and v == letter.urgency %} selected{% endif %}>{{ l }}</option>{% endfor %}</select>
+  </div>
+  <label class="kh-label" for="l-due">مهلت پاسخ (اختیاری)</label><input id="l-due" class="kh-input" name="reply_due" inputmode="numeric" placeholder="۱۴۰۵/۰۱/۱۵" value="{% if letter.reply_due_at %}{{ letter.reply_due_at|jdate }}{% endif %}">
+  {% if letterheads %}<label class="kh-label" for="l-lh">سربرگ</label><select id="l-lh" class="kh-input" name="letterhead">{% for lh in letterheads %}<option value="{{ lh.pk }}"{% if letter and lh.pk == letter.letterhead_id %} selected{% endif %}>{{ lh.name }}</option>{% endfor %}</select>{% endif %}
+  <label class="kh-label" for="l-file">پیوست</label>{% for f in files %}<div><a href="/files/{{ f.file_id }}/">{{ f.file.original_name|default:"پیوست" }}</a></div>{% endfor %}<input id="l-file" class="kh-input" type="file" name="attachment">
+  <button class="kh-btn kh-btn--secondary">ذخیره پیش‌نویس</button>
+</form>
+{% if letter %}
+<section class="kh-card kh-stack" x-data="{ stage: 'idle', to: '', toLabel: '' }">
+  <button type="button" class="kh-btn kh-btn--primary kh-btn--main kh-btn--block" @click="stage = 'sign'">امضا و ارسال</button>
+  {% url 'letter_send' letter.pk as send_url %}{% include "forms/_signature_sheet.html" with post_url=send_url confirm_js="'تأیید و ارسال نامه'" sheet_title=letter.subject %}
+  <form method="post" action="{% url 'letter_act' letter.pk 'cancel' %}">{% csrf_token %}<button class="kh-btn kh-btn--ghost">لغو پیش‌نویس</button></form>
+</section>
+{% endif %}
+{% endblock %}
