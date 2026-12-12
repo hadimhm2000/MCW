@@ -75,6 +75,13 @@ KINDS: dict[str, Kind] = {
     "colleague.approved": Kind("همکار تازه به فهرست شما اضافه شد", NotificationLevel.NORMAL, "/colleagues/"),
     "colleague.rejected": Kind("درخواست همکار رد شد", NotificationLevel.NORMAL, "/colleagues/"),
     # messenger (section 9.1): never the text, only that something arrived
+    "announcement.new": Kind("اعلان عمومی تازه", NotificationLevel.IMPORTANT, "/announcements/{ref_id}/"),
+    "announcement.reminder": Kind(
+        "یادآوری: اعلانی منتظر «خواندم» شماست", NotificationLevel.IMPORTANT, "/announcements/{ref_id}/"
+    ),
+    "announcement.grant": Kind(
+        "اجازه ارسال اعلان عمومی به شما داده شد", NotificationLevel.NORMAL, "/announcements/"
+    ),
     "chat.direct": Kind("پیام تازه در گفتگوی شما", NotificationLevel.NORMAL, "/chat/{ref_id}/"),
     "chat.mention": Kind("کسی در گفتگو به شما اشاره کرد", NotificationLevel.IMPORTANT, "/chat/{ref_id}/"),
 }

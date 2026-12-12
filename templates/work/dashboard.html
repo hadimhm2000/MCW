@@ -69,7 +69,12 @@
 {% with feed=board.feeds.announcements %}
 <section class="kh-stack" aria-labelledby="h-ann">
   <h2 class="kh-section-title" id="h-ann">اعلان عمومی</h2>
-  {% for a in feed.items %}<div class="kh-card"><div class="kh-muted">{{ a.subtitle }}</div><div class="kh-appr__title">{{ a.title }}</div>{% if a.url %}<a class="kh-btn kh-btn--secondary" href="{{ a.url }}">اطلاعیه کامل</a>{% endif %}</div>
+  {% for a in feed.items %}<div class="kh-card kh-stack">
+    <div class="kh-row">{% if a.extra.level == "urgent" %}{% status_badge "urgent" "فوری" %}{% elif a.extra.level == "important" %}{% status_badge "warn" "مهم" %}{% endif %}<span class="kh-muted">{{ a.subtitle }}</span></div>
+    <div class="kh-appr__title">{{ a.title }}</div>
+    {% if a.extra.ack %}<div>جزئیات در اطلاعیه کامل آمده است. لطفاً پس از مطالعه، گزینه «خواندم» را بزنید.</div>{% endif %}
+    <div class="kh-row">{% if a.extra.ack %}<form method="post" action="/announcements/{{ a.extra.id }}/read/" class="kh-grow">{% csrf_token %}<input type="hidden" name="next" value="/dashboard/"><button class="kh-btn kh-btn--secondary kh-btn--block" type="submit">خواندم</button></form>{% endif %}{% if a.url %}<a class="kh-btn kh-btn--ghost" href="{{ a.url }}">اطلاعیه کامل</a>{% endif %}</div>
+  </div>
   {% empty %}<p class="kh-muted">{% if feed.available %}اعلان تازه‌ای نیست.{% else %}اعلان‌های عمومی به‌زودی فعال می‌شود.{% endif %}</p>{% endfor %}
 </section>
 {% endwith %}

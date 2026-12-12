@@ -1,0 +1,22 @@
+{% extends "base.html" %}{% load fa %}
+{% block header_title %}اجازه ارسال اعلان{% endblock %}
+{% block content %}
+<form method="post" class="kh-card kh-stack">{% csrf_token %}
+  <label class="kh-label" for="p-search">چه کسی</label>
+  <input id="p-search" class="kh-input" type="search" name="q" placeholder="نام، کد پرسنلی یا پست" hx-get="/people/search/?pick=1" hx-trigger="input changed delay:300ms" hx-target="#p-results">
+  <div id="p-results"></div>
+  <label class="kh-label" for="p-to">تا تاریخ (خالی = دائمی)</label>
+  <input id="p-to" class="kh-input" name="to" placeholder="۱۴۰۵/۰۱/۱۵" inputmode="numeric">
+  <label class="kh-label" for="p-reason">دلیل</label>
+  <input id="p-reason" class="kh-input" name="reason" maxlength="300">
+  <button class="kh-btn kh-btn--primary" type="submit">دادن اجازه</button>
+</form>
+<div class="kh-stack">
+{% for r in rows %}
+  <div class="kh-card kh-row">
+    <span><strong>{{ r.person_card.full_name }}</strong> <span class="kh-muted">· از {{ r.from_at|jdate|fa_digits }} {% if r.to_at %}تا {{ r.to_at|jdate|fa_digits }}{% else %}دائمی{% endif %} · داده‌شده توسط {{ r.granter_card.full_name }}</span></span>
+    {% if r.active %}{% status_badge "ok" "فعال" %}<form method="post">{% csrf_token %}<button class="kh-btn kh-btn--ghost" name="revoke" value="{{ r.pk }}">لغو</button></form>{% else %}{% status_badge "neutral" "غیرفعال" %}{% endif %}
+  </div>
+{% empty %}<p class="kh-muted">هنوز اجازه‌ای داده نشده است.</p>{% endfor %}
+</div>
+{% endblock %}

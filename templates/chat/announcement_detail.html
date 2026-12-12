@@ -1,0 +1,38 @@
+{% extends "base.html" %}{% load fa %}
+{% block title %}{{ a.title }} · کارگاه‌یار{% endblock %}
+{% block header_title %}اعلان عمومی{% endblock %}
+{% block content %}
+<article class="kh-card kh-stack">
+  <div class="kh-row">{% include "chat/_ann_badge.html" with a=a %}<span class="kh-muted">از {{ author.full_name }} · {{ a.published_at|jdatetime|fa_digits }}</span></div>
+  <h1 class="kh-appr__title">{{ a.title }}</h1>
+  <div>{{ a.body|linebreaksbr }}</div>
+  {% if a.requires_read_ack %}
+    {% if is_read %}{% status_badge "ok" "خواندم" %}
+    {% else %}<form method="post" action="{% url 'announcement_read' a.pk %}">{% csrf_token %}<button class="kh-btn kh-btn--secondary kh-btn--main kh-btn--block" type="submit">خواندم</button></form>{% endif %}
+  {% endif %}
+  <form method="post" action="{% url 'announcement_comment' a.pk %}" class="kh-row">{% csrf_token %}
+    {% for e in emojis %}<button class="kh-icon-btn" name="emoji" value="{{ e }}" aria-label="واکنش {{ e }}">{{ e }}</button>{% endfor %}
+    {% for e, n in reactions %}<span class="kh-msg__reaction">{{ e }} {{ n|fa_digits }}</span>{% endfor %}
+  </form>
+</article>
+
+{% if a.allow_comments %}
+<section class="kh-card kh-stack" aria-label="نظرها">
+  {% for c in comments %}<div><strong>{{ c.author_card.full_name }}</strong> <span class="kh-muted">{{ c.created_at|jtime|fa_digits }}</span><div>{{ c.body|linebreaksbr }}</div></div>{% empty %}<p class="kh-muted">هنوز نظری نیست.</p>{% endfor %}
+  <form method="post" action="{% url 'announcement_comment' a.pk %}" class="kh-stack">{% csrf_token %}
+    <input class="kh-input" name="body" maxlength="1000" required aria-label="نظر شما">
+    <button class="kh-btn kh-btn--secondary" type="submit">ثبت نظر</button>
+  </form>
+</section>
+{% endif %}
+
+{% if report %}
+<section class="kh-card kh-stack" aria-label="وضعیت خواندن">
+  <h2 class="kh-section-title">چه کسی خوانده — {{ report.0|length|fa_digits }}</h2>
+  {% for p, at in report.0 %}<div class="kh-row"><span>{{ p.full_name }}</span><span class="kh-muted">{{ at|jdatetime|fa_digits }}</span></div>{% empty %}<p class="kh-muted">هنوز کسی نخوانده است.</p>{% endfor %}
+  <h2 class="kh-section-title">چه کسی نخوانده — {{ report.1|length|fa_digits }}</h2>
+  {% for p in report.1 %}<div>{{ p.full_name }}</div>{% empty %}<p class="kh-muted">همه خوانده‌اند.</p>{% endfor %}
+</section>
+{% endif %}
+<a class="kh-btn kh-btn--ghost" href="{% url 'announcements' %}">همه اعلان‌ها</a>
+{% endblock %}

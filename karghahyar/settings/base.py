@@ -207,6 +207,7 @@ CELERY_BEAT_SCHEDULE = {
     "hr-sync": {"task": "identity.tasks.sync_hr_sources", "schedule": crontab(minute=5)},
     "escalations": {"task": "shift.tasks.run_escalations", "schedule": crontab()},  # every minute
     "chat-media-retention": {"task": "chat.tasks.expire_media", "schedule": crontab(minute=45, hour=3)},
+    "announcement-reminders": {"task": "chat.tasks.announcement_reminders", "schedule": crontab(minute=20)},
     "chat-observers": {"task": "chat.tasks.refresh_observers", "schedule": crontab(minute=15)},
 }
 

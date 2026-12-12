@@ -1,0 +1,31 @@
+{% extends "base.html" %}{% load fa %}
+{% block title %}اعلان عمومی · کارگاه‌یار{% endblock %}
+{% block header_title %}اعلان عمومی{% endblock %}
+{% block content %}
+{% if can_grant %}<a class="kh-btn kh-btn--secondary" href="{% url 'announcement_posters' %}">{% icon "users" 18 %}اجازه ارسال اعلان</a>{% endif %}
+{% if can_post %}
+<details class="kh-card">
+  <summary class="kh-btn kh-btn--primary">{% icon "megaphone" 18 %}اعلان تازه</summary>
+  <form method="post" action="{% url 'announcement_new' %}" class="kh-stack">{% csrf_token %}
+    <label class="kh-label" for="a-title">عنوان</label><input id="a-title" class="kh-input" name="title" maxlength="200" required>
+    <label class="kh-label" for="a-body">متن</label><textarea id="a-body" class="kh-input" name="body" rows="5" required></textarea>
+    <fieldset class="kh-stack"><legend class="kh-label">سطح</legend>
+      {% for value, label in levels %}<label class="kh-check"><input type="radio" name="level" value="{{ value }}"{% if value == "normal" %} checked{% endif %}> {{ label }}</label>{% endfor %}
+    </fieldset>
+    <label class="kh-check"><input type="checkbox" name="requires_read_ack" value="1"> نیاز به تأیید خواندن</label>
+    <label class="kh-check"><input type="checkbox" name="allow_comments" value="1"> اجازه نظر</label>
+    <label class="kh-label" for="a-units">گیرندگان (خالی = همه)</label>
+    <select id="a-units" class="kh-input" name="units" multiple size="5">{% for u in units %}<option value="{{ u.pk }}">{{ u.name }}</option>{% endfor %}</select>
+    <button class="kh-btn kh-btn--primary kh-btn--main" type="submit">ارسال اعلان</button>
+  </form>
+</details>
+{% endif %}
+<div class="kh-stack">
+{% for a in rows %}
+  <a class="kh-card kh-stack kh-ann{% if not a.is_read %} kh-ann--new{% endif %}" href="{% url 'announcement_detail' a.pk %}">
+    <div class="kh-row">{% include "chat/_ann_badge.html" with a=a %}<span class="kh-muted">از {{ a.author_card.full_name }} · {{ a.published_at|jdatetime|fa_digits }}</span>{% if not a.is_read %}<span class="kh-badge kh-badge--progress">{% icon "dot" 12 %}تازه</span>{% endif %}</div>
+    <div class="kh-appr__title">{{ a.title }}</div>
+  </a>
+{% empty %}<p class="kh-muted">اعلان تازه‌ای نیست.</p>{% endfor %}
+</div>
+{% endblock %}

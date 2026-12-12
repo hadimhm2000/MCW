@@ -36,6 +36,7 @@ GROUPS: dict[str, str] = {
     "people": "افراد",
     "org": "ساختار سازمانی",
     "work": "کار و شیفت",
+    "messenger": "پیام‌رسان و اعلان",
 }
 
 DEFINITIONS: tuple[SettingDef, ...] = (
@@ -245,6 +246,24 @@ DEFINITIONS: tuple[SettingDef, ...] = (
         {"remind_minutes": 30, "next_superior_minutes": 120},
         "work",
         "پیگیری تأیید درخواست‌ها (دقیقه)",
+    ),
+    SettingDef(
+        "announce.reminder_hours",
+        "int",
+        24,
+        "messenger",
+        "فاصله یادآوری اعلان خوانده‌نشده (ساعت)",
+        min_value=1,
+        max_value=720,
+    ),
+    SettingDef(
+        "announce.reminder_max",
+        "int",
+        3,
+        "messenger",
+        "بیشترین تعداد یادآوری اعلان",
+        min_value=0,
+        max_value=20,
     ),
     SettingDef(
         "escalation.duty",

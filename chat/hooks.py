@@ -45,6 +45,28 @@ def messages_feed(person: Person) -> feeds.Feed:
     return feeds.Feed(items=items[:5], unread=sum(i.unread for i in items), available=True)
 
 
+def announcements_feed(person: Person) -> feeds.Feed:
+    from django.utils.timesince import timesince
+
+    from chat import announcements
+    from chat.services import directory
+
+    rows = announcements.unread_for(person)
+    authors = directory(a.author_id for a in rows)
+    items = []
+    for a in rows[:3]:
+        who = authors.get(a.author_id)
+        items.append(
+            feeds.FeedItem(
+                title=a.title,
+                subtitle=f"از {who.full_name if who else ''} · {timesince(a.published_at)} پیش",
+                url=f"/announcements/{a.pk}/",
+                extra={"id": a.pk, "level": a.level, "ack": a.requires_read_ack},
+            )
+        )
+    return feeds.Feed(items=items, unread=len(rows), available=True)
+
+
 def offline_send(person: Person, payload: dict[str, Any], client_uuid: uuid.UUID) -> offline.OpResult:
     if not can(person, "message.send"):
         raise offline.Rejected("اجازه این کار را ندارید.")
@@ -71,5 +93,6 @@ def register_all() -> None:
     from identity.models import InvitePurpose
 
     feeds.register("messages", messages_feed)
+    feeds.register("announcements", announcements_feed)
     register_on_use(InvitePurpose.JOIN_CHANNEL, services.join_from_invite)
     offline.register("chat_send", offline_send)

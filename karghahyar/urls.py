@@ -100,4 +100,5 @@ urlpatterns = [
     path("files/d/<str:token>/", file_views.signed_download, name="file_signed_download"),
     path("", include("shift.urls")),
     path("", include("chat.urls")),
+    path("", include("chat.announcement_urls")),
 ]

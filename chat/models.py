@@ -7,6 +7,7 @@ exactly one channel or one conversation. Edits and deletes keep the previous tex
 
 from __future__ import annotations
 
+from django.contrib.postgres.fields import ArrayField
 from django.db import models
 from django.utils import timezone
 
@@ -248,3 +249,96 @@ class ChatUpload(TimeStampedModel):
     class Meta:
         db_table = "chat_uploads"
         indexes = [models.Index(fields=["person"])]
+
+
+# --- public announcements (map 9.2) --------------------------------------------------------------
+
+
+class AnnouncementLevel(models.TextChoices):
+    NORMAL = "normal", "عادی"
+    IMPORTANT = "important", "مهم"
+    URGENT = "urgent", "فوری"
+
+
+class Announcement(TimeStampedModel):
+    author = models.ForeignKey("identity.Person", on_delete=models.PROTECT, related_name="+")
+    title = models.CharField(max_length=200)
+    body = models.TextField()
+    level = models.CharField(
+        max_length=10, choices=AnnouncementLevel.choices, default=AnnouncementLevel.NORMAL
+    )
+    requires_read_ack = models.BooleanField(default=False)
+    # {"all": true} or {"units": [ids]}; unit_ids holds the chosen units AND their sub-units (for RLS)
+    target = models.JSONField(default=dict)
+    unit_ids = ArrayField(models.BigIntegerField(), default=list, blank=True)
+    allow_comments = models.BooleanField(default=False)
+    published_at = models.DateTimeField(default=timezone.now)
+    withdrawn_at = models.DateTimeField(null=True, blank=True)
+
+    class Meta:
+        db_table = "announcements"
+        indexes = [models.Index(fields=["author"]), models.Index(fields=["published_at"])]
+
+
+class AnnouncementRead(models.Model):
+    """One row per (announcement, person) once read or reminded; read_at null = not read yet."""
+
+    announcement = models.ForeignKey(Announcement, on_delete=models.PROTECT, related_name="reads")
+    person = models.ForeignKey("identity.Person", on_delete=models.PROTECT, related_name="+")
+    read_at = models.DateTimeField(null=True, blank=True)
+    reminders = models.PositiveSmallIntegerField(default=0)
+    last_reminder_at = models.DateTimeField(null=True, blank=True)
+
+    class Meta:
+        db_table = "announcement_reads"
+        constraints = [
+            models.UniqueConstraint(fields=["announcement", "person"], name="announcement_reads_uniq")
+        ]
+        indexes = [models.Index(fields=["person"])]
+
+
+class AnnouncementPoster(TimeStampedModel):
+    """Extra posting permission (temporary or permanent), granted only by the CEO or the admin."""
+
+    person = models.ForeignKey("identity.Person", on_delete=models.PROTECT, related_name="+")
+    granted_by = models.ForeignKey("identity.Person", on_delete=models.PROTECT, related_name="+")
+    from_at = models.DateTimeField(default=timezone.now)
+    to_at = models.DateTimeField(null=True, blank=True)  # null = permanent
+    revoked_at = models.DateTimeField(null=True, blank=True)
+    revoked_by = models.ForeignKey(
+        "identity.Person", null=True, blank=True, on_delete=models.PROTECT, related_name="+"
+    )
+    reason = models.CharField(max_length=300, blank=True)
+
+    class Meta:
+        db_table = "announcement_posters"
+        indexes = [models.Index(fields=["person"]), models.Index(fields=["granted_by"])]
+
+
+class AnnouncementComment(models.Model):
+    """Only when the sender turned «اجازه نظر» on."""
+
+    announcement = models.ForeignKey(Announcement, on_delete=models.PROTECT, related_name="comments")
+    person = models.ForeignKey("identity.Person", on_delete=models.PROTECT, related_name="+")
+    body = models.CharField(max_length=1000)
+    created_at = models.DateTimeField(default=timezone.now)
+    deleted_at = models.DateTimeField(null=True, blank=True)
+
+    class Meta:
+        db_table = "announcement_comments"
+        indexes = [models.Index(fields=["announcement"]), models.Index(fields=["person"])]
+
+
+class AnnouncementReaction(models.Model):
+    announcement = models.ForeignKey(Announcement, on_delete=models.PROTECT, related_name="reactions")
+    person = models.ForeignKey("identity.Person", on_delete=models.PROTECT, related_name="+")
+    emoji = models.CharField(max_length=16)
+    removed_at = models.DateTimeField(null=True, blank=True)
+
+    class Meta:
+        db_table = "announcement_reactions"
+        constraints = [
+            models.UniqueConstraint(
+                fields=["announcement", "person", "emoji"], name="announcement_reactions_uniq"
+            )
+        ]

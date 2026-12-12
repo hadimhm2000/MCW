@@ -28,3 +28,11 @@ def expire_media() -> int:
     return MessageFile.objects.filter(file__deleted_at__isnull=False, expired_at__isnull=True).update(
         expired_at=timezone.now()
     )
+
+
+@shared_task
+def announcement_reminders() -> int:
+    """Hourly: remind people who have not pressed «خواندم» yet (map 9.2)."""
+    from chat.announcements import send_reminders
+
+    return send_reminders()
