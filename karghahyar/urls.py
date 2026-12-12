@@ -6,6 +6,7 @@ from core import admin_views, file_views, notification_views, offline_views, pwa
 from core import views as core_views
 from forms import admin_views as form_admin
 from forms import builder_views as form_builder
+from forms import fill_views as form_fill
 from forms import views as form_views
 from identity import auth_views, invite_views
 from identity import people_views as people
@@ -69,6 +70,14 @@ urlpatterns = [
     path("forms/", form_views.submit_request, name="forms_library"),
     path("forms/<int:form_id>/", form_views.form_start, name="form_start"),
     path("forms/<int:form_id>/favorite/", form_views.form_favorite, name="form_favorite"),
+    path("forms/<int:form_id>/fill/", form_fill.fill_start, name="form_fill"),
+    path("forms/mine/", form_fill.my_forms, name="my_forms"),
+    path("forms/s/<int:sub_id>/", form_fill.submission_page, name="submission_page"),
+    path("forms/s/<int:sub_id>/save/", form_fill.submission_save, name="submission_save"),
+    path("forms/s/<int:sub_id>/sign/", form_fill.submission_sign, name="submission_sign"),
+    path("forms/s/<int:sub_id>/cancel/", form_fill.submission_cancel, name="submission_cancel"),
+    path("forms/steps/<int:step_id>/<str:action>/", form_fill.step_decide, name="step_decide"),
+    path("api/forms/submissions/<int:sub_id>/", form_fill.submission_api, name="submission_api"),
     path("admin/forms/", form_admin.form_admin_list, name="form_admin_list"),
     path("admin/forms/categories/", form_admin.categories, name="form_categories"),
     path("admin/forms/new/", form_builder.form_new, name="form_new"),

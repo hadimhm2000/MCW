@@ -309,6 +309,25 @@ DEFINITIONS: tuple[SettingDef, ...] = (
         min_value=256,
         max_value=4096,
     ),
+    SettingDef(
+        "forms.signature_min_ink_px",
+        "int",
+        150,
+        "forms",
+        "کمترین مقدار جوهر امضا (پیکسل)",
+        "امضای خالی یا خیلی کوتاه پذیرفته نمی‌شود.",
+        min_value=10,
+        max_value=10000,
+    ),
+    SettingDef(
+        "forms.signature_min_width_pct",
+        "int",
+        15,
+        "forms",
+        "کمترین پهنای امضا (درصد کادر)",
+        min_value=1,
+        max_value=90,
+    ),
 )
 
 BY_KEY: dict[str, SettingDef] = {d.key: d for d in DEFINITIONS}

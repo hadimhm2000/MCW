@@ -576,4 +576,6 @@ def people_search(request: HttpRequest) -> HttpResponse:
     template = "people/_results.html" if request.headers.get("HX-Request") else "people/search.html"
     if request.GET.get("pick") and request.headers.get("HX-Request"):
         template = "people/_pick.html"  # checkboxes for pickers (small chat groups, channel members)
-    return render(request, template, {"query": query, "results": results, "nav": "search"})
+    field = request.GET.get("field", "")
+    one = field if field.replace("_", "").isalnum() and field.isascii() else ""  # a form's person field
+    return render(request, template, {"query": query, "results": results, "nav": "search", "one": one})

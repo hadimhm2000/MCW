@@ -231,3 +231,23 @@ a { color: var(--kh-link); }
 .kh-build__palette { display: flex; flex-wrap: wrap; gap: 6px; }
 .kh-build__step--on { outline: 2px solid var(--kh-primary); }
 .kh-build__field { display: grid; gap: 6px; padding: 10px; border: 1px dashed var(--kh-line); border-radius: 10px; background: var(--kh-bg); cursor: grab; }
+
+/* Signature popup (docs/ui/signature_popup.html) */
+[x-cloak] { display: none !important; }
+.kh-sheet { gap: 14px; padding: 12px 16px 24px; }
+.kh-sheet__grip { align-self: center; inline-size: 40px; block-size: 4px; border-radius: 2px; background: #CBD5E1; }
+.kh-sheet__title { font-size: 20px; font-weight: 700; line-height: 1.5; }
+.kh-sheet__hint { font-size: 13px; line-height: 1.6; color: var(--kh-muted); }
+.kh-sheet__pinlabel { font-size: 14px; font-weight: 700; }
+.kh-sheet__err { color: var(--kh-danger-text); font-weight: 700; margin: 0; }
+.kh-signbox { position: relative; block-size: 200px; border: 2px dashed var(--kh-muted); border-radius: 14px; background: #FFFFFF; overflow: hidden; touch-action: none; }
+.kh-signbox--inline { block-size: 160px; }
+.kh-signbox canvas { inline-size: 100%; block-size: 100%; display: block; cursor: crosshair; }
+.kh-signbox__clear { position: absolute; inset-block-start: 6px; inset-inline-start: 6px; block-size: 44px; padding-inline: 12px; border: 0; border-radius: 10px; background: transparent; color: var(--kh-primary); display: flex; align-items: center; gap: 6px; font: inherit; font-size: 14px; font-weight: 700; }
+.kh-pin { position: relative; display: flex; align-items: center; gap: 14px; }
+.kh-pin input { position: absolute; inset: 0; opacity: 0; inline-size: 100%; }
+.kh-pin__dots { display: flex; gap: 14px; }
+.kh-pin__dots span { inline-size: 16px; block-size: 16px; border-radius: 50%; border: 2px solid var(--kh-muted); }
+.kh-pin__dots span.on { background: var(--kh-primary); border-color: var(--kh-primary); }
+.kh-sign-img { max-block-size: 80px; background: #FFFFFF; border-radius: 8px; }
+.kh-hash { font-family: ui-monospace, monospace; direction: ltr; word-break: break-all; font-size: 12px; }

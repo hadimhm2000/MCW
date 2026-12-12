@@ -1,0 +1,16 @@
+{% load fa %}{# Bottom sheet copied from docs/ui/signature_popup.html. `post_url`: where the drawing + PIN go. #}
+<div class="kh-modal-backdrop" x-show="stage === 'sign'" x-cloak @keydown.escape.window="stage = 'idle'">
+  <form class="kh-modal kh-sheet" method="post" action="{{ post_url|default:'' }}{% if not post_url %}{% url 'submission_sign' action %}{% endif %}" x-data="khSignSheet()" @submit="return fill($event)" role="dialog" aria-modal="true" aria-labelledby="kh-sign-title">{% csrf_token %}
+    <input type="hidden" name="recipient" :value="to"><input type="hidden" name="page" value="{{ page|default:1 }}"><input type="hidden" name="signature" x-ref="data">
+    <div class="kh-sheet__grip" aria-hidden="true"></div>
+    <div><div id="kh-sign-title" class="kh-sheet__title">امضا کنید</div><div class="kh-muted">{{ form.title }}</div></div>
+    <div class="kh-signbox"><canvas x-ref="pad" aria-label="کادر امضا"></canvas><button type="button" class="kh-signbox__clear" @click="clear()">{% icon "undo" 18 %}پاک کردن</button></div>
+    <div class="kh-sheet__hint">در موبایل با انگشت و در کامپیوتر با ماوس امضا کنید.</div>
+    <p class="kh-sheet__err" x-show="err" x-text="err" role="alert"></p>
+    <label class="kh-sheet__pinlabel" for="kh-sign-pin">برای اطمینان، رمز (PIN) خود را دوباره وارد کنید</label>
+    <div class="kh-pin"><input id="kh-sign-pin" name="pin" type="password" inputmode="numeric" autocomplete="off" maxlength="8" x-model="pin" required><span class="kh-pin__dots" aria-hidden="true"><template x-for="i in 4"><span :class="i <= pin.length ? 'on' : ''"></span></template></span></div>
+    <div class="kh-sheet__hint kh-row">{% icon "lock" 18 %}<span>با تأیید، فرم قفل می‌شود و دیگر قابل تغییر نیست. امضا همراه با زمان و دستگاه ثبت می‌شود.</span></div>
+    <button class="kh-btn kh-btn--primary kh-btn--main kh-btn--block" x-text="{{ confirm_js|default:"'تأیید و ارسال برای ' + toLabel" }}"></button>
+    <button type="button" class="kh-btn kh-btn--secondary kh-btn--block" @click="stage = 'idle'">انصراف</button>
+  </form>
+</div>

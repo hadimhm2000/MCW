@@ -1,0 +1,38 @@
+{% extends "base.html" %}{% load fa static %}
+{% block title %}{{ form.title }} · کارگاه‌یار{% endblock %}
+{% block head %}<script src="{% static 'js/form_fill.js' %}" defer></script>{% endblock %}
+{% block header_title %}{{ form.title }}{% endblock %}
+{% block header_sub %}مرحله {{ page|fa_digits }} از {{ pages|fa_digits }}{% if step.title %} · {{ step.title }}{% endif %}{% endblock %}
+{% block content %}
+{{ sub.data|json_script:"kh-answers" }}
+<form id="kh-fill" class="kh-card kh-stack" method="post" action="{% url 'submission_save' sub.pk %}" hx-post="{% url 'submission_save' sub.pk %}" hx-trigger="change delay:400ms, kh-save" hx-target="#kh-saved" data-form="{{ form.pk }}" data-sub-uuid="{{ sub.client_uuid }}">{% csrf_token %}
+  <input type="hidden" name="page" value="{{ page }}">
+  {% for item in fields %}{% include "forms/_field.html" %}{% empty %}<p class="kh-muted">این مرحله فیلدی ندارد.</p>{% endfor %}
+  <div id="kh-saved" aria-live="polite"></div>
+  <div class="kh-row">
+    {% if page > 1 %}<button class="kh-btn kh-btn--secondary" name="go" value="{{ page|add:'-1' }}">قبلی</button>{% endif %}
+    <span class="kh-grow"></span>
+    {% if not last %}<button class="kh-btn kh-btn--primary" name="go" value="{{ page|add:'1' }}">بعدی</button>{% endif %}
+  </div>
+</form>
+
+{% if last %}
+<section class="kh-card kh-stack" x-data="{ stage: '{% if request.GET.sign %}ask{% else %}idle{% endif %}', to: '', toLabel: '', q: '' }" aria-label="امضا و ارسال">
+  {% if missing %}<div class="kh-banner kh-banner--warn">{% icon "warn" 20 %}<span>این موارد را پر کنید: {{ missing|join:"، " }}</span></div>{% endif %}
+  <button type="button" class="kh-btn kh-btn--primary kh-btn--main kh-btn--block" x-show="stage === 'idle'" @click="document.getElementById('kh-fill').dispatchEvent(new Event('kh-save')); stage = 'ask'"{% if missing %} disabled{% endif %}>امضا و ارسال</button>
+  {% if direct %}
+  <div class="kh-stack" x-show="stage === 'ask'">
+    <p><strong>ارسال به بالادست مستقیم شما ({{ direct.label }})</strong></p>
+    <div class="kh-row"><button type="button" class="kh-btn kh-btn--primary" @click="to = 'direct'; toLabel = '{{ direct.label|escapejs }}'; stage = 'sign'">ارسال</button><button type="button" class="kh-btn kh-btn--secondary" @click="stage = 'list'">نه</button></div>
+  </div>
+  {% endif %}
+  <div class="kh-stack" x-show="stage === 'list'{% if not direct %} || stage === 'ask'{% endif %}">
+    <input class="kh-input" type="search" x-model="q" placeholder="جستجوی گیرنده" aria-label="جستجوی گیرنده">
+    {% for r in allowed %}<button type="button" class="kh-place" x-show="!q || '{{ r.label|escapejs }}'.includes(q)" @click="to = '{{ r.key }}'; toLabel = '{{ r.label|escapejs }}'; stage = 'sign'">{{ r.label }}</button>
+    {% empty %}<p class="kh-muted">گیرنده دیگری برای این فرم تعریف نشده است.</p>{% endfor %}
+  </div>
+  {% include "forms/_signature_sheet.html" with action=sub.pk %}
+</section>
+{% endif %}
+<form method="post" action="{% url 'submission_cancel' sub.pk %}">{% csrf_token %}<button class="kh-btn kh-btn--ghost">لغو این فرم</button></form>
+{% endblock %}

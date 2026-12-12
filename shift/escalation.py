@@ -228,6 +228,17 @@ def _sources() -> dict[str, Source]:
 
 KINDS = ("task_unseen", "task_overdue", "approval_pending", "handover_submit", "handover_read", "duty_ack")
 
+# Other apps add their own watched kinds (forms: "form_step_pending", letters: "letter_deadline").
+EXTRA_SOURCES: dict[str, Callable[[], Source]] = {}
+
+
+def register_source(kind: str, factory: Callable[[], Source]) -> None:
+    EXTRA_SOURCES[kind] = factory
+
+
+def all_kinds() -> list[str]:
+    return [*KINDS, *EXTRA_SOURCES]
+
 
 # --- rules ---------------------------------------------------------------------------------------
 
@@ -388,9 +399,10 @@ def run(now: datetime | None = None) -> RunReport:
     now = now or timezone.now()
     report = RunReport()
     sources = _sources()
+    sources.update({kind: factory() for kind, factory in EXTRA_SOURCES.items()})
     rules = list(EscalationRule.objects.filter(active=True).order_by("kind", "sort_order", "pk"))
     with system_context():
-        for kind in KINDS:
+        for kind in all_kinds():
             source = sources[kind]
             kind_rules = [r for r in rules if r.kind == kind]
             if kind_rules:

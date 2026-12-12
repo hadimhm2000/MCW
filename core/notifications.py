@@ -74,6 +74,12 @@ KINDS: dict[str, Kind] = {
     "colleague.request": Kind("درخواست تازه همکار منتظر تأیید شماست", url="/colleagues/approvals/"),
     "colleague.approved": Kind("همکار تازه به فهرست شما اضافه شد", NotificationLevel.NORMAL, "/colleagues/"),
     "colleague.rejected": Kind("درخواست همکار رد شد", NotificationLevel.NORMAL, "/colleagues/"),
+    # forms (section 11.4): never the content, only that a form arrived or moved
+    "form.received": Kind("فرم جدید دارید", url="/forms/s/{ref_id}/"),
+    "form.seen": Kind("فرم شما دیده شد", NotificationLevel.NORMAL, "/forms/s/{ref_id}/"),
+    "form.next_step": Kind("فرم شما به مرحله بعد رفت", NotificationLevel.NORMAL, "/forms/s/{ref_id}/"),
+    "form.approved": Kind("فرم شما تأیید شد", NotificationLevel.NORMAL, "/forms/s/{ref_id}/"),
+    "form.rejected": Kind("فرم شما رد شد", url="/forms/s/{ref_id}/"),
     # messenger (section 9.1): never the text, only that something arrived
     # shared multi-person task (section 8.2)
     "collab.approval_needed": Kind("عضویت در یک کار مشترک منتظر تأیید شماست", url="/collab/approvals/"),

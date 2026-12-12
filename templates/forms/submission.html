@@ -1,0 +1,53 @@
+{% extends "base.html" %}{% load fa static %}
+{% block title %}{{ form.title }} · کارگاه‌یار{% endblock %}
+{% block head %}<script src="{% static 'js/form_fill.js' %}" defer></script>{% endblock %}
+{% block header_title %}{{ form.title }}{% endblock %}
+{% block header_sub %}شماره {{ sub.number|fa_digits }} · {{ sub.submitter.full_name }}{% endblock %}
+{% block content %}
+<section class="kh-card kh-stack" aria-label="وضعیت">
+  <div class="kh-row">وضعیت: {% if sub.status == "approved" %}{% status_badge "ok" "تأییدشده" %}{% elif sub.status == "rejected" %}{% status_badge "urgent" "رد شده" %}{% elif sub.status == "in_review" %}{% status_badge "progress" "در حال بررسی" %}{% elif sub.status == "cancelled" %}{% status_badge "neutral" "لغو شده" %}{% else %}{% status_badge "warn" sub.get_status_display %}{% endif %}{% if sub.locked %} {% status_badge "neutral" "قفل شده" %}{% endif %}</div>
+  {% include "forms/_rows.html" %}
+</section>
+
+{% if my_step %}
+<section class="kh-card kh-stack" aria-label="تصمیم شما" x-data="{ stage: 'idle', reject: false, to: '', toLabel: '' }">
+  <h2 class="kh-section-title">{% if my_step.mode == "seen" %}این فرم برای اطلاع شما فرستاده شده است{% else %}این فرم منتظر تصمیم شماست{% endif %}</h2>
+  <div class="kh-row">
+    {% if not my_step.seen_at or my_step.mode == "seen" %}<form method="post" action="{% url 'step_decide' my_step.pk 'seen' %}">{% csrf_token %}<button class="kh-btn kh-btn--secondary">{% icon "eye" 18 %}دیدم</button></form>{% endif %}
+    {% if my_step.mode != "seen" %}
+      {% if form.requires_approver_signature %}<button type="button" class="kh-btn kh-btn--success" @click="stage = 'sign'">{% icon "check" 18 %}تأیید</button>
+      {% else %}<form method="post" action="{% url 'step_decide' my_step.pk 'approve' %}">{% csrf_token %}<button class="kh-btn kh-btn--success">{% icon "check" 18 %}تأیید</button></form>{% endif %}
+      <button type="button" class="kh-btn kh-btn--danger" @click="reject = !reject">{% icon "x" 18 %}رد با توضیح</button>
+    {% endif %}
+  </div>
+  <form method="post" action="{% url 'step_decide' my_step.pk 'reject' %}" class="kh-stack" x-show="reject" x-cloak>{% csrf_token %}
+    <label class="kh-label" for="rj">توضیح</label><textarea id="rj" class="kh-input" name="comment" rows="3" required></textarea>
+    <button class="kh-btn kh-btn--danger">ثبت رد</button>
+  </form>
+  {% if form.requires_approver_signature and my_step.mode != "seen" %}{% url 'step_decide' my_step.pk 'approve' as step_url %}{% include "forms/_signature_sheet.html" with post_url=step_url confirm_js="'تأیید و امضا'" %}{% endif %}
+</section>
+{% endif %}
+
+<section class="kh-card kh-stack" aria-label="مسیر تأیید">
+  <h2 class="kh-section-title">مسیر تأیید</h2>
+  <ol class="kh-timeline">
+  {% for s in steps %}<li class="kh-hitem{% if s.decision != 'pending' %} kh-hitem--done{% endif %}">
+    <strong>{% if s.approver %}{{ s.approver.full_name }}{% elif s.approver_position %}{{ s.approver_position.title }}{% endif %}</strong>
+    {% if s.decision == "approved" %}{% status_badge "ok" "تأیید" %}{% elif s.decision == "rejected" %}{% status_badge "urgent" "رد" %}{% elif s.decision == "seen" %}{% status_badge "ok" "دیدم" %}{% elif s.seen_at %}{% status_badge "progress" "دیده شد" %}{% else %}{% status_badge "warn" "در انتظار" %}{% endif %}
+    {% if s.decided_at %}<span class="kh-muted">{{ s.decided_at|jdatetime }}</span>{% endif %}
+    {% if s.comment %}<div>{{ s.comment }}</div>{% endif %}
+    {% if s.signature_id %}<div class="kh-muted">{% icon "pencil" 14 %} امضا شد</div>{% endif %}
+  </li>{% empty %}<li class="kh-muted">هنوز ارسال نشده است.</li>{% endfor %}
+  </ol>
+</section>
+
+{% if sub.content_hash %}
+<section class="kh-card kh-stack" aria-label="اثر انگشت دیجیتال">
+  <h2 class="kh-section-title">اثر انگشت دیجیتال</h2>
+  {% if signature %}<img class="kh-sign-img" src="/files/{{ signature.image_file_id }}/" alt="امضای {{ sub.submitter.full_name }}"><div class="kh-muted">امضا: {{ signature.signed_at|jdatetime }}</div>{% endif %}
+  <div class="kh-hash">{{ sub.content_hash }}</div>
+  <div>{% if verified %}{% status_badge "ok" "محتوا از زمان امضا تغییر نکرده است" %}{% else %}{% status_badge "urgent" "محتوا با اثر انگشت امضا نمی‌خواند" %}{% endif %}</div>
+</section>
+{% endif %}
+<a class="kh-btn kh-btn--ghost" href="{% url 'my_forms' %}">فرم‌های من</a>
+{% endblock %}
