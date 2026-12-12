@@ -80,3 +80,36 @@ def paths_of(position: Position) -> set[tuple[int, int]]:
     from org.models import PositionPath
 
     return set(PositionPath.objects.filter(descendant=position).values_list("ancestor_id", "depth"))
+
+
+@pytest.fixture
+def login_as(client: Any) -> Any:
+    """Log a person in by creating a real login session and setting its cookie."""
+    from identity.models import LoginSession
+    from identity.sessions import SESSION_COOKIE, hash_key, new_session_key
+
+    def _login(person: Person, **session_fields: Any) -> Any:
+        key = new_session_key()
+        LoginSession.objects.create(person=person, key_hash=hash_key(key), **session_fields)
+        client.cookies[SESSION_COOKIE] = key
+        return client
+
+    return _login
+
+
+@pytest.fixture
+def admin_person(org_tree: dict[str, Any], make_person: Any) -> Any:
+    from org import services
+
+    tpl = PermissionTemplate.objects.get(code="admin")
+    pos = services.create_position(
+        actor=None,
+        unit=org_tree["unit"],
+        title="ادمین سیستم",
+        level="expert",
+        template_id=tpl.pk,
+        parent=org_tree["ceo"],
+    )
+    person = make_person()
+    pos.assignments.create(person=person)
+    return person

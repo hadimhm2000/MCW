@@ -29,7 +29,7 @@ plugins = ["mypy_django_plugin.main", "mypy_drf_plugin.main"]
 exclude = ["^docs/", "^starter_packs/", "^phases/", "^\\.venv/", "/migrations/"]
 
 [[tool.mypy.overrides]]
-module = ["environ.*", "channels.*", "storages.*", "daphne.*", "boto3.*", "botocore.*"]
+module = ["environ.*", "channels.*", "storages.*", "daphne.*", "boto3.*", "botocore.*", "filetype.*"]
 ignore_missing_imports = true
 
 [[tool.mypy.overrides]]
