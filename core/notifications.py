@@ -81,6 +81,9 @@ KINDS: dict[str, Kind] = {
     "form.approved": Kind("فرم شما تأیید شد", NotificationLevel.NORMAL, "/forms/s/{ref_id}/"),
     "form.rejected": Kind("فرم شما رد شد", url="/forms/s/{ref_id}/"),
     # letters (section 10): never the subject or the text
+    "report.ready": Kind(
+        "گزارش زمان‌بندی‌شده شما آماده است", NotificationLevel.INFO, "/reports/schedules/{ref_id}/open/"
+    ),
     "letter.new": Kind("نامه تازه دارید", url="/letters/{ref_id}/"),
     "letter.referred": Kind("نامه‌ای به شما ارجاع شد", url="/letters/{ref_id}/"),
     "letter.replied": Kind("به نامه شما پاسخ داده شد", NotificationLevel.NORMAL, "/letters/{ref_id}/"),

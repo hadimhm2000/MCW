@@ -209,7 +209,24 @@ CELERY_BEAT_SCHEDULE = {
     "chat-media-retention": {"task": "chat.tasks.expire_media", "schedule": crontab(minute=45, hour=3)},
     "announcement-reminders": {"task": "chat.tasks.announcement_reminders", "schedule": crontab(minute=20)},
     "chat-observers": {"task": "chat.tasks.refresh_observers", "schedule": crontab(minute=15)},
+    "scheduled-reports": {
+        "task": "reports.tasks.send_scheduled_reports",
+        "schedule": crontab(minute=10, hour=6),
+    },
 }
+
+# E-mail (only scheduled reports use it). Leave EMAIL_HOST empty to keep reports in-app only.
+EMAIL_HOST = env.str("EMAIL_HOST", default="")
+EMAIL_PORT = env.int("EMAIL_PORT", default=587)
+EMAIL_HOST_USER = env.str("EMAIL_HOST_USER", default="")
+EMAIL_HOST_PASSWORD = env.str("EMAIL_HOST_PASSWORD", default="")
+EMAIL_USE_TLS = env.bool("EMAIL_USE_TLS", default=True)
+DEFAULT_FROM_EMAIL = env.str("DEFAULT_FROM_EMAIL", default="karghahyar@localhost")
+EMAIL_BACKEND = (
+    "django.core.mail.backends.smtp.EmailBackend"
+    if EMAIL_HOST
+    else "django.core.mail.backends.dummy.EmailBackend"
+)
 
 # Cache (login rate limiting). Redis in every environment that runs several processes.
 CACHES = {

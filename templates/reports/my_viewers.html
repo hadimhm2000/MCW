@@ -1,0 +1,5 @@
+{% extends "base.html" %}{% load fa %}
+{% block header_title %}چه کسی سابقه مرا دید{% endblock %}
+{% block content %}
+<div class="kh-stack">{% for i in items %}<div class="kh-card"><strong>{{ i.who }}</strong> {% if i.url %}<a href="{{ i.url }}">{{ i.what }}</a>{% else %}{{ i.what }}{% endif %} را باز کرد · <span class="kh-muted">{{ i.at|jdatetime }}</span></div>{% empty %}<p class="kh-muted">تا حالا کسی سابقه شما را باز نکرده است.</p>{% endfor %}</div>
+{% endblock %}

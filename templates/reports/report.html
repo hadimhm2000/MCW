@@ -1,0 +1,17 @@
+{% extends "base.html" %}{% load fa %}
+{% block header_title %}{{ report.title }}{% endblock %}
+{% block content %}
+<p class="kh-muted">چه کسی می‌بیند: {{ report.audience }}</p>
+{% include "reports/_filters.html" %}
+{% if error %}{% status_badge "urgent" error %}{% endif %}
+{% include "reports/_tables.html" %}
+{% if tables %}<div class="kh-row"><a class="kh-btn kh-btn--secondary" href="?{{ query }}{% if query %}&amp;{% endif %}format=pdf">{% icon "download" 18 %}خروجی PDF</a><a class="kh-btn kh-btn--secondary" href="?{{ query }}{% if query %}&amp;{% endif %}format=xlsx">{% icon "download" 18 %}خروجی Excel</a></div>
+<details class="kh-card"><summary>ارسال زمان‌بندی‌شده این گزارش</summary>
+<form class="kh-stack" method="post" action="{% url 'report_schedules' %}">{% csrf_token %}
+<input type="hidden" name="report" value="{{ report.key }}">
+{% if f.unit %}<input type="hidden" name="unit" value="{{ f.unit }}">{% endif %}{% if f.person %}<input type="hidden" name="person" value="{{ f.person }}">{% endif %}{% if f.kind %}<input type="hidden" name="kind" value="{{ f.kind }}">{% endif %}
+<label class="kh-field"><span>هر چند وقت</span><select class="kh-input" name="frequency">{% for v, l in frequencies %}<option value="{{ v }}">{{ l }}</option>{% endfor %}</select></label>
+<label class="kh-field"><span>روش ارسال</span><select class="kh-input" name="delivery">{% for v, l in deliveries %}<option value="{{ v }}">{{ l }}</option>{% endfor %}</select></label>
+<label class="kh-field"><span>ایمیل (فقط برای ارسال با ایمیل)</span><input class="kh-input" type="email" name="email" dir="ltr"></label>
+<button class="kh-btn kh-btn--primary">زمان‌بندی</button></form></details>{% endif %}
+{% endblock %}

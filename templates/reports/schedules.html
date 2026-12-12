@@ -1,0 +1,7 @@
+{% extends "base.html" %}{% load fa %}
+{% block header_title %}گزارش‌های زمان‌بندی‌شده{% endblock %}
+{% block content %}
+<p class="kh-muted">برای زمان‌بندی، گزارش را باز کنید و «ارسال زمان‌بندی‌شده این گزارش» را بزنید.</p>
+<div class="kh-stack">{% for item in rows %}<div class="kh-card kh-row"><span class="kh-grow"><strong>{{ item.title }}</strong> · {{ frequencies|get_item:item.row.frequency }} · {{ deliveries|get_item:item.row.delivery }}{% if item.row.last_sent_at %} · آخرین ارسال {{ item.row.last_sent_at|jdatetime }}{% endif %}</span>
+<form method="post" action="{% url 'report_schedule_stop' item.row.pk %}">{% csrf_token %}<button class="kh-btn kh-btn--ghost">توقف</button></form></div>{% empty %}<p class="kh-muted">گزارش زمان‌بندی‌شده‌ای ندارید.</p>{% endfor %}</div>
+{% endblock %}

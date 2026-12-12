@@ -1,0 +1,6 @@
+{% extends "base.html" %}{% load fa %}
+{% block header_title %}گزارش‌ها{% endblock %}
+{% block content %}
+<div class="kh-row"><a class="kh-btn kh-btn--ghost" href="{% url 'my_history' %}">{% icon "clock" 18 %}سابقه من</a><a class="kh-btn kh-btn--ghost" href="{% url 'archive' %}">{% icon "search" 18 %}بایگانی فرم‌ها</a><a class="kh-btn kh-btn--ghost" href="{% url 'report_schedules' %}">{% icon "calendar" 18 %}گزارش‌های زمان‌بندی‌شده</a></div>
+<div class="kh-stack">{% for r in reports %}<a class="kh-req" href="{% url 'report_page' r.key %}"><span class="kh-req__body"><span class="kh-req__title">{{ r.title }}</span><span class="kh-muted">{{ r.audience }}</span></span></a>{% empty %}<p class="kh-muted">گزارشی برای شما فعال نیست.</p>{% endfor %}</div>
+{% endblock %}

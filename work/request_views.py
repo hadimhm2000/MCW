@@ -11,32 +11,13 @@ from django.shortcuts import redirect, render
 from django.utils.http import url_has_allowed_host_and_scheme
 from django.views.decorators.http import require_GET, require_POST
 
-from core.models import ActivityEvent
 from core.permissions import require_login
 from identity.models import Person
+from reports import timeline as report_timeline
 from work import flow
 from work.models import Attachment, RequestStatus, RoleLabel, Task, TaskStatus
 from work.models import Request as WorkRequest
 from work.views import STATUS_BADGE, header_context
-
-TIMELINE_LABELS = {
-    "request.submitted": "ثبت شد",
-    "request.approved": "تأیید سرپرست",
-    "request.rejected": "رد شد",
-    "request.assigned": "ارجاع شد",
-    "request.seen": "دیده شد",
-    "request.in_progress": "در حال انجام",
-    "request.returned": "بازگردانده شد",
-    "request.done": "انجام شد",
-    "request.closed": "بسته شد",
-    "request.cancelled": "لغو شد",
-    "request.reopened": "درخواست‌دهنده برگرداند",
-    "task.assigned": "ارجاع به یک نفر",
-    "task.seen": "مشاهده کردم",
-    "task.declined": "نمی‌توانم",
-    "task.done": "انجام و تکمیل شد",
-    "task.returned_to_supervisor": "برگشت به سرپرست",
-}
 
 
 def visible(person: Any, function: str, pk: int) -> bool:
@@ -55,19 +36,6 @@ def get_request_for(person: Any, request_id: int) -> WorkRequest:
     if req is None or not visible(person, "kh_can_see_request", req.pk):
         raise Http404
     return req
-
-
-def timeline(req: WorkRequest) -> list[dict[str, Any]]:
-    task_ids = [str(pk) for pk in req.tasks.values_list("pk", flat=True)]
-    events = ActivityEvent.objects.filter(
-        object_type="work.request", object_id=str(req.pk)
-    ) | ActivityEvent.objects.filter(object_type="work.task", object_id__in=task_ids)
-    rows = []
-    for event in events.select_related("actor").order_by("at", "id"):
-        label = TIMELINE_LABELS.get(event.action)
-        if label:
-            rows.append({"at": event.at, "label": label, "actor": event.actor})
-    return rows
 
 
 @require_login
@@ -98,7 +66,7 @@ def request_detail(request: HttpRequest, request_id: int) -> HttpResponse:
         "returned": returned,
         "role_labels": RoleLabel.choices,
         "attachments": attachments,
-        "timeline": timeline(req),
+        "timeline": report_timeline.steps_for(person, "request", req.pk),
         **header_context(person),
     }
     return render(request, "work/request_detail.html", context)

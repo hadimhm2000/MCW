@@ -7,6 +7,7 @@
   <div class="kh-task__meta">ارجاع از {{ task.from_label }} · {{ task.get_role_label_display }}{% if task.due_at %} · موعد {{ task.due_at|jwhen }}{% endif %} · {{ task.get_status_display }}</div>
   {% if task.description %}<p>{{ task.description }}</p>{% endif %}
   {% if request_attachments %}<div class="kh-row">{% for a in request_attachments %}<a class="kh-btn kh-btn--secondary" href="{% url 'file_download' a.file_id %}">{% icon "camera" 18 %}پیوست درخواست {{ forloop.counter|fa_digits }}</a>{% endfor %}</div>{% endif %}
+  <a class="kh-btn kh-btn--ghost" href="{% url 'timeline' 'task' task.pk %}">{% icon "clock" 18 %}خط زمانی</a>
   <ul class="kh-timeline">
     <li>ارجاع: {{ task.assigned_at|jdatetime }}</li>
     {% if task.seen_at %}<li>مشاهده کردم: {{ task.seen_at|jdatetime }}</li>{% endif %}

@@ -126,6 +126,8 @@ class ReportSchedule(TimeStampedModel):
     filter = models.JSONField(default=dict, blank=True)
     frequency = models.CharField(max_length=30)
     delivery = models.CharField(max_length=30)
+    active = models.BooleanField(default=True)
+    last_sent_at = models.DateTimeField(null=True, blank=True)
 
     class Meta:
         db_table = "report_schedules"

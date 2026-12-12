@@ -80,6 +80,7 @@
 
 <section class="kh-stack" aria-labelledby="h-time">
   <h2 class="kh-section-title" id="h-time">تاریخچه</h2>
-  <ol class="kh-timeline">{% for e in timeline %}<li><strong>{{ e.label }}</strong> · {{ e.actor.full_name|default:"سیستم" }} · <span class="kh-muted">{{ e.at|jdatetime }}</span></li>{% endfor %}</ol>
+  <ol class="kh-timeline">{% for e in timeline %}<li><strong>{{ e.label }}</strong> · {{ e.actor }} · <span class="kh-muted">{{ e.at|jdatetime }}{% if e.waited %} · {{ e.waited|duration }} انتظار{% endif %}</span></li>{% endfor %}</ol>
+  <a class="kh-btn kh-btn--ghost" href="{% url 'timeline' 'request' req.pk %}">{% icon "clock" 18 %}خط زمانی کامل</a>
 </section>
 {% endblock %}

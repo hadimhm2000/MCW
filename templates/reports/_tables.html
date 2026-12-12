@@ -1,0 +1,4 @@
+{% for t in tables %}<section class="kh-card kh-stack"><h2 class="kh-h2">{{ t.title }}</h2>
+<div class="kh-table-wrap"><table class="kh-table"><thead><tr>{% for c in t.columns %}<th scope="col">{{ c }}</th>{% endfor %}</tr></thead>
+<tbody>{% for row in t.rows %}<tr>{% for cell in row %}<td>{% if cell.href %}<a href="{{ cell.href }}">{{ cell.text }}</a>{% else %}{{ cell.text }}{% endif %}</td>{% endfor %}</tr>{% empty %}<tr><td colspan="{{ t.columns|length }}" class="kh-muted">موردی نیست.</td></tr>{% endfor %}</tbody></table></div>
+{% if t.note %}<p class="kh-muted">{{ t.note }}</p>{% endif %}</section>{% endfor %}

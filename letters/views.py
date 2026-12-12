@@ -12,6 +12,8 @@ from django.views.decorators.http import require_GET, require_POST
 from core.files import FileRejectedError, store_upload
 from core.models import FileKind
 from core.permissions import require_login, require_permission
+from core.recordviews import LETTER as LETTER_VIEW
+from core.recordviews import record_view
 from core.rls import system_context
 from forms.library import FormError
 from forms.models import Letterhead
@@ -162,6 +164,8 @@ def view(request: HttpRequest, letter_id: int) -> HttpResponse:
     if letter.status == LetterStatus.DRAFT and letter.sender_id == person.pk:
         return redirect("letter_edit", letter_id=letter.pk)
     row = services.mark_seen(person, letter)  # «دیدم» is recorded when the recipient opens it
+    if letter.sender_id != person.pk:
+        record_view(person, LETTER_VIEW, letter.pk)
     from forms import printing
 
     return render(

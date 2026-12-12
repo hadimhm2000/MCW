@@ -8,6 +8,7 @@
   <div><strong>فرستنده:</strong> {% if letter.external_sender %}{{ letter.external_sender }}{% if letter.external_number %} (شماره {{ letter.external_number|fa_digits }}){% endif %} · ثبت: {{ letter.sender.full_name }}{% else %}{{ letter.sender.full_name }}{% if letter.sender_position %} ({{ letter.sender_position.title }}){% endif %}{% endif %}</div>
   {% if row and row.note %}<div class="kh-banner kh-banner--info">{% icon "send" 18 %}<span>ارجاع: {{ row.note }}</span></div>{% endif %}
   <div class="kh-letter-body">{{ letter.body|linebreaksbr }}</div>
+  {% if not letter.status == "draft" %}<a class="kh-btn kh-btn--ghost" href="{% url 'timeline' 'letter' letter.pk %}">{% icon "clock" 18 %}خط زمانی</a>{% endif %}
   {% for f in files %}<a class="kh-row" href="/files/{{ f.file_id }}/">{% icon "file-text" 18 %}{% if f.is_scan %}اسکن نامه اصلی{% else %}{{ f.file.original_name|default:"پیوست" }}{% endif %}</a>{% endfor %}
   {% if letter.content_hash %}<div class="kh-hash">{{ letter.content_hash }}</div><div>{% if verified %}{% status_badge "ok" "محتوا از زمان امضا تغییر نکرده است" %}{% else %}{% status_badge "urgent" "محتوا با اثر انگشت امضا نمی‌خواند" %}{% endif %}</div>{% endif %}
 </section>

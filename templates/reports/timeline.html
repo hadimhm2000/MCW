@@ -1,0 +1,8 @@
+{% extends "base.html" %}{% load fa %}
+{% block header_title %}خط زمانی {{ kind_label }}{% endblock %}
+{% block content %}
+<div class="kh-card kh-stack"><a href="{{ line.url }}"><strong>{{ line.title }}</strong></a>
+{% if line.waiting_for %}<div>{% status_badge "warn" "در انتظار" %} {{ line.waiting_for|duration }} از آخرین اقدام</div>{% elif line.finished %}<div>{% status_badge "ok" "پایان یافته" %}</div>{% endif %}
+{% if line.longest %}<div class="kh-muted">بیشترین انتظار: پیش از «{{ line.longest.label }}» ({{ line.longest.waited|duration }})</div>{% endif %}</div>
+<ol class="kh-timeline">{% for s in line.steps %}<li><strong>{{ s.label }}</strong> · {{ s.actor }} · <span class="kh-muted">{{ s.at|jdatetime }}{% if s.waited %} · {{ s.waited|duration }} انتظار{% endif %}</span></li>{% empty %}<li class="kh-muted">هنوز اقدامی ثبت نشده است.</li>{% endfor %}</ol>
+{% endblock %}

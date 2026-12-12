@@ -1,0 +1,7 @@
+<form class="kh-card kh-stack" method="get">
+  <div class="kh-row"><input class="kh-input" name="from" value="{{ f.from }}" placeholder="از تاریخ ۱۴۰۵/۰۱/۰۱" aria-label="از تاریخ"><input class="kh-input" name="to" value="{{ f.to }}" placeholder="تا تاریخ" aria-label="تا تاریخ"></div>
+  {% if units %}<label class="kh-field"><span>واحد</span><select class="kh-input" name="unit"><option value="">همه واحدها</option>{% for u in units %}<option value="{{ u.pk }}"{% if f.unit == u.pk|stringformat:"s" %} selected{% endif %}>{{ u.name }}</option>{% endfor %}</select></label>{% endif %}
+  {% if people %}<label class="kh-field"><span>فرد</span><select class="kh-input" name="person"><option value="">خودم</option>{% for p in people %}<option value="{{ p.pk }}"{% if f.person == p.pk|stringformat:"s" %} selected{% endif %}>{{ p.full_name }}</option>{% endfor %}</select></label>{% endif %}
+  {% if kinds %}<label class="kh-field"><span>نوع</span><select class="kh-input" name="kind"><option value="">همه انواع</option>{% for code, name in kinds %}<option value="{{ code }}"{% if f.kind == code %} selected{% endif %}>{{ name }}</option>{% endfor %}</select></label>{% endif %}
+  <button class="kh-btn kh-btn--secondary">نمایش</button>
+</form>

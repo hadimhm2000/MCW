@@ -1,0 +1,18 @@
+{% load fa %}<!doctype html>
+<html lang="fa" dir="rtl"><head><meta charset="utf-8"><title>{{ report.title }}</title>
+<style>
+{{ fonts|safe }}
+@page { size: A4; margin: 14mm; }
+body { font-family: Vazirmatn, system-ui, sans-serif; color: #0F172A; font-size: 10pt; margin: 0; }
+h1 { font-size: 15pt; color: #1E3A5F; margin: 0 0 4px; }
+h2 { font-size: 12pt; margin: 14px 0 6px; }
+.meta { color: #475569; font-size: 9pt; }
+table { inline-size: 100%; border-collapse: collapse; }
+td, th { border: 1px solid #CBD5E1; padding: 4px 6px; text-align: start; }
+th { background: #F1F5F9; }
+.note { color: #475569; font-size: 8pt; }
+</style></head><body>
+<h1>{{ report.title }}</h1>
+<div class="meta">{{ filters }} · تهیه: {{ made_by }} · {{ made_at }}</div>
+{% for t in tables %}<h2>{{ t.title }}</h2><table><thead><tr>{% for c in t.columns %}<th>{{ c }}</th>{% endfor %}</tr></thead><tbody>{% for row in t.rows %}<tr>{% for cell in row %}<td>{{ cell.text }}</td>{% endfor %}</tr>{% endfor %}</tbody></table>{% if t.note %}<p class="note">{{ t.note }}</p>{% endif %}{% endfor %}
+</body></html>

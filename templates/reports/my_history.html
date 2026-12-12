@@ -1,0 +1,9 @@
+{% extends "base.html" %}{% load fa %}
+{% block header_title %}سابقه من{% endblock %}
+{% block content %}
+<div class="kh-card"><strong>چه چیزی ثبت می‌شود؟</strong><p>{{ explain }}</p></div>
+<div class="kh-row"><a class="kh-btn kh-btn--ghost" href="{% url 'my_viewers' %}">{% icon "user" 18 %}چه کسی سابقه مرا دید</a><a class="kh-btn kh-btn--ghost" href="{% url 'my_delays' %}">{% icon "clock" 18 %}سابقه تأخیرهای من</a></div>
+{% include "reports/_filters.html" %}
+{% if error %}{% status_badge "urgent" error %}{% endif %}
+{% include "reports/_tables.html" %}
+{% endblock %}

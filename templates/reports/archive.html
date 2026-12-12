@@ -1,0 +1,15 @@
+{% extends "base.html" %}{% load fa %}
+{% block header_title %}بایگانی فرم‌ها{% endblock %}
+{% block content %}
+<nav class="kh-tabs" aria-label="بایگانی"><a href="?"{% if not q.secret %} aria-current="page"{% endif %}>فرم‌ها</a><a href="?secret=1"{% if q.secret %} aria-current="page"{% endif %}>{% icon "lock" 14 %} محرمانه</a></nav>
+<form class="kh-card kh-stack" method="get">{% if q.secret %}<input type="hidden" name="secret" value="1">{% endif %}
+  <input class="kh-input" type="search" name="q" value="{{ q.text }}" placeholder="نام فرم" aria-label="نام فرم">
+  <input class="kh-input" name="who" value="{{ q.person }}" placeholder="نام یا کد پرسنلی پرکننده" aria-label="پرکننده">
+  <div class="kh-row"><input class="kh-input" name="from" value="{{ f.from }}" placeholder="از تاریخ ۱۴۰۵/۰۱/۰۱" aria-label="از تاریخ"><input class="kh-input" name="to" value="{{ f.to }}" placeholder="تا تاریخ" aria-label="تا تاریخ"></div>
+  <label class="kh-field"><span>وضعیت</span><select class="kh-input" name="status"><option value="">همه</option>{% for v, l in statuses %}<option value="{{ v }}"{% if q.status == v %} selected{% endif %}>{{ l }}</option>{% endfor %}</select></label>
+  <button class="kh-btn kh-btn--secondary">جستجو</button>
+</form>
+<p class="kh-muted">هر بار که فرمی از بایگانی باز می‌شود، ثبت می‌شود.</p>
+{% if error %}{% status_badge "urgent" error %}{% endif %}
+<div class="kh-stack">{% for s in rows %}<a class="kh-req" href="{% url 'submission_page' s.pk %}"><span class="kh-req__body"><span class="kh-req__title">{% if q.secret %}{% icon "lock" 14 %} {% endif %}{{ s.archive_form.title }}</span><span class="kh-muted">{{ s.archive_submitter.full_name }} · {{ s.get_status_display }}{% if s.signed_at %} · {{ s.signed_at|jdate }}{% endif %}</span></span></a>{% empty %}{% if searched %}<p class="kh-muted">فرمی پیدا نشد.</p>{% endif %}{% endfor %}</div>
+{% endblock %}

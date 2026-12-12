@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from datetime import date, datetime
+from datetime import date, datetime, timedelta
 from typing import Any
 
 import jdatetime
@@ -132,6 +132,25 @@ def ago(value: datetime | None) -> str:
     if minutes < 24 * 60:
         return f"{to_fa_digits(minutes // 60)} ساعت پیش"
     return format_jdatetime(value)
+
+
+def format_duration(value: timedelta | None) -> str:
+    """'۴۵ دقیقه' / '۳ ساعت ۱۰ دقیقه' / '۲ روز ۵ ساعت' (empty for None)."""
+    if value is None:
+        return ""
+    minutes = max(0, int(value.total_seconds() // 60))
+    if minutes < 60:
+        return f"{to_fa_digits(minutes)} دقیقه"
+    hours, mins = divmod(minutes, 60)
+    if hours < 48:
+        return f"{to_fa_digits(hours)} ساعت" + (f" {to_fa_digits(mins)} دقیقه" if mins else "")
+    days, hrs = divmod(hours, 24)
+    return f"{to_fa_digits(days)} روز" + (f" {to_fa_digits(hrs)} ساعت" if hrs else "")
+
+
+@register.filter
+def duration(value: timedelta | None) -> str:
+    return format_duration(value)
 
 
 @register.filter

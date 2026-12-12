@@ -12,6 +12,8 @@ from django.shortcuts import redirect, render
 from django.views.decorators.http import require_GET, require_http_methods, require_POST
 
 from core.permissions import require_login, require_permission
+from core.recordviews import SUBMISSION as SUBMISSION_VIEW
+from core.recordviews import record_view
 from core.rls import system_context
 from forms import builder, submissions
 from forms.library import FormError
@@ -166,6 +168,8 @@ def submission_page(request: HttpRequest, sub_id: int) -> HttpResponse:
             return _not_found(request)
         page = int(request.GET.get("page", "1") or 1) if request.GET.get("page", "1").isdigit() else 1
         return render(request, "forms/fill.html", {**_fill_context(person, sub, page), **base})
+    if sub.submitter_id != person.pk:  # «هر مشاهده و دانلود ثبت می‌شود» (11.7)
+        record_view(person, SUBMISSION_VIEW, sub.pk)
     return render(request, "forms/submission.html", {**_read_context(person, sub), **base})
 
 
