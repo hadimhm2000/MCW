@@ -75,6 +75,11 @@ KINDS: dict[str, Kind] = {
     "colleague.approved": Kind("همکار تازه به فهرست شما اضافه شد", NotificationLevel.NORMAL, "/colleagues/"),
     "colleague.rejected": Kind("درخواست همکار رد شد", NotificationLevel.NORMAL, "/colleagues/"),
     # messenger (section 9.1): never the text, only that something arrived
+    # shared multi-person task (section 8.2)
+    "collab.approval_needed": Kind("عضویت در یک کار مشترک منتظر تأیید شماست", url="/collab/approvals/"),
+    "collab.approved": Kind("عضویت شما در کار مشترک تأیید شد", NotificationLevel.NORMAL, "/collab/{ref_id}/"),
+    "collab.rejected": Kind("عضویت در کار مشترک تأیید نشد", NotificationLevel.NORMAL, "/collab/"),
+    "collab.closed": Kind("کار مشترک بسته شد", NotificationLevel.NORMAL, "/collab/{ref_id}/"),
     "announcement.new": Kind("اعلان عمومی تازه", NotificationLevel.IMPORTANT, "/announcements/{ref_id}/"),
     "announcement.reminder": Kind(
         "یادآوری: اعلانی منتظر «خواندم» شماست", NotificationLevel.IMPORTANT, "/announcements/{ref_id}/"

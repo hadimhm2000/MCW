@@ -1,0 +1,61 @@
+{% extends "base.html" %}{% load fa %}
+{% block title %}{{ p.title }} · کارگاه‌یار{% endblock %}
+{% block header_title %}{{ p.title }}{% endblock %}
+{% block content %}
+<section class="kh-card kh-stack" aria-label="خلاصه">
+  <div class="kh-row">{% if p.status == "pending" %}{% status_badge "warn" "در انتظار تأیید" %}{% elif p.status == "active" %}{% status_badge "progress" "فعال" %}{% else %}{% status_badge "ok" "تمام‌شده" %}{% endif %}{% if level == "viewer" %}{% status_badge "neutral" "فقط‌خواندنی" %}{% endif %}</div>
+  {% if p.goal %}<div>{{ p.goal|linebreaksbr }}</div>{% endif %}
+  <div class="kh-muted">سازنده: {{ creator.full_name }}{% if p.due_at %} · موعد: {{ p.due_at|jdate|fa_digits }}{% endif %}</div>
+  <progress max="100" value="{{ percent }}" aria-label="پیشرفت">{{ percent|fa_digits }}٪</progress>
+  <div class="kh-muted">پیشرفت: {{ percent|fa_digits }}٪</div>
+  {% if level == "member" and p.chat_channel_id %}<a class="kh-btn kh-btn--secondary" href="/chat/c{{ p.chat_channel_id }}/">{% icon "chat" 18 %}چت این کار</a>{% endif %}
+</section>
+
+<section class="kh-stack" aria-label="اعضا">
+  <h2 class="kh-section-title">اعضا و کارهای هر نفر</h2>
+  {% for m in members %}
+  <div class="kh-card kh-stack">
+    <div class="kh-row"><strong>{{ m.card.full_name }}</strong>{% if m.role %}<span class="kh-muted">{{ m.role }}</span>{% endif %}{% if m.status == "pending" %}{% status_badge "warn" "در انتظار تأیید" %}{% endif %}
+      {% if m.decidable %}<form method="post" action="{% url 'collab_decide' m.pk %}" class="kh-row">{% csrf_token %}<input type="hidden" name="next" value="{% url 'collab_page' p.pk %}"><button class="kh-btn kh-btn--success" name="decision" value="approve">تأیید</button><button class="kh-btn kh-btn--secondary" name="decision" value="reject">رد</button></form>{% endif %}
+    </div>
+    {% for i in m.items %}
+      <div class="kh-row"><span class="kh-grow">{{ i.title }}</span>
+        {% if i.status == "done" %}{% status_badge "ok" "انجام شد" %}{% elif i.status == "in_progress" %}{% status_badge "progress" "در حال انجام" %}{% else %}{% status_badge "neutral" "شروع نشده" %}{% endif %}
+        {% if level == "member" and i.person_id == request.person.pk and p.status == "active" %}
+        <form method="post" action="{% url 'collab_action' p.pk 'status' %}" class="kh-row">{% csrf_token %}<input type="hidden" name="item" value="{{ i.pk }}">
+          {% if i.status != "in_progress" %}<button class="kh-btn kh-btn--ghost" name="to" value="in_progress">در حال انجام</button>{% endif %}
+          {% if i.status != "done" %}<button class="kh-btn kh-btn--ghost" name="to" value="done">انجام شد</button>{% endif %}
+        </form>{% endif %}
+      </div>
+    {% empty %}<p class="kh-muted">هنوز کاری ثبت نشده است.</p>{% endfor %}
+    {% if level == "member" and m.person_id == request.person.pk and p.status == "active" %}
+    <form method="post" action="{% url 'collab_action' p.pk 'item' %}" class="kh-row">{% csrf_token %}<input class="kh-input kh-grow" name="title" maxlength="200" required aria-label="کار من در این پروژه" placeholder="کار من در این پروژه"><button class="kh-btn kh-btn--secondary">{% icon "plus" 18 %}افزودن</button></form>
+    {% endif %}
+  </div>
+  {% endfor %}
+</section>
+
+{% if level == "member" and p.status != "done" %}
+<section class="kh-card kh-stack" aria-label="افزودن عضو">
+  <form method="post" action="{% url 'collab_action' p.pk 'suggest' %}" class="kh-stack">{% csrf_token %}
+    <input class="kh-input" type="search" name="q" placeholder="پیشنهاد عضو تازه" aria-label="پیشنهاد عضو تازه" hx-get="/people/search/?pick=1" hx-trigger="input changed delay:300ms" hx-target="#c-more">
+    <div id="c-more"></div>
+    <button class="kh-btn kh-btn--secondary">پیشنهاد</button>
+  </form>
+  <form method="post" action="{% url 'collab_action' p.pk 'invite' %}">{% csrf_token %}<button class="kh-btn kh-btn--ghost">{% icon "qr" 18 %}دعوت با لینک یا QR</button></form>
+  {% if p.creator_id == request.person.pk %}<form method="post" action="{% url 'collab_action' p.pk 'close' %}">{% csrf_token %}<button class="kh-btn kh-btn--secondary kh-btn--block">بستن کار مشترک</button></form>{% endif %}
+</section>
+{% endif %}
+
+{% if files %}
+<section class="kh-card kh-stack" aria-label="فایل‌ها">
+  <h2 class="kh-section-title">فایل‌ها</h2>
+  {% for f in files %}<a href="/files/{{ f.file_id }}/">{{ f.file.original_name|default:f.file.get_kind_display }}</a>{% endfor %}
+</section>
+{% endif %}
+
+<section class="kh-card kh-stack" aria-label="تاریخچه">
+  <h2 class="kh-section-title">تاریخچه</h2>
+  {% for e in history %}<div class="kh-row"><span class="kh-muted">{{ e.at|jdatetime|fa_digits }}</span><span>{{ e.label }}</span></div>{% endfor %}
+</section>
+{% endblock %}

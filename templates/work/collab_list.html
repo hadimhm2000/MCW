@@ -1,0 +1,14 @@
+{% extends "base.html" %}{% load fa %}
+{% block header_title %}کار مشترک{% endblock %}
+{% block content %}
+{% if can_create %}<a class="kh-btn kh-btn--primary kh-btn--main" href="{% url 'collab_new' %}">{% icon "users" 20 %}ساخت کار مشترک</a>{% endif %}
+{% if pending %}<a class="kh-btn kh-btn--secondary" href="{% url 'collab_approvals' %}">منتظر تأیید شما <span class="kh-count">{{ pending|length|fa_digits }}</span></a>{% endif %}
+<div class="kh-stack">
+{% for p in rows %}
+  <a class="kh-card kh-stack" href="{% url 'collab_page' p.pk %}">
+    <div class="kh-row"><strong>{{ p.title }}</strong>{% if p.status == "pending" %}{% status_badge "warn" "در انتظار تأیید" %}{% elif p.status == "active" %}{% status_badge "progress" "فعال" %}{% else %}{% status_badge "ok" "تمام‌شده" %}{% endif %}</div>
+    <progress max="100" value="{{ p.percent }}" aria-label="پیشرفت">{{ p.percent|fa_digits }}٪</progress>
+  </a>
+{% empty %}<p class="kh-muted">هنوز کار مشترکی ندارید.</p>{% endfor %}
+</div>
+{% endblock %}

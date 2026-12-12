@@ -9,7 +9,7 @@ from identity import people_views as people
 from org import role_views
 from org import views as org_views
 from work import admin_views as work_admin
-from work import duty_views, request_views, task_views
+from work import collab_views, duty_views, request_views, task_views
 from work import views as work_views
 
 urlpatterns = [
@@ -21,6 +21,12 @@ urlpatterns = [
     path("duties/new/", duty_views.duty_edit, name="duty_new"),
     path("duties/<int:duty_id>/edit/", duty_views.duty_edit, name="duty_edit"),
     path("duties/<int:duty_id>/toggle/", duty_views.duty_toggle, name="duty_toggle"),
+    path("collab/", collab_views.collab_list, name="collab_list"),
+    path("collab/new/", collab_views.collab_new, name="collab_new"),
+    path("collab/approvals/", collab_views.collab_approvals, name="collab_approvals"),
+    path("collab/members/<int:member_id>/decide/", collab_views.collab_decide, name="collab_decide"),
+    path("collab/<int:project_id>/", collab_views.collab_page, name="collab_page"),
+    path("collab/<int:project_id>/<str:action>/", collab_views.collab_action, name="collab_action"),
     path("colleagues/", duty_views.colleague_list, name="colleagues"),
     path("colleagues/approvals/", duty_views.colleague_list, name="colleague_approvals"),
     path("colleagues/<int:row_id>/decide/", duty_views.colleague_decide, name="colleague_decide"),

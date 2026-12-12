@@ -1,0 +1,14 @@
+{% extends "base.html" %}{% load fa %}
+{% block header_title %}ساخت کار مشترک{% endblock %}
+{% block content %}
+<form method="post" class="kh-stack">{% csrf_token %}
+  <label class="kh-label" for="c-title">عنوان</label><input id="c-title" class="kh-input" name="title" maxlength="200" required>
+  <label class="kh-label" for="c-goal">هدف</label><textarea id="c-goal" class="kh-input" name="goal" rows="3"></textarea>
+  <label class="kh-label" for="c-due">موعد</label><input id="c-due" class="kh-input" name="due" placeholder="۱۴۰۵/۰۱/۱۵" inputmode="numeric">
+  <label class="kh-label" for="c-people">افراد پیشنهادی</label>
+  <input id="c-people" class="kh-input" type="search" name="q" placeholder="نام، کد پرسنلی یا پست" hx-get="/people/search/?pick=1" hx-trigger="input changed delay:300ms" hx-target="#c-results">
+  <div id="c-results"></div>
+  <p class="kh-muted">پس از ثبت، سرپرست شما و سرپرست هر عضو باید تأیید کنند.</p>
+  <button class="kh-btn kh-btn--primary kh-btn--main" type="submit">ثبت کار مشترک</button>
+</form>
+{% endblock %}
