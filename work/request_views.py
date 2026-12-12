@@ -8,6 +8,7 @@ from django.contrib import messages
 from django.db import connection, transaction
 from django.http import Http404, HttpRequest, HttpResponse
 from django.shortcuts import redirect, render
+from django.utils.http import url_has_allowed_host_and_scheme
 from django.views.decorators.http import require_GET, require_POST
 
 from core.models import ActivityEvent
@@ -167,6 +168,9 @@ def request_action(request: HttpRequest, request_id: int) -> HttpResponse:
         messages.error(request, str(exc))
     except (Task.DoesNotExist, Person.DoesNotExist, ValueError):
         messages.error(request, "انتخاب نامعتبر.")
+    back_to = request.POST.get("next", "")
+    if back_to and url_has_allowed_host_and_scheme(back_to, allowed_hosts={request.get_host()}):
+        return redirect(back_to)
     return redirect("request_detail", request_id=req.pk)
 
 

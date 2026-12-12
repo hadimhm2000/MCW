@@ -243,3 +243,26 @@ def my_requests_page(request: HttpRequest) -> HttpResponse:
         "work/my_requests.html",
         {"rows": rows, "status_badge": STATUS_BADGE, "nav": "tasks", **header_context(person)},
     )
+
+
+@require_login
+@require_GET
+def dashboard(request: HttpRequest) -> HttpResponse:
+    """«داشبورد من» (section 6.2)."""
+    from work.dashboard import build
+
+    person = request.person  # type: ignore[attr-defined]
+    board = build(person)
+    decorate(board.today)
+    decorate(board.late)
+    return render(
+        request,
+        "work/dashboard.html",
+        {
+            "board": board,
+            "counts": board.counts,
+            "nav": "tasks",
+            "next": "/dashboard/",
+            **header_context(person),
+        },
+    )

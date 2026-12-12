@@ -14,6 +14,7 @@ from work import views as work_views
 
 urlpatterns = [
     path("", work_views.home, name="home"),
+    path("dashboard/", work_views.dashboard, name="dashboard"),
     path("health", core_views.health, name="health"),
     path("manifest.webmanifest", pwa_views.manifest, name="pwa_manifest"),
     path("sw.js", pwa_views.service_worker, name="pwa_sw"),

@@ -1,0 +1,93 @@
+{% extends "base.html" %}{% load fa %}
+{% block title %}داشبورد من{% endblock %}
+{% block header %}<header class="kh-header">
+  <div class="kh-header__title">
+    <div>داشبورد من</div>
+    <div class="kh-header__sub">{% if post_title %}{{ post_title }} · {% endif %}{{ kh.today_date }}</div>
+  </div>
+  <a class="kh-bell" href="/people/search/" aria-label="جستجوی افراد">{% icon "search" 24 %}</a>
+  <a class="kh-bell" href="/notifications/" aria-label="اعلان‌ها{% if unread %}، {{ unread|fa_digits }} مورد جدید{% endif %}">{% icon "bell" 24 %}{% if unread %}<span class="kh-bell__count" aria-hidden="true">{{ unread|fa_digits }}</span>{% endif %}</a>
+</header>{% endblock %}
+{% block content %}
+<div class="kh-dash">
+<div class="kh-tiles" role="list">
+  <a class="kh-tile" role="listitem" href="#today"><span class="kh-tile__label">کارهای امروز</span><span class="kh-tile__num kh-tile__num--blue">{% icon "tasks" 22 %}{{ counts.today|fa_digits }}</span></a>
+  <a class="kh-tile" role="listitem" href="#late"><span class="kh-tile__label">دارای تأخیر</span><span class="kh-tile__num kh-tile__num--red">{% icon "clock" 22 %}{{ counts.late|fa_digits }}</span></a>
+  <a class="kh-tile" role="listitem" href="#follow"><span class="kh-tile__label">قابل پیگیری</span><span class="kh-tile__num kh-tile__num--amber">{% icon "eye" 22 %}{{ counts.follow|fa_digits }}</span></a>
+</div>
+
+{% if board.is_supervisor or board.approvals or board.returned %}
+<section class="kh-stack" aria-labelledby="h-appr" id="approvals">
+  <h2 class="kh-section-title" id="h-appr">در انتظار تأیید من{% if counts.approvals %} <span class="kh-count">{{ counts.approvals|fa_digits }}</span>{% endif %}</h2>
+  {% for r in board.approvals %}
+  <div class="kh-card kh-appr">
+    <div class="kh-appr__who">{% include "components/avatar.html" with person=r.requester small=True %}
+      <div><div class="kh-appr__title"><a href="/requests/{{ r.pk }}/">{{ r.type.name }}{% if r.place_text %} — {{ r.place_text }}{% endif %}</a></div>
+      <div class="kh-muted">{{ r.requester.full_name }} · {{ r.created_at|ago }}</div></div>
+      {% if r.priority == "urgent" %}<span class="kh-badge kh-badge--urgent">{% icon "alert" 14 %}فوری</span>{% elif r.priority == "important" %}<span class="kh-badge kh-badge--warn">{% icon "alert" 14 %}مهم</span>{% endif %}
+    </div>
+    <div class="kh-task__actions">
+      <form method="post" action="/requests/{{ r.pk }}/act/">{% csrf_token %}<input type="hidden" name="action" value="approve_refer"><input type="hidden" name="all" value="1"><input type="hidden" name="next" value="/dashboard/"><button class="kh-act kh-act--done" type="submit">{% icon "check" 20 %}تأیید و ارجاع</button></form>
+      <a class="kh-act kh-act--cant" href="/requests/{{ r.pk }}/#reject">رد</a>
+    </div>
+  </div>
+  {% endfor %}
+  {% for t in board.returned %}<a class="kh-req" href="{% if t.request_id %}/requests/{{ t.request_id }}/{% else %}/tasks/{{ t.pk }}/{% endif %}"><span class="kh-req__body"><span class="kh-req__title">{{ t.title }}</span><span class="kh-muted">{{ t.get_decline_reason_display }}</span></span><span class="kh-badge kh-badge--warn">{% icon "undo" 14 %}برگشتی</span></a>{% endfor %}
+  {% if not board.approvals and not board.returned %}<p class="kh-muted">چیزی منتظر تأیید شما نیست.</p>{% endif %}
+</section>
+{% endif %}
+
+<section class="kh-stack" aria-labelledby="h-late" id="late">
+  <h2 class="kh-section-title" id="h-late">کارهای دارای تأخیر</h2>
+  {% for task in board.late %}{% include "work/_task_card.html" %}{% empty %}<p class="kh-muted">کار دارای تأخیر ندارید.</p>{% endfor %}
+</section>
+
+<section class="kh-stack" aria-labelledby="h-today" id="today">
+  <h2 class="kh-section-title" id="h-today">کارهای امروز من</h2>
+  {% for d in board.duties %}
+  <a class="kh-req" href="/duties/"><span class="kh-req__body"><span class="kh-req__title">{{ d.title }}</span><span class="kh-muted">وظیفه دائمی · {{ d.get_frequency_display }}</span></span><span class="kh-badge kh-badge--neutral">{% icon "repeat" 14 %}دائمی</span></a>
+  {% endfor %}
+  {% for task in board.today %}{% include "work/_task_card.html" %}{% endfor %}
+  {% if not board.today and not board.duties %}{% include "components/empty_state.html" with title="کاری برای امروز ندارید" icon="tasks" %}{% endif %}
+</section>
+
+<section class="kh-stack" aria-labelledby="h-follow" id="follow">
+  <h2 class="kh-section-title" id="h-follow">کارهای قابل پیگیری</h2>
+  {% for t in board.follow_tasks %}<a class="kh-req" href="/tasks/{{ t.pk }}/"><span class="kh-req__body"><span class="kh-req__title">{{ t.title }}</span><span class="kh-muted">به {{ t.assigned_to.full_name }}{% if t.due_at %} · موعد {{ t.due_at|jwhen }}{% endif %}</span></span>{% if t.is_delayed %}<span class="kh-badge kh-badge--late">{% icon "clock" 14 %}دارای تأخیر</span>{% else %}<span class="kh-badge kh-badge--progress">{% icon "dot" 14 %}{{ t.get_status_display }}</span>{% endif %}</a>{% endfor %}
+  {% for r in board.follow_requests %}<a class="kh-req" href="/requests/{{ r.pk }}/"><span class="kh-req__body"><span class="kh-req__title">{{ r.type.name }}{% if r.place_text %} · {{ r.place_text }}{% endif %}</span><span class="kh-muted">درخواست من · {{ r.created_at|ago }}</span></span><span class="kh-badge kh-badge--neutral">{% icon "dot" 14 %}{{ r.get_status_display }}</span></a>{% endfor %}
+  {% if not board.follow_tasks and not board.follow_requests %}<p class="kh-muted">موردی برای پیگیری ندارید.</p>{% endif %}
+</section>
+
+{% with feed=board.feeds.messages %}
+<section class="kh-stack" aria-labelledby="h-msg" id="messages">
+  <h2 class="kh-section-title" id="h-msg">پیام‌های شخصی من{% if feed.unread %} <span class="kh-count">{{ feed.unread|fa_digits }}</span>{% endif %}</h2>
+  {% for m in feed.items %}<a class="kh-req" href="{{ m.url }}"><span class="kh-req__body"><span class="kh-req__title">{{ m.title }}</span><span class="kh-muted">{{ m.subtitle }}</span></span>{% if m.unread %}<span class="kh-count">{{ m.unread|fa_digits }}</span>{% endif %}</a>
+  {% empty %}<p class="kh-muted">{% if feed.available %}پیام تازه‌ای ندارید.{% else %}پیام‌رسان به‌زودی فعال می‌شود.{% endif %}</p>{% endfor %}
+</section>
+{% endwith %}
+
+{% with feed=board.feeds.announcements %}
+<section class="kh-stack" aria-labelledby="h-ann">
+  <h2 class="kh-section-title" id="h-ann">اعلان عمومی</h2>
+  {% for a in feed.items %}<div class="kh-card"><div class="kh-muted">{{ a.subtitle }}</div><div class="kh-appr__title">{{ a.title }}</div>{% if a.url %}<a class="kh-btn kh-btn--secondary" href="{{ a.url }}">اطلاعیه کامل</a>{% endif %}</div>
+  {% empty %}<p class="kh-muted">{% if feed.available %}اعلان تازه‌ای نیست.{% else %}اعلان‌های عمومی به‌زودی فعال می‌شود.{% endif %}</p>{% endfor %}
+</section>
+{% endwith %}
+
+{% with feed=board.feeds.letters %}{% if feed.available %}
+<section class="kh-stack" aria-labelledby="h-let">
+  <h2 class="kh-section-title" id="h-let">نامه‌های جدید{% if feed.unread %} <span class="kh-count">{{ feed.unread|fa_digits }}</span>{% endif %}</h2>
+  {% for l in feed.items %}<a class="kh-req" href="{{ l.url }}"><span class="kh-req__body"><span class="kh-req__title">{{ l.title }}</span><span class="kh-muted">{{ l.subtitle }}</span></span></a>{% empty %}<p class="kh-muted">نامه تازه‌ای ندارید.</p>{% endfor %}
+</section>
+{% endif %}{% endwith %}
+
+<section class="kh-stack" aria-labelledby="h-col" id="colleagues">
+  <h2 class="kh-section-title" id="h-col">همکاران من</h2>
+  <div class="kh-colleagues">
+    {% for p in board.colleagues %}<a class="kh-colleague" href="/people/{{ p.pk }}/">{% include "components/avatar.html" with person=p %}<span>{{ p.first_name }}</span></a>{% endfor %}
+    <a class="kh-colleague" href="/colleagues/" aria-label="افزودن همکار"><span class="kh-colleague__add">{% icon "plus" 22 %}</span><span>افزودن</span></a>
+  </div>
+  <p class="kh-muted">افزودن همکار از واحد دیگر با تأیید سرپرست انجام می‌شود. می‌توانید لینک یا QR یک‌بار مصرف هم بسازید.</p>
+</section>
+</div>
+{% endblock %}
