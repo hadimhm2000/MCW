@@ -1,0 +1,9 @@
+{% extends "base.html" %}{% load fa %}
+{% block content %}
+<section class="kh-stack" aria-labelledby="home-links">
+  <h1 class="kh-section-title" id="home-links">دسترسی سریع</h1>
+  <div class="kh-grid-2">
+    {% for link in links %}<a class="kh-btn kh-btn--quick" href="{{ link.href }}">{% icon link.icon 30 %}<span>{{ link.label }}</span></a>{% endfor %}
+  </div>
+</section>
+{% endblock %}

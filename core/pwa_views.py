@@ -1,0 +1,103 @@
+"""PWA shell: manifest, service worker (served from the site root for scope "/"), offline page."""
+
+from __future__ import annotations
+
+from pathlib import Path
+
+from django.conf import settings
+from django.http import Http404, HttpRequest, HttpResponse, JsonResponse
+from django.shortcuts import render
+from django.templatetags.static import static
+from django.views.decorators.cache import cache_control
+from django.views.decorators.http import require_GET
+
+from core.permissions import public, require_login
+
+SW_PATH = Path(settings.BASE_DIR) / "static" / "js" / "sw.js"
+
+
+@public
+@require_GET
+@cache_control(max_age=3600)
+def manifest(request: HttpRequest) -> JsonResponse:
+    data = {
+        "name": "کارگاه‌یار",
+        "short_name": "کارگاه‌یار",
+        "lang": "fa",
+        "dir": "rtl",
+        "start_url": "/",
+        "scope": "/",
+        "display": "standalone",
+        "background_color": "#F8FAFC",
+        "theme_color": "#1E3A5F",
+        "icons": [
+            {"src": static("icons/icon-192.png"), "sizes": "192x192", "type": "image/png"},
+            {"src": static("icons/icon-512.png"), "sizes": "512x512", "type": "image/png"},
+            {
+                "src": static("icons/maskable-512.png"),
+                "sizes": "512x512",
+                "type": "image/png",
+                "purpose": "maskable",
+            },
+        ],
+    }
+    response = JsonResponse(data, json_dumps_params={"ensure_ascii": False})
+    response["Content-Type"] = "application/manifest+json"
+    return response
+
+
+@public
+@require_GET
+@cache_control(no_cache=True)
+def service_worker(request: HttpRequest) -> HttpResponse:
+    response = HttpResponse(SW_PATH.read_text(encoding="utf-8"), content_type="application/javascript")
+    response["Service-Worker-Allowed"] = "/"
+    return response
+
+
+@public
+@require_GET
+def offline(request: HttpRequest) -> HttpResponse:
+    return render(request, "core/offline.html")
+
+
+@public
+@require_GET
+def styleguide(request: HttpRequest) -> HttpResponse:
+    """Every component, light and dark. Development only."""
+    if not settings.STYLEGUIDE_ENABLED:
+        raise Http404
+    return render(
+        request, "core/styleguide.html", {"demo_person": {"initials": "رم", "full_name": "رضا محمدی"}}
+    )
+
+
+# (permission or None, url name, icon, label). Shown only if the person may use it.
+HOME_LINKS: tuple[tuple[str | None, str, str, str], ...] = (
+    ("org.view", "org_tree", "tree", "درخت سازمانی"),
+    ("people.view", "people_search", "search", "جستجوی همکاران"),
+    (None, "profile_me", "user", "پروفایل من"),
+    (None, "security_settings", "lock", "تنظیمات امنیتی من"),
+    ("settings.manage", "factory_settings", "settings", "تنظیمات کارخانه"),
+    ("people.import", "people_import", "upload", "ورود افراد"),
+    ("bulk.assign", "bulk_assign", "tasks", "تخصیص گروهی"),
+)
+
+
+@require_login
+@require_GET
+def home(request: HttpRequest) -> HttpResponse:
+    from django.urls import NoReverseMatch, reverse
+
+    from org.access import can
+
+    person = request.person  # type: ignore[attr-defined]
+    links = []
+    for perm, name, icon_name, label in HOME_LINKS:
+        if perm and not can(person, perm):
+            continue
+        try:
+            links.append({"href": reverse(name), "icon": icon_name, "label": label})
+        except NoReverseMatch:
+            continue
+    return render(request, "core/home.html", {"nav": "home", "links": links})

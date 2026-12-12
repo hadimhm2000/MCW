@@ -1,0 +1,1 @@
+{% comment %}Params: person (needs .initials, .full_name, .photo_file_id), small{% endcomment %}<span class="kh-avatar{% if small %} kh-avatar--sm{% endif %}" aria-hidden="true">{% if person.photo_file_id %}<img src="{% url 'file_download' person.photo_file_id %}" alt="">{% else %}{{ person.initials }}{% endif %}</span>

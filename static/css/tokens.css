@@ -1,0 +1,91 @@
+/* Design tokens (docs/common/map_03_visual_identity.md, AGENTS.md section 5).
+   Light theme by default; dark via prefers-color-scheme or [data-theme="dark"].
+   Status colors are for status only and always come with an icon and a word. */
+@font-face { font-family: "Vazirmatn"; src: url("../fonts/Vazirmatn-Regular.woff2") format("woff2"); font-weight: 400; font-display: swap; }
+@font-face { font-family: "Vazirmatn"; src: url("../fonts/Vazirmatn-Medium.woff2") format("woff2"); font-weight: 500; font-display: swap; }
+@font-face { font-family: "Vazirmatn"; src: url("../fonts/Vazirmatn-Bold.woff2") format("woff2"); font-weight: 700; font-display: swap; }
+
+:root {
+  color-scheme: light;
+  --kh-primary: #1D4ED8;
+  --kh-on-primary: #FFFFFF;
+  --kh-navy: #1E3A5F;
+  --kh-on-navy: #FFFFFF;
+  --kh-soft: #DBEAFE;
+  --kh-on-soft: #1E3A5F;
+  --kh-bg: #F8FAFC;
+  --kh-card: #FFFFFF;
+  --kh-sidebar: #F1F5F9;
+  --kh-line: #E2E8F0;
+  --kh-text: #0F172A;
+  --kh-muted: #64748B;
+  --kh-muted-on-sidebar: #475569;
+  --kh-field-border: #64748B;
+  --kh-link: #1D4ED8;
+  --kh-focus: #1D4ED8;
+
+  --kh-ok: #16A34A;            --kh-on-ok: #0F172A;      --kh-ok-text: #15803D;      --kh-ok-bg: #DCFCE7;
+  --kh-warn: #F59E0B;          --kh-on-warn: #0F172A;    --kh-warn-text: #B45309;    --kh-warn-bg: #FEF3C7;
+  --kh-danger: #DC2626;        --kh-on-danger: #FFFFFF;  --kh-danger-text: #B91C1C;  --kh-danger-bg: #FEE2E2; --kh-danger-border: #FECACA;
+  --kh-progress: #1D4ED8;      --kh-on-progress: #FFFFFF; --kh-progress-text: #1D4ED8; --kh-progress-bg: #DBEAFE;
+  --kh-brand: #C2754A;         /* terracotta: logo only, never text */
+
+  --kh-radius: 14px;
+  --kh-radius-sm: 10px;
+  --kh-touch: 48px;
+  --kh-touch-main: 56px;
+  --kh-touch-quick: 88px;
+  --kh-font: "Vazirmatn", system-ui, sans-serif;
+  --kh-font-size: 16px;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --kh-primary: #2563EB;
+    --kh-navy: #0B1220;
+    --kh-soft: #1E3A5F;
+    --kh-on-soft: #DBEAFE;
+    --kh-bg: #0F172A;
+    --kh-card: #1E293B;
+    --kh-sidebar: #1E293B;
+    --kh-line: #334155;
+    --kh-text: #F1F5F9;
+    --kh-muted: #94A3B8;
+    --kh-muted-on-sidebar: #94A3B8;
+    --kh-field-border: #94A3B8;
+    --kh-link: #60A5FA;
+    --kh-focus: #60A5FA;
+    --kh-ok: #4ADE80;     --kh-ok-text: #4ADE80;     --kh-ok-bg: #14532D;
+    --kh-warn: #FBBF24;   --kh-warn-text: #FBBF24;   --kh-warn-bg: #451A03;
+    --kh-danger: #F87171; --kh-on-danger: #0F172A;   --kh-danger-text: #F87171; --kh-danger-bg: #450A0A; --kh-danger-border: #7F1D1D;
+    --kh-progress: #2563EB; --kh-progress-text: #60A5FA; --kh-progress-bg: #1E3A5F;
+  }
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --kh-primary: #2563EB;
+  --kh-navy: #0B1220;
+  --kh-soft: #1E3A5F;
+  --kh-on-soft: #DBEAFE;
+  --kh-bg: #0F172A;
+  --kh-card: #1E293B;
+  --kh-sidebar: #1E293B;
+  --kh-line: #334155;
+  --kh-text: #F1F5F9;
+  --kh-muted: #94A3B8;
+  --kh-muted-on-sidebar: #94A3B8;
+  --kh-field-border: #94A3B8;
+  --kh-link: #60A5FA;
+  --kh-focus: #60A5FA;
+  --kh-ok: #4ADE80;     --kh-ok-text: #4ADE80;     --kh-ok-bg: #14532D;
+  --kh-warn: #FBBF24;   --kh-warn-text: #FBBF24;   --kh-warn-bg: #451A03;
+  --kh-danger: #F87171; --kh-on-danger: #0F172A;   --kh-danger-text: #F87171; --kh-danger-bg: #450A0A; --kh-danger-border: #7F1D1D;
+  --kh-progress: #2563EB; --kh-progress-text: #60A5FA; --kh-progress-bg: #1E3A5F;
+}
+
+/* four font sizes (section 2.2) */
+:root[data-font="sm"] { --kh-font-size: 14px; }
+:root[data-font="lg"] { --kh-font-size: 18px; }
+:root[data-font="xl"] { --kh-font-size: 20px; }

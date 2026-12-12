@@ -1,0 +1,6 @@
+{% comment %}Params: field (a bound Django form field){% endcomment %}{% load fa %}<div class="kh-field{% if field.errors %} kh-field--invalid{% endif %}">
+  <label for="{{ field.id_for_label }}">{{ field.label }}{% if field.field.required %} <span aria-hidden="true">*</span>{% endif %}</label>
+  {{ field }}
+  {% if field.help_text %}<div class="kh-field__help" id="{{ field.id_for_label }}_help">{{ field.help_text }}</div>{% endif %}
+  {% for error in field.errors %}<div class="kh-field__error" role="alert">{% icon "x" 14 %}{{ error }}</div>{% endfor %}
+</div>

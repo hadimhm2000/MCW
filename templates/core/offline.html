@@ -1,0 +1,8 @@
+{% extends "base.html" %}
+{% block title %}اتصال برقرار نیست — کارگاه‌یار{% endblock %}
+{% block header_title %}کارگاه‌یار{% endblock %}
+{% block bottom_nav %}{% endblock %}
+{% block content %}
+{% include "components/empty_state.html" with title="اتصال اینترنت برقرار نیست" text="وقتی اتصال برگشت، صفحه را دوباره باز کنید." icon="alert" %}
+<button type="button" class="kh-btn kh-btn--primary kh-btn--main" onclick="location.reload()">تلاش دوباره</button>
+{% endblock %}

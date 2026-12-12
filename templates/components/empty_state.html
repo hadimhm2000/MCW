@@ -1,0 +1,6 @@
+{% comment %}Params: title, text, action_label, action_href, icon{% endcomment %}{% load fa %}<div class="kh-empty">
+  {% icon icon|default:"inbox" 40 %}
+  <div class="kh-empty__title">{{ title }}</div>
+  {% if text %}<div>{{ text }}</div>{% endif %}
+  {% if action_label %}{% include "components/button.html" with label=action_label href=action_href variant="primary" main=True icon="plus" %}{% endif %}
+</div>

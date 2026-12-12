@@ -1,0 +1,49 @@
+{% extends "base.html" %}{% load fa %}
+{% block title %}راهنمای سبک — کارگاه‌یار{% endblock %}
+{% block header_title %}راهنمای اجزا{% endblock %}
+{% block header_actions %}
+<div x-data="{ theme: document.documentElement.dataset.theme || 'light' }" class="kh-row">
+  <button type="button" class="kh-btn kh-btn--secondary" @click="theme = theme === 'dark' ? 'light' : 'dark'; document.documentElement.dataset.theme = theme" x-text="theme === 'dark' ? 'حالت روشن' : 'حالت تیره'">حالت تیره</button>
+</div>
+{% endblock %}
+{% block bottom_nav %}{% endblock %}
+{% block content %}
+<section class="kh-stack"><h2 class="kh-section-title">دکمه‌ها</h2>
+  <div class="kh-row">
+    {% include "components/button.html" with label="دکمه اصلی" variant="primary" main=True %}
+    {% include "components/button.html" with label="دکمه ثانویه" variant="secondary" main=True %}
+    {% include "components/button.html" with label="انجام و تکمیل شد" variant="success" main=True %}
+    {% include "components/button.html" with label="رد" variant="danger" main=True icon="x" %}
+  </div>
+  <div class="kh-grid-2">
+    <button type="button" class="kh-btn kh-btn--quick">{% icon "alert" 30 %}<span>گزارش خرابی</span></button>
+    <button type="button" class="kh-btn kh-btn--quick">{% icon "tasks" 30 %}<span>درخواست تعمیر</span></button>
+  </div>
+</section>
+<section class="kh-stack"><h2 class="kh-section-title">نشان وضعیت و شمارنده</h2>
+  <div class="kh-row">{% status_badge "ok" %}{% status_badge "warn" %}{% status_badge "urgent" %}{% status_badge "progress" %}{% status_badge "neutral" "خالی" %}
+    {% include "components/counter.html" with value=2 %}{% include "components/counter.html" with value=3 alert=True %}</div>
+</section>
+<section class="kh-stack"><h2 class="kh-section-title">کارت و آواتار</h2>
+  {% include "components/card.html" with title="تعویض بلبرینگ پرس شماره ۲" subtitle="ارجاع از رئیس مکانیک · موعد امروز ۱۶:۰۰" badge_kind="urgent" %}
+  <div class="kh-row">{% include "components/avatar.html" with person=demo_person %}{% include "components/avatar.html" with person=demo_person small=True %}</div>
+</section>
+<section class="kh-stack"><h2 class="kh-section-title">فیلد فرم</h2>
+  <div class="kh-field"><label for="sg-name">نام</label><input id="sg-name" placeholder="مثلاً رضا"><div class="kh-field__help">راهنمای کوتاه فیلد</div></div>
+  <div class="kh-field kh-field--invalid"><label for="sg-code">کد پرسنلی</label><input id="sg-code" value="12"><div class="kh-field__error">{% icon "x" 14 %}کد پرسنلی نامعتبر است.</div></div>
+</section>
+<section class="kh-stack" x-data="{ sheet: false }"><h2 class="kh-section-title">پنجره و اعلان کوتاه</h2>
+  <div class="kh-row">
+    <button type="button" class="kh-btn kh-btn--secondary" @click="sheet = true">باز کردن پنجره</button>
+    <button type="button" class="kh-btn kh-btn--secondary" @click="$dispatch('kh-toast', { text: 'ذخیره شد' })">نمایش اعلان کوتاه</button>
+  </div>
+  {% include "components/modal.html" with name="sheet" title="عنوان پنجره" content="متن نمونه داخل پنجره پایین‌صفحه." %}
+</section>
+<section class="kh-stack"><h2 class="kh-section-title">حالت خالی</h2>
+  {% include "components/empty_state.html" with title="هنوز چیزی نیست" text="اولین مورد را بسازید." action_label="ساخت" action_href="#" %}
+</section>
+<section class="kh-stack"><h2 class="kh-section-title">تاریخ و عدد</h2>
+  <div>{{ kh.today }} · {{ 1405|fa_digits }}</div>
+</section>
+{% include "components/bottom_nav.html" with nav="home" %}
+{% endblock %}

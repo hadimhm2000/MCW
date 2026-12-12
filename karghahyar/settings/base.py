@@ -74,6 +74,7 @@ TEMPLATES = [
                 "django.template.context_processors.request",
                 "django.contrib.auth.context_processors.auth",
                 "django.contrib.messages.context_processors.messages",
+                "core.context_processors.karghahyar",
             ],
         },
     },
@@ -147,6 +148,10 @@ STORAGES = {
     "default": _default_storage,
     "staticfiles": {"BACKEND": "django.contrib.staticfiles.storage.StaticFilesStorage"},
 }
+
+# Dev-only pages such as /dev/styleguide/ (on by default only with DEBUG).
+STYLEGUIDE_ENABLED = env.bool("STYLEGUIDE_ENABLED", default=DEBUG)
+FILE_SCANNER = env.str("FILE_SCANNER", default="")
 
 # --- Redis, Channels, Celery -------------------------------------------------
 REDIS_URL = env.str("REDIS_URL", default="redis://localhost:6379/0")

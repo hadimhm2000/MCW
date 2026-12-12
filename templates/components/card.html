@@ -1,0 +1,5 @@
+{% comment %}Params: title, subtitle, badge_kind, badge_text, body (safe HTML){% endcomment %}{% load fa %}<div class="kh-card">
+  <div class="kh-row"><div class="kh-card__title">{{ title }}</div>{% if badge_kind %}{% status_badge badge_kind badge_text %}{% endif %}</div>
+  {% if subtitle %}<div class="kh-muted">{{ subtitle }}</div>{% endif %}
+  {% if body %}<div>{{ body }}</div>{% endif %}
+</div>

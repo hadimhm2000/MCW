@@ -1,0 +1,5 @@
+{% load fa %}<div class="kh-toasts" aria-live="polite" x-data="{ items: [] }" x-init="{% for m in messages %}items.push({ id: {{ forloop.counter }}, text: '{{ m|escapejs }}', ok: {% if m.level_tag == 'error' %}false{% else %}true{% endif %} });{% endfor %} items.forEach(i => setTimeout(() => items = items.filter(x => x.id !== i.id), 5000))" @kh-toast.window="const id = Date.now(); items.push({ id, text: $event.detail.text, ok: $event.detail.ok !== false }); setTimeout(() => items = items.filter(x => x.id !== id), 5000)">
+  <template x-for="item in items" :key="item.id">
+    <div class="kh-toast" role="status"><span x-text="item.ok ? '✓' : '✕'" aria-hidden="true"></span><span x-text="item.text"></span></div>
+  </template>
+</div>
