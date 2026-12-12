@@ -19,7 +19,7 @@ from django.utils import timezone
 
 from core.activity import log_event
 from core.config import get_int, get_setting
-from core.models import Notification, SmsKind
+from core.models import SmsKind
 from core.rls import system_context
 from core.templatetags.fa import format_jdate, to_fa_digits
 from identity.models import Credential, LoginNotice, LoginSession, MfaMethod, MfaSetting, Person
@@ -196,11 +196,12 @@ def deny_login(token: str) -> bool:
             ended_at=now, end_reason="denied"
         )
         log_event("login.denied_by_owner", actor=person, obj=person, after={"session": notice.session_id})
-        notify_admins("login.denied", "حساب یک همکار به‌دلیل ورود ناشناس قفل شد", ref=person)
+        notify_admins("login.denied", ref=person)
     return True
 
 
-def notify_admins(kind: str, title: str, *, ref: Any = None) -> int:
+def notify_admins(kind: str, *, ref: Any = None) -> int:
+    from core.notifications import notify_many
     from org.models import PersonPosition
 
     today = timezone.localdate()
@@ -214,16 +215,7 @@ def notify_admins(kind: str, title: str, *, ref: Any = None) -> int:
         .exclude(ends_on__lt=today)
         .values_list("person_id", flat=True)
     )
-    for admin_id in admin_ids:
-        Notification.objects.create(
-            person_id=admin_id,
-            kind=kind,
-            level="urgent",
-            title=title,
-            ref_type=ref._meta.model_name if ref is not None else "",
-            ref_id=str(ref.pk) if ref is not None else "",
-        )
-    return len(admin_ids)
+    return notify_many(sorted(admin_ids), kind, ref=ref)
 
 
 @transaction.atomic

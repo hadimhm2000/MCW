@@ -1,0 +1,33 @@
+{% extends "base.html" %}{% load fa static %}
+{% block title %}اعلان‌ها{% endblock %}
+{% block header %}{% include "work/_header.html" %}{% endblock %}
+{% block content %}
+<section class="kh-stack" aria-labelledby="h-notes">
+  <div class="kh-row kh-row--between">
+    <h1 class="kh-section-title" id="h-notes">اعلان‌ها{% if unread %} <span class="kh-badge kh-badge--urgent">{{ unread|fa_digits }} خوانده‌نشده</span>{% endif %}</h1>
+    <a class="kh-btn kh-btn--ghost" href="/notifications/settings/">{% icon "settings" 18 %}تنظیم اعلان‌ها</a>
+  </div>
+  {% if unread %}<form method="post" action="/notifications/read-all/">{% csrf_token %}<button class="kh-btn kh-btn--secondary" type="submit">{% icon "check" 18 %}همه خوانده شد</button></form>{% endif %}
+  <ul class="kh-notes" role="list">
+  {% for n in rows %}
+    <li class="kh-note{% if not n.read_at %} kh-note--unread{% endif %}{% if n.level == 'urgent' %} kh-note--urgent{% endif %}">
+      <form method="post" action="/notifications/{{ n.pk }}/open/">{% csrf_token %}
+        <button class="kh-note__btn" type="submit">
+          {% if n.level == "urgent" %}<span class="kh-badge kh-badge--urgent">{% icon "alert" 14 %}فوری</span>{% elif not n.read_at %}<span class="kh-badge kh-badge--neutral">{% icon "dot" 14 %}تازه</span>{% endif %}
+          <span class="kh-note__title">{{ n.title }}</span>
+          <span class="kh-muted">{{ n.created_at|ago }}</span>
+        </button>
+      </form>
+    </li>
+  {% empty %}
+    {% include "components/empty_state.html" with title="اعلانی ندارید" icon="bell" %}
+  {% endfor %}
+  </ul>
+  <div class="kh-card" id="kh-push" hidden>
+    <p>اعلان روی گوشی (حتی وقتی برنامه بسته است)</p>
+    <button class="kh-btn kh-btn--primary" type="button" id="kh-push-on">{% icon "bell" 18 %}روشن کردن اعلان گوشی</button>
+    <p class="kh-muted" id="kh-push-state" role="status"></p>
+  </div>
+</section>
+<script src="{% static 'js/push.js' %}" defer></script>
+{% endblock %}

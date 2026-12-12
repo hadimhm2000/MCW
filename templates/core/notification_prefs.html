@@ -1,0 +1,24 @@
+{% extends "base.html" %}{% load fa %}
+{% block title %}تنظیم اعلان‌ها{% endblock %}
+{% block header %}{% include "work/_header.html" %}{% endblock %}
+{% block content %}
+<section class="kh-stack" aria-labelledby="h-prefs">
+  <h1 class="kh-section-title" id="h-prefs">تنظیم اعلان‌ها</h1>
+  <p class="kh-muted">اعلان‌های فوری همیشه می‌رسند و بی‌صدا نمی‌شوند. بیرون از شیفت، بقیه اعلان‌ها فقط داخل برنامه می‌مانند.</p>
+  <form method="post" class="kh-stack">{% csrf_token %}
+    <table class="kh-table">
+      <thead><tr><th scope="col">اعلان</th><th scope="col">بی‌صدا</th><th scope="col">بیرون از شیفت ساکت</th></tr></thead>
+      <tbody>
+      {% for r in rows %}
+        <tr>
+          <td>{{ r.title }}</td>
+          <td><input type="checkbox" name="muted" value="{{ r.code }}" aria-label="بی‌صدا: {{ r.title }}"{% if r.muted %} checked{% endif %}></td>
+          <td><input type="checkbox" name="quiet" value="{{ r.code }}" aria-label="بیرون از شیفت ساکت: {{ r.title }}"{% if r.quiet %} checked{% endif %}></td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+    <button class="kh-btn kh-btn--primary kh-btn--main" type="submit">ذخیره</button>
+  </form>
+</section>
+{% endblock %}

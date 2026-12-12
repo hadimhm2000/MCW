@@ -171,6 +171,21 @@ class NotificationPref(TimeStampedModel):
         indexes = [models.Index(fields=["person"])]
 
 
+class PushSubscription(TimeStampedModel):
+    """A browser's Web Push endpoint for one person (one row per device/browser)."""
+
+    person = models.ForeignKey("identity.Person", on_delete=models.PROTECT, related_name="+")
+    endpoint = models.URLField(max_length=1000, unique=True)
+    p256dh = models.CharField(max_length=200)
+    auth = models.CharField(max_length=100)
+    is_active = models.BooleanField(default=True)
+    failures = models.PositiveIntegerField(default=0)
+
+    class Meta:
+        db_table = "push_subscriptions"
+        indexes = [models.Index(fields=["person", "is_active"])]
+
+
 class SmsKind(models.TextChoices):
     LOGIN = "login", "ورود"
     OTP = "otp", "کد تأیید"

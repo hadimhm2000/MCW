@@ -2,7 +2,7 @@
 
 from django.urls import path
 
-from core import admin_views, file_views, pwa_views, setup_views
+from core import admin_views, file_views, notification_views, pwa_views, setup_views
 from core import views as core_views
 from identity import auth_views, invite_views
 from identity import people_views as people
@@ -48,6 +48,13 @@ urlpatterns = [
     path("tasks/<int:task_id>/done/", task_views.task_done, name="task_done"),
     path("tasks/<int:task_id>/cant/", task_views.task_cant, name="task_cant"),
     path("forms/", work_views.forms_library, name="forms_library"),
+    path("notifications/", notification_views.bell, name="notifications"),
+    path("notifications/<int:note_id>/open/", notification_views.open_notification, name="notification_open"),
+    path("notifications/read-all/", notification_views.read_all, name="notifications_read_all"),
+    path("notifications/settings/", notification_views.preferences, name="notification_prefs"),
+    path("notifications/push/key/", notification_views.push_key, name="push_key"),
+    path("notifications/push/subscribe/", notification_views.push_subscribe, name="push_subscribe"),
+    path("notifications/push/unsubscribe/", notification_views.push_unsubscribe, name="push_unsubscribe"),
     path("org/", org_views.org_tree, name="org_tree"),
     path("org/export/", org_views.tree_export, name="org_tree_export"),
     path("org/positions/new/", role_views.new_role, name="org_role_new"),

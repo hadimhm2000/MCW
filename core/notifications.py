@@ -26,6 +26,10 @@ class Kind:
 
 
 KINDS: dict[str, Kind] = {
+    # security (section 13 of phase 1)
+    "login.denied": Kind(
+        "حساب یک همکار به‌دلیل ورود ناشناس قفل شد", NotificationLevel.URGENT, "/people/{ref_id}/"
+    ),
     # requests and approvals (section 7.1)
     "request.pending_approval": Kind("درخواست تازه‌ای منتظر تأیید شماست", url="/requests/{ref_id}/"),
     "request.urgent_pending": Kind(
@@ -101,14 +105,17 @@ def notify(
         ref_type = ref_type or ref._meta.label_lower
         ref_id = ref_id or ref.pk
     person_id = person if isinstance(person, int) else person.pk
-    note = Notification.objects.create(
-        person_id=person_id,
-        kind=kind,
-        level=level or spec.level,
-        title=spec.title,
-        ref_type=ref_type,
-        ref_id=str(ref_id),
-    )
+    from core.rls import system_context
+
+    with system_context():  # trusted server code writes into someone else's inbox
+        note = Notification.objects.create(
+            person_id=person_id,
+            kind=kind,
+            level=level or spec.level,
+            title=spec.title,
+            ref_type=ref_type,
+            ref_id=str(ref_id),
+        )
     from core.delivery import schedule_delivery
 
     transaction.on_commit(lambda: schedule_delivery(note.pk))

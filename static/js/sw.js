@@ -1,6 +1,6 @@
 /* Karghahyar service worker: app-shell cache + offline page.
    (The offline write queue comes in phase 2.) */
-const VERSION = "kh-shell-v1";
+const VERSION = "kh-shell-v2";
 const SHELL = [
   "/offline/",
   "/static/css/tokens.css",
@@ -39,4 +39,34 @@ self.addEventListener("fetch", (event) => {
   if (req.mode === "navigate") {
     event.respondWith(fetch(req).catch(() => caches.match("/offline/")));
   }
+});
+
+// Web Push: the payload holds only a fixed title and a link (no content).
+self.addEventListener("push", (event) => {
+  let data = {};
+  try { data = event.data ? event.data.json() : {}; } catch (e) { data = {}; }
+  event.waitUntil(
+    self.registration.showNotification(data.title || "کارگاه‌یار", {
+      body: data.body || "",
+      tag: data.tag,
+      data: { url: data.url || "/notifications/" },
+      silent: !!data.silent,
+      dir: "rtl",
+      lang: "fa",
+      icon: "/static/icons/icon-192.png",
+    })
+  );
+});
+
+self.addEventListener("notificationclick", (event) => {
+  event.notification.close();
+  const url = (event.notification.data && event.notification.data.url) || "/";
+  const target = new URL(url, self.location.origin);
+  if (target.origin !== self.location.origin) return;
+  event.waitUntil(
+    self.clients.matchAll({ type: "window", includeUncontrolled: true }).then((wins) => {
+      for (const w of wins) { if ("focus" in w) { w.navigate(target.href); return w.focus(); } }
+      return self.clients.openWindow(target.href);
+    })
+  );
 });
