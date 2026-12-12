@@ -202,6 +202,7 @@ from celery.schedules import crontab  # noqa: E402
 CELERY_BEAT_SCHEDULE = {
     "purge-expired-files": {"task": "core.tasks.purge_expired_files", "schedule": crontab(minute=30, hour=3)},
     "hr-sync": {"task": "identity.tasks.sync_hr_sources", "schedule": crontab(minute=5)},
+    "escalations": {"task": "shift.tasks.run_escalations", "schedule": crontab()},  # every minute
 }
 
 # Cache (login rate limiting). Redis in every environment that runs several processes.
