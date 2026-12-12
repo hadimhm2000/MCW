@@ -1,0 +1,4 @@
+{% load fa %}<div class="kh-stack">
+{% if groups %}{% for name, items in groups %}<h3 class="kh-section-title">{{ name }}</h3>{% for f in items %}{% include "forms/_form_row.html" with f=f %}{% endfor %}{% endfor %}
+{% else %}{% for f in rows %}{% include "forms/_form_row.html" with f=f %}{% empty %}{% include "components/empty_state.html" with icon="search" title="فرمی پیدا نشد" text="عبارت دیگری را امتحان کنید یا «همه» را ببینید." %}{% endfor %}{% endif %}
+</div>

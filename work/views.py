@@ -231,14 +231,6 @@ def request_sent(request: HttpRequest, request_id: int) -> HttpResponse:
 
 @require_login
 @require_GET
-def forms_library(request: HttpRequest) -> HttpResponse:
-    """Placeholder: the form library arrives in phase 3 (section 11)."""
-    person = request.person  # type: ignore[attr-defined]
-    return render(request, "work/forms_placeholder.html", {**header_context(person)})
-
-
-@require_login
-@require_GET
 def my_requests_page(request: HttpRequest) -> HttpResponse:
     person = request.person  # type: ignore[attr-defined]
     rows = Request.objects.filter(requester=person).select_related("type").order_by("-created_at")[:100]

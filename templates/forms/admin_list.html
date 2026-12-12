@@ -1,0 +1,16 @@
+{% extends "base.html" %}{% load fa %}
+{% block header_title %}کتابخانه فرم{% endblock %}
+{% block content %}
+<div class="kh-row"><a class="kh-btn kh-btn--primary" href="/admin/forms/new/">{% icon "plus" 18 %}فرم تازه</a><a class="kh-btn kh-btn--secondary" href="/admin/forms/import/">ساخت از PDF یا عکس</a><a class="kh-btn kh-btn--ghost" href="{% url 'form_categories' %}">دسته‌ها</a></div>
+<div class="kh-stack">
+{% for f in forms %}
+  <div class="kh-card kh-row">
+    <span class="kh-grow"><strong>{{ f.title }}</strong> <span class="kh-muted">· {{ f.category.name|default:"بدون دسته" }}{% if f.owner_unit %} · {{ f.owner_unit.name }}{% endif %}</span></span>
+    {% if f.status == "published" %}{% status_badge "ok" "منتشرشده" %}{% elif f.status == "draft" %}{% status_badge "warn" "پیش‌نویس" %}{% else %}{% status_badge "neutral" "بایگانی" %}{% endif %}
+    {% if f.needs_review %}{% status_badge "warn" "نیاز به بازبینی" %}{% endif %}
+    <a class="kh-btn kh-btn--ghost" href="/admin/forms/{{ f.pk }}/build/">فرم‌ساز</a>
+    <a class="kh-btn kh-btn--ghost" href="{% url 'form_settings' f.pk %}">تنظیمات</a>
+  </div>
+{% empty %}<p class="kh-muted">هنوز فرمی ساخته نشده است.</p>{% endfor %}
+</div>
+{% endblock %}

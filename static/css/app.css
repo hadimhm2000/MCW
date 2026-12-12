@@ -216,3 +216,7 @@ a { color: var(--kh-link); }
 /* offline queue (step 2.10) */
 .kh-offline-bar { position: fixed; inset-inline: 12px; inset-block-end: 76px; z-index: 40; padding: 10px 14px; border-radius: var(--kh-radius); background: var(--kh-warn-bg); color: var(--kh-warn-text); font-weight: 700; text-align: center; box-shadow: 0 2px 8px rgb(0 0 0 / .12); }
 .kh-pending { align-self: flex-start; }
+.kh-input--big { min-block-size: 56px; font-size: 1.1rem; }
+.kh-tabs { display: flex; gap: 4px; border-block-end: 1px solid var(--kh-line); }
+.kh-tabs a { min-block-size: var(--kh-touch); padding-inline: 16px; display: inline-flex; align-items: center; color: var(--kh-text); text-decoration: none; border-block-end: 3px solid transparent; }
+.kh-tabs a[aria-current="page"] { border-block-end-color: var(--kh-primary); color: var(--kh-link); font-weight: 700; }

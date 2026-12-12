@@ -1,0 +1,21 @@
+{% extends "base.html" %}{% load fa %}
+{% block title %}ثبت درخواست · کارگاه‌یار{% endblock %}
+{% block header_title %}ثبت درخواست{% endblock %}
+{% block content %}
+<form method="get" role="search" class="kh-stack">
+  <input class="kh-input kh-input--big" type="search" name="q" value="{{ q }}" placeholder="مثلاً مرخصی یا اضافه‌کار" aria-label="جستجوی فرم" hx-get="/forms/" hx-trigger="input changed delay:300ms, search" hx-target="#kh-form-results" hx-include="[name=tab]" autofocus>
+  <input type="hidden" name="tab" value="{{ tab }}">
+</form>
+<nav class="kh-tabs" aria-label="دسته‌بندی فرم‌ها">
+  {% for key, label in tabs %}<a href="?tab={{ key }}"{% if tab == key and not q %} aria-current="page"{% endif %}>{{ label }}</a>{% endfor %}
+</nav>
+<div id="kh-form-results">{% include "forms/_results.html" %}</div>
+{% if recent %}
+<section class="kh-stack" aria-labelledby="h-recent"><h2 class="kh-section-title" id="h-recent">فرم‌های اخیر من</h2>
+  {% for f in recent %}{% include "forms/_form_row.html" with f=f %}{% endfor %}
+</section>{% endif %}
+<section class="kh-stack" aria-labelledby="h-fav"><h2 class="kh-section-title" id="h-fav">علاقه‌مندی‌ها</h2>
+  {% for f in favorites %}{% include "forms/_form_row.html" with f=f %}{% empty %}<p class="kh-muted">با زدن ستاره کنار هر فرم، آن را اینجا نگه دارید.</p>{% endfor %}
+</section>
+<a class="kh-btn kh-btn--ghost" href="/requests/mine/">درخواست‌های من</a>
+{% endblock %}

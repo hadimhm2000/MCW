@@ -97,9 +97,9 @@ def test_incident_skips_approval_and_goes_to_responding_unit(login_as, world):
     assert Notification.objects.filter(person=world["sup"], kind="request.incident").exists()
 
 
-def test_forms_button_opens_form_library_placeholder(login_as, world):
+def test_forms_button_opens_submit_request_page(login_as, world):
     response = login_as(world["worker"]).get("/requests/new/other_request/", follow=True)
-    assert "فهرست فرم‌ها" in response.content.decode()
+    assert "مثلاً مرخصی یا اضافه‌کار" in response.content.decode()
 
 
 def test_submission_needs_permission(login_as, world, make_person):

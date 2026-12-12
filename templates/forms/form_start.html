@@ -1,0 +1,11 @@
+{% extends "base.html" %}{% load fa %}
+{% block title %}{{ form.title }} · کارگاه‌یار{% endblock %}
+{% block header_title %}{{ form.title }}{% endblock %}
+{% block content %}
+<section class="kh-card kh-stack">
+  <div class="kh-muted">{{ form.category.name|default:"سایر" }}</div>
+  {% if form.description %}<p>{{ form.description }}</p>{% endif %}
+  <a class="kh-btn kh-btn--primary kh-btn--main kh-btn--block" href="/forms/{{ form.pk }}/fill/">پر کردن فرم</a>
+  <form method="post" action="{% url 'form_favorite' form.pk %}">{% csrf_token %}<input type="hidden" name="next" value="{% url 'form_start' form.pk %}"><button class="kh-btn kh-btn--ghost">{% if is_favorite %}★ برداشتن از علاقه‌مندی‌ها{% else %}☆ افزودن به علاقه‌مندی‌ها{% endif %}</button></form>
+</section>
+{% endblock %}

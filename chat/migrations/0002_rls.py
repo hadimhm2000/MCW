@@ -24,7 +24,7 @@ ROOM_WRITE = (
 # table -> (read, write)
 POLICIES: dict[str, tuple[str, str]] = {
     "spaces": (
-        f"{SYS} OR owner_id = {ME} OR EXISTS (SELECT 1 FROM channels c WHERE c.space_id = spaces.id"  # noqa: S608
+        f"{SYS} OR owner_id = {ME} OR EXISTS (SELECT 1 FROM channels c WHERE c.space_id = spaces.id"
         " AND kh_can_read_channel(c.id))",
         f"{SYS} OR owner_id = {ME}",
     ),

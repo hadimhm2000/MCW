@@ -4,6 +4,8 @@ from django.urls import include, path
 
 from core import admin_views, file_views, notification_views, offline_views, pwa_views, setup_views
 from core import views as core_views
+from forms import admin_views as form_admin
+from forms import views as form_views
 from identity import auth_views, invite_views
 from identity import people_views as people
 from org import role_views
@@ -63,7 +65,12 @@ urlpatterns = [
     path("tasks/<int:task_id>/seen/", task_views.task_seen, name="task_seen"),
     path("tasks/<int:task_id>/done/", task_views.task_done, name="task_done"),
     path("tasks/<int:task_id>/cant/", task_views.task_cant, name="task_cant"),
-    path("forms/", work_views.forms_library, name="forms_library"),
+    path("forms/", form_views.submit_request, name="forms_library"),
+    path("forms/<int:form_id>/", form_views.form_start, name="form_start"),
+    path("forms/<int:form_id>/favorite/", form_views.form_favorite, name="form_favorite"),
+    path("admin/forms/", form_admin.form_admin_list, name="form_admin_list"),
+    path("admin/forms/categories/", form_admin.categories, name="form_categories"),
+    path("admin/forms/<int:form_id>/settings/", form_admin.form_settings, name="form_settings"),
     path("api/offline/", offline_views.sync, name="offline_sync"),
     path("notifications/", notification_views.bell, name="notifications"),
     path("notifications/<int:note_id>/open/", notification_views.open_notification, name="notification_open"),

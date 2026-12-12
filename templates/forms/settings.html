@@ -1,0 +1,55 @@
+{% extends "base.html" %}{% load fa %}
+{% block header_title %}تنظیمات فرم: {{ form.title }}{% endblock %}
+{% block content %}
+<form method="post" class="kh-card kh-stack">{% csrf_token %}<input type="hidden" name="section" value="meta">
+  <label class="kh-label" for="f-title">عنوان</label><input id="f-title" class="kh-input" name="title" value="{{ form.title }}" required>
+  <label class="kh-label" for="f-desc">توضیح کوتاه</label><input id="f-desc" class="kh-input" name="description" value="{{ form.description }}">
+  <label class="kh-label" for="f-kw">کلیدواژه‌های جستجو</label><input id="f-kw" class="kh-input" name="keywords" value="{{ form.keywords }}">
+  <label class="kh-label" for="f-cat">دسته</label><select id="f-cat" class="kh-input" name="category"><option value="">—</option>{% for c in categories %}<option value="{{ c.pk }}"{% if c.pk == form.category_id %} selected{% endif %}>{{ c.name }}</option>{% endfor %}</select>
+  <label class="kh-label" for="f-unit">واحد مالک</label><select id="f-unit" class="kh-input" name="owner_unit"><option value="">—</option>{% for u in units %}<option value="{{ u.pk }}"{% if u.pk == form.owner_unit_id %} selected{% endif %}>{{ u.name }}</option>{% endfor %}</select>
+  <label class="kh-label" for="f-conf">سطح محرمانگی</label><select id="f-conf" class="kh-input" name="confidentiality">{% for v, l in confidentiality %}<option value="{{ v }}"{% if v == form.confidentiality %} selected{% endif %}>{{ l }}</option>{% endfor %}</select>
+  <label class="kh-check"><input type="checkbox" name="requires_approver_signature" value="1"{% if form.requires_approver_signature %} checked{% endif %}> تأییدکننده‌ها هم امضا کنند</label>
+  <button class="kh-btn kh-btn--primary">ذخیره</button>
+</form>
+
+<section class="kh-card kh-stack" aria-label="وضعیت">
+  <div class="kh-row">وضعیت: {% if form.status == "published" %}{% status_badge "ok" "منتشرشده" %}{% elif form.status == "draft" %}{% status_badge "warn" "پیش‌نویس" %}{% else %}{% status_badge "neutral" "بایگانی" %}{% endif %}</div>
+  <form method="post" class="kh-row">{% csrf_token %}<input type="hidden" name="section" value="status">
+    {% if form.status == "published" %}<button class="kh-btn kh-btn--secondary" name="status" value="archived">بایگانی</button>{% endif %}
+    {% if form.status == "archived" %}<button class="kh-btn kh-btn--secondary" name="status" value="published">انتشار دوباره</button>{% endif %}
+    {% if form.status == "draft" %}<a class="kh-btn kh-btn--primary" href="/admin/forms/{{ form.pk }}/build/">بازبینی و انتشار در فرم‌ساز</a>{% endif %}
+  </form>
+</section>
+
+<section class="kh-card kh-stack" aria-label="چه کسانی ببینند">
+  <h2 class="kh-section-title">چه نقش‌ها و چه واحدهایی ببینند</h2>
+  {% for v in visibility %}<form method="post" class="kh-row">{% csrf_token %}<input type="hidden" name="section" value="visibility"><input type="hidden" name="target_type" value="{{ v.row.target_type }}"><input type="hidden" name="target_id" value="{{ v.row.target_id }}"><input type="hidden" name="on" value="0"><span class="kh-grow">{{ v.type }}: {{ v.label }}</span><button class="kh-icon-btn" aria-label="حذف">{% icon "x" 16 %}</button></form>
+  {% empty %}<p class="kh-muted">هنوز برای هیچ‌کس فعال نشده است؛ فرم در «ثبت درخواست» دیده نمی‌شود.</p>{% endfor %}
+  <form method="post" class="kh-stack" x-data="{ t: 'unit' }">{% csrf_token %}<input type="hidden" name="section" value="visibility">
+    <select class="kh-input" name="target_type" x-model="t" aria-label="نوع">{% for v, l in targets %}<option value="{{ v }}">{{ l }}</option>{% endfor %}</select>
+    <select class="kh-input" name="target_id" x-show="t === 'unit'" :disabled="t !== 'unit'" aria-label="واحد">{% for u in units %}<option value="{{ u.pk }}">{{ u.name }}</option>{% endfor %}</select>
+    <select class="kh-input" name="target_id" x-show="t === 'position'" :disabled="t !== 'position'" aria-label="پست" disabled>{% for p in positions %}<option value="{{ p.pk }}">{{ p.title }}</option>{% endfor %}</select>
+    <select class="kh-input" name="target_id" x-show="t === 'template'" :disabled="t !== 'template'" aria-label="قالب" disabled>{% for t in templates %}<option value="{{ t.pk }}">{{ t.name }}</option>{% endfor %}</select>
+    <input class="kh-input" name="target_id" x-show="t === 'person'" :disabled="t !== 'person'" placeholder="شناسه فرد" aria-label="فرد" inputmode="numeric" disabled>
+    <button class="kh-btn kh-btn--secondary">افزودن</button>
+  </form>
+</section>
+
+<section class="kh-card kh-stack" aria-label="مسیر تأیید">
+  <h2 class="kh-section-title">مسیر تأیید</h2>
+  <form method="post" class="kh-stack">{% csrf_token %}<input type="hidden" name="section" value="flow"><input type="hidden" name="count" value="{{ new_step }}">
+    <label class="kh-check"><input type="checkbox" name="direct" value="1"{% if flow.default_to_direct_superior %} checked{% endif %}> پیشنهاد اول: بالادست مستقیم درخواست‌دهنده</label>
+    {% for i, step in flow_steps %}
+    <fieldset class="kh-stack"><legend>مرحله {{ forloop.counter|fa_digits }}</legend>
+      <select class="kh-input" name="mode_{{ i }}" aria-label="نوع مرحله"><option value="approve"{% if step.mode == "approve" %} selected{% endif %}>تأیید</option><option value="seen"{% if step.mode == "seen" %} selected{% endif %}>دیدم</option></select>
+      <select class="kh-input" name="positions_{{ i }}" multiple size="4" aria-label="پست‌های مجاز">{% for p in positions %}<option value="{{ p.pk }}"{% if p.pk in step.positions %} selected{% endif %}>{{ p.title }}</option>{% endfor %}</select>
+    </fieldset>
+    {% endfor %}
+    <fieldset class="kh-stack"><legend>مرحله تازه</legend>
+      <select class="kh-input" name="mode_{{ new_step }}" aria-label="نوع مرحله"><option value="approve">تأیید</option><option value="seen">دیدم</option></select>
+      <select class="kh-input" name="positions_{{ new_step }}" multiple size="4" aria-label="پست‌های مجاز">{% for p in positions %}<option value="{{ p.pk }}">{{ p.title }}</option>{% endfor %}</select>
+    </fieldset>
+    <button class="kh-btn kh-btn--primary">ذخیره مسیر</button>
+  </form>
+</section>
+{% endblock %}

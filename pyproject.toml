@@ -19,7 +19,7 @@ ignore = ["RUF001", "RUF002", "RUF003", "E501", "RUF012", "DJ008"]
 
 [tool.ruff.lint.per-file-ignores]
 "**/tests/**" = ["S101", "S105", "S106"]
-"**/migrations/**" = ["E501", "RUF012"]
+"**/migrations/**" = ["E501", "RUF012", "S608"]  # RLS policy text is constant
 "conftest.py" = ["S101"]
 
 [tool.mypy]

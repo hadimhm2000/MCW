@@ -1,0 +1,4 @@
+{% load fa %}<div class="kh-req">
+  <a class="kh-req__body" href="{% url 'form_start' f.pk %}">{% icon "file-text" 22 %}<span><span class="kh-req__title">{{ f.title }}</span><br><span class="kh-muted">{{ f.category.name|default:"سایر" }}{% if f.description %} · {{ f.description }}{% endif %}</span></span></a>
+  <form method="post" action="{% url 'form_favorite' f.pk %}">{% csrf_token %}<input type="hidden" name="next" value="{{ request.get_full_path }}"><button class="kh-icon-btn" aria-label="{% if f.pk in favorite_ids %}برداشتن از علاقه‌مندی‌ها{% else %}افزودن به علاقه‌مندی‌ها{% endif %}">{% if f.pk in favorite_ids %}★{% else %}☆{% endif %}</button></form>
+</div>

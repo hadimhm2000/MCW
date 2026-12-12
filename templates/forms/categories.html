@@ -1,0 +1,21 @@
+{% extends "base.html" %}{% load fa %}
+{% block header_title %}دسته‌های فرم{% endblock %}
+{% block content %}
+<form method="post" class="kh-card kh-stack">{% csrf_token %}
+  <label class="kh-label" for="c-name">دسته تازه</label>
+  <input id="c-name" class="kh-input" name="name" maxlength="120" required>
+  <select class="kh-input" name="parent" aria-label="زیرمجموعه"><option value="">— بدون دسته بالاتر —</option>{% for c in rows %}<option value="{{ c.pk }}">{{ c.name }}</option>{% endfor %}</select>
+  <button class="kh-btn kh-btn--primary">افزودن</button>
+</form>
+<div class="kh-stack">
+{% for c in rows %}
+  <form method="post" class="kh-card kh-row">{% csrf_token %}<input type="hidden" name="id" value="{{ c.pk }}">
+    <input class="kh-input kh-grow" name="name" value="{{ c.name }}" aria-label="نام دسته">
+    <input class="kh-input" name="sort_order" value="{{ c.sort_order }}" inputmode="numeric" aria-label="ترتیب" size="3">
+    <input type="hidden" name="parent" value="{{ c.parent_id|default:'' }}">
+    <button class="kh-btn kh-btn--secondary">ذخیره</button>
+    <button class="kh-btn kh-btn--ghost" name="toggle" value="{{ c.pk }}">{% if c.status == "active" %}غیرفعال کردن{% else %}فعال کردن{% endif %}</button>
+  </form>
+{% endfor %}
+</div>
+{% endblock %}

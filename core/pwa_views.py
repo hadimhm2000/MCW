@@ -92,6 +92,7 @@ HOME_LINKS: tuple[tuple[str | None, str, str, str], ...] = (
     (None, "security_settings", "lock", "تنظیمات امنیتی من"),
     ("settings.manage", "factory_settings", "settings", "تنظیمات کارخانه"),
     ("settings.manage", "request_types", "file-text", "انواع درخواست"),
+    ("forms.build", "form_admin_list", "file-text", "کتابخانه فرم"),
     ("org.edit", "home_buttons", "home", "دکمه‌های صفحه اصلی"),
     ("people.import", "people_import", "upload", "ورود افراد"),
     ("bulk.assign", "bulk_assign", "tasks", "تخصیص گروهی"),
