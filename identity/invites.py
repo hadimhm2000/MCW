@@ -11,6 +11,7 @@
 from __future__ import annotations
 
 import secrets
+from collections.abc import Callable
 from dataclasses import dataclass
 from datetime import timedelta
 
@@ -32,6 +33,14 @@ CREATE_PERMISSION: dict[str, str | None] = {
     InvitePurpose.REGISTER_KIOSK: "settings.manage",
 }
 ALWAYS_NEEDS_APPROVAL = {InvitePurpose.ADD_COLLEAGUE}
+
+# Other apps react to a used link (e.g. work: a colleague request). Registered in AppConfig.ready().
+OnUse = Callable[[InviteLink, Person, "InviteRequest | None"], None]
+ON_USE: dict[str, OnUse] = {}
+
+
+def register_on_use(purpose: str, handler: OnUse) -> None:
+    ON_USE[purpose] = handler
 
 
 class InviteError(ValueError):
@@ -115,6 +124,9 @@ def use_invite(token: str, person: Person) -> tuple[InviteLink, InviteRequest | 
     if link.needs_approval:
         request = InviteRequest.objects.create(link=link, person=person)
         log_event("invite.request_created", actor=person, obj=request, after={"purpose": link.purpose})
+    handler = ON_USE.get(link.purpose)
+    if handler is not None:
+        handler(link, person, request)
     return link, request
 
 

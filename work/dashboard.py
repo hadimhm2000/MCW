@@ -17,8 +17,6 @@ from org.models import DutyFrequency, PositionDuty
 from work import flow
 from work.models import (
     OPEN_TASK_STATUSES,
-    Colleague,
-    ColleagueStatus,
     Request,
     RequestStatus,
     Task,
@@ -69,11 +67,9 @@ def follow_ups(person: Person) -> tuple[list[Task], list[Request]]:
 
 
 def colleagues(person: Person) -> list[Person]:
-    rows = Colleague.objects.filter(status=ColleagueStatus.APPROVED).filter(
-        Q(person=person) | Q(colleague=person)
-    )
-    ids = {r.colleague_id if r.person_id == person.pk else r.person_id for r in rows}
-    return list(Person.objects.filter(pk__in=ids, status="active").order_by("first_name"))
+    from work.colleagues import my_colleagues
+
+    return [e.person for e in my_colleagues(person)]
 
 
 @dataclass

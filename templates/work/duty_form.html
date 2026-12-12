@@ -1,0 +1,24 @@
+{% extends "base.html" %}{% load fa %}
+{% block title %}{% if duty %}ویرایش وظیفه{% else %}وظیفه تازه{% endif %}{% endblock %}
+{% block header %}{% include "work/_header.html" %}{% endblock %}
+{% block content %}
+<section class="kh-stack" aria-labelledby="h-duty">
+  <h1 class="kh-section-title" id="h-duty">{% if duty %}ویرایش وظیفه{% else %}وظیفه تازه{% endif %} · {{ position.title }}</h1>
+  {% if error %}<p class="kh-alert kh-alert--error" role="alert">{{ error }}</p>{% endif %}
+  <form method="post" class="kh-stack">{% csrf_token %}
+    <input type="hidden" name="position" value="{{ position.pk }}">
+    <label class="kh-field"><span>عنوان</span><input name="title" required maxlength="200" value="{{ request.POST.title|default:duty.title|default:'' }}"></label>
+    <label class="kh-field"><span>توضیح</span><textarea name="description" rows="3" maxlength="2000">{{ request.POST.description|default:duty.description|default:'' }}</textarea></label>
+    <label class="kh-field"><span>تناوب</span><select name="frequency">{% for value, label in frequencies %}<option value="{{ value }}"{% if duty and duty.frequency == value %} selected{% endif %}>{{ label }}</option>{% endfor %}</select></label>
+    <label class="kh-field"><span>برای</span><select name="person"><option value="">همه افراد این پست</option>{% for p in people %}<option value="{{ p.pk }}"{% if duty and duty.person_id == p.pk %} selected{% endif %}>{{ p.full_name }}</option>{% endfor %}</select></label>
+    <label class="kh-check"><input type="checkbox" name="needs_approval" value="1"{% if duty.needs_approval %} checked{% endif %}> نیاز به تأیید دارد</label>
+    <button class="kh-btn kh-btn--primary kh-btn--main" type="submit">ذخیره</button>
+  </form>
+</section>
+{% if history %}
+<section class="kh-stack" aria-labelledby="h-hist">
+  <h2 class="kh-section-title" id="h-hist">تاریخچه تغییرات</h2>
+  <ol class="kh-timeline">{% for e in history %}<li><span>{{ e.at|jdatetime }}</span> · {{ e.actor.full_name|default:"سیستم" }} · نسخه {{ e.after.version|default:""|fa_digits }}{% if e.before.title and e.before.title != e.after.title %} · «{{ e.before.title }}» ← «{{ e.after.title }}»{% endif %}</li>{% endfor %}</ol>
+</section>
+{% endif %}
+{% endblock %}

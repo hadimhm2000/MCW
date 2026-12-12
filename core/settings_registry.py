@@ -238,6 +238,14 @@ DEFINITIONS: tuple[SettingDef, ...] = (
         "پیگیری تأیید درخواست‌ها (دقیقه)",
     ),
     SettingDef(
+        "escalation.duty",
+        "dict",
+        {"remind_minutes": 1440, "supervisor_minutes": 1440},
+        "work",
+        "پیگیری «دیدم» وظایف (دقیقه)",
+        "یادآوری به فرد و گزارش به سرپرست وقتی وظیفه تازه یا تغییرکرده «دیدم» نخورده است.",
+    ),
+    SettingDef(
         "reassign.supervisor_change_minutes",
         "int",
         60,

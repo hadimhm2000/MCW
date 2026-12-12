@@ -50,12 +50,13 @@ def test_pending_approvals_only_for_the_approver(world):
     assert dashboard.build(world["worker"]).is_supervisor is False
 
 
-def test_colleagues_both_directions_only_approved(world):
+def test_colleagues_include_unit_and_approved_only(world):
     Colleague.objects.create(person=world["worker"], colleague=world["worker2"], status="approved")
     Colleague.objects.create(person=world["worker_b"], colleague=world["worker"], status="approved")
     Colleague.objects.create(person=world["worker"], colleague=world["repairer"], status="pending")
     names = {p.pk for p in dashboard.colleagues(world["worker"])}
-    assert names == {world["worker2"].pk, world["worker_b"].pk}
+    assert {world["worker2"].pk, world["worker_b"].pk} <= names  # same unit is automatic too
+    assert world["repairer"].pk not in names  # pending, other unit
 
 
 def test_page_renders_like_reference(login_as, world):

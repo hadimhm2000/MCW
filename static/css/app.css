@@ -199,3 +199,8 @@ a { color: var(--kh-link); }
   .kh-dash { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; }
   .kh-dash > .kh-tiles { grid-column: 1 / -1; }
 }
+
+/* duties and colleagues (step 2.8) */
+.kh-grow { flex: 1 1 auto; }
+.kh-card--attention { border-color: var(--kh-warn); }
+.kh-duty-row { padding-block: 6px; border-block-end: 1px solid var(--kh-line); }

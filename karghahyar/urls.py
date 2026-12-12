@@ -9,12 +9,21 @@ from identity import people_views as people
 from org import role_views
 from org import views as org_views
 from work import admin_views as work_admin
-from work import request_views, task_views
+from work import duty_views, request_views, task_views
 from work import views as work_views
 
 urlpatterns = [
     path("", work_views.home, name="home"),
     path("dashboard/", work_views.dashboard, name="dashboard"),
+    path("duties/", duty_views.my_duties, name="my_duties"),
+    path("duties/<int:duty_id>/ack/", duty_views.duty_ack, name="duty_ack"),
+    path("duties/team/", duty_views.team_duties, name="team_duties"),
+    path("duties/new/", duty_views.duty_edit, name="duty_new"),
+    path("duties/<int:duty_id>/edit/", duty_views.duty_edit, name="duty_edit"),
+    path("duties/<int:duty_id>/toggle/", duty_views.duty_toggle, name="duty_toggle"),
+    path("colleagues/", duty_views.colleague_list, name="colleagues"),
+    path("colleagues/approvals/", duty_views.colleague_list, name="colleague_approvals"),
+    path("colleagues/<int:row_id>/decide/", duty_views.colleague_decide, name="colleague_decide"),
     path("health", core_views.health, name="health"),
     path("manifest.webmanifest", pwa_views.manifest, name="pwa_manifest"),
     path("sw.js", pwa_views.service_worker, name="pwa_sw"),

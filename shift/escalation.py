@@ -67,6 +67,8 @@ class Source:
     remind: str = "followup.reminder"
     alert: str = "followup.supervisor"
     escalate: str = "followup.escalated"
+    # for items that are per person (one duty, many people): is this delay row still open?
+    still_open: Callable[[DelayRecord], bool] | None = None
 
 
 def _task_items(statuses: tuple[str, ...], ref: str) -> Callable[[datetime], Iterable[Item]]:
@@ -150,6 +152,30 @@ def _receipt_open_ids() -> set[int]:
     return set(HandoverReceipt.objects.filter(read_at__isnull=True).values_list("pk", flat=True))
 
 
+def _duty_items(now: datetime) -> Iterable[Item]:
+    from work import routing
+    from work.duties import open_ack_pairs
+
+    for duty, person in open_ack_pairs():
+        sup = routing.first_person(routing.supervisor_of(person))
+        yield Item("org.positionduty", duty.pk, duty, duty.updated_at, person, sup)
+
+
+def _duty_open_ids() -> set[int]:
+    from work.duties import open_ack_pairs
+
+    return {duty.pk for duty, _ in open_ack_pairs()}
+
+
+def _duty_still_open(record: DelayRecord) -> bool:
+    from org.models import DutyAck, PositionDuty
+
+    duty = PositionDuty.objects.filter(pk=record.ref_id).first()
+    if duty is None or not duty.is_active:
+        return False
+    return not DutyAck.objects.filter(duty=duty, person_id=record.person_id, version=duty.version).exists()
+
+
 def _sources() -> dict[str, Source]:
     from work.models import OPEN_TASK_STATUSES, TaskStatus
 
@@ -187,10 +213,20 @@ def _sources() -> dict[str, Source]:
             alert="handover.unread",
             escalate="handover.unread",
         ),
+        "duty_ack": Source(
+            "org.positionduty",
+            DelayKind.ACK_LATE,
+            _duty_items,
+            _duty_open_ids,
+            remind="duty.changed",
+            alert="duty.unacknowledged",
+            escalate="duty.unacknowledged",
+            still_open=_duty_still_open,
+        ),
     }
 
 
-KINDS = ("task_unseen", "task_overdue", "approval_pending", "handover_submit", "handover_read")
+KINDS = ("task_unseen", "task_overdue", "approval_pending", "handover_submit", "handover_read", "duty_ack")
 
 
 # --- rules ---------------------------------------------------------------------------------------
@@ -335,7 +371,7 @@ def _resolve_finished(source: Source, now: datetime) -> int:
     for record in DelayRecord.objects.filter(
         kind=source.delay_kind, ref_type=source.ref_type, status=DelayStatus.OPEN, actual_at__isnull=True
     ):
-        if record.ref_id in still_open:
+        if record.ref_id in still_open and (source.still_open is None or source.still_open(record)):
             continue
         record.actual_at = now
         record.save(update_fields=["actual_at", "updated_at"])

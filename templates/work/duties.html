@@ -1,0 +1,22 @@
+{% extends "base.html" %}{% load fa %}
+{% block title %}وظایف من{% endblock %}
+{% block header %}{% include "work/_header.html" %}{% endblock %}
+{% block content %}
+<section class="kh-stack" aria-labelledby="h-duties">
+  <h1 class="kh-section-title" id="h-duties">وظایف من{% if unseen %} <span class="kh-count">{{ unseen|fa_digits }}</span>{% endif %}</h1>
+  <p class="kh-muted">وظیفه یعنی مسئولیت دائمی پست شما. وظیفه تازه یا تغییرکرده را بخوانید و «دیدم» را بزنید.</p>
+  {% for d in rows %}
+  <div class="kh-card{% if not d.seen %} kh-card--attention{% endif %}">
+    <div class="kh-task__top">
+      <h2 class="kh-task__title">{{ d.title }}</h2>
+      {% if d.seen %}<span class="kh-badge kh-badge--ok">{% icon "check" 14 %}دیده شد</span>{% else %}<span class="kh-badge kh-badge--warn">{% icon "eye" 14 %}{% if d.version > 1 %}تغییر کرده{% else %}تازه{% endif %}</span>{% endif %}
+    </div>
+    <div class="kh-muted">{{ d.position.title }} · {{ d.get_frequency_display }}{% if d.needs_approval %} · نیاز به تأیید دارد{% endif %}{% if d.person_id %} · فقط برای شما{% endif %} · نسخه {{ d.version|fa_digits }}</div>
+    {% if d.description %}<p>{{ d.description|linebreaksbr }}</p>{% endif %}
+    {% if not d.seen %}<form method="post" action="/duties/{{ d.pk }}/ack/">{% csrf_token %}<button class="kh-btn kh-btn--primary kh-btn--main" type="submit">{% icon "check" 20 %}دیدم</button></form>{% endif %}
+  </div>
+  {% empty %}
+  {% include "components/empty_state.html" with title="برای پست شما وظیفه‌ای ثبت نشده است" icon="tasks" %}
+  {% endfor %}
+</section>
+{% endblock %}

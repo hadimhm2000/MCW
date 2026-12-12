@@ -1,0 +1,31 @@
+{% extends "base.html" %}{% load fa %}
+{% block title %}وظایف زیرمجموعه{% endblock %}
+{% block header %}{% include "work/_header.html" %}{% endblock %}
+{% block content %}
+<section class="kh-stack" aria-labelledby="h-miss">
+  <h1 class="kh-section-title" id="h-miss">وظایف بدون «دیدم»{% if missing %} <span class="kh-count">{{ missing|length|fa_digits }}</span>{% endif %}</h1>
+  {% for m in missing %}
+  <div class="kh-req"><span class="kh-req__body"><span class="kh-req__title">{{ m.person.full_name }}</span><span class="kh-muted">{{ m.duty.title }} · {{ m.duty.position.title }} · از {{ m.since|ago }}</span></span><span class="kh-badge kh-badge--warn">{% icon "eye" 14 %}دیده نشده</span></div>
+  {% empty %}<p class="kh-muted">همه وظایف زیرمجموعه دیده شده‌اند.</p>{% endfor %}
+</section>
+<section class="kh-stack" aria-labelledby="h-team">
+  <h2 class="kh-section-title" id="h-team">وظایف پست‌های زیرمجموعه</h2>
+  {% for p in positions %}
+  <div class="kh-card">
+    <div class="kh-task__top"><h3 class="kh-task__title">{{ p.title }}</h3><span class="kh-muted">{{ p.unit.name }}</span></div>
+    {% for d in p.duty_rows %}
+    <div class="kh-row kh-row--between kh-duty-row">
+      <span>{{ d.title }} <span class="kh-muted">· {{ d.get_frequency_display }}{% if d.person_id %} · فقط {{ d.person.full_name }}{% endif %} · نسخه {{ d.version|fa_digits }}</span>{% if d.status != "active" %} <span class="kh-badge kh-badge--neutral">{% icon "ban" 14 %}غیرفعال</span>{% endif %}</span>
+      <span class="kh-row">
+        <a class="kh-btn kh-btn--ghost" href="/duties/{{ d.pk }}/edit/">ویرایش</a>
+        <form method="post" action="/duties/{{ d.pk }}/toggle/">{% csrf_token %}<input type="hidden" name="active" value="{% if d.status == 'active' %}0{% else %}1{% endif %}"><button class="kh-btn kh-btn--ghost" type="submit">{% if d.status == "active" %}غیرفعال موقت{% else %}فعال کردن{% endif %}</button></form>
+      </span>
+    </div>
+    {% empty %}<p class="kh-muted">وظیفه‌ای ندارد.</p>{% endfor %}
+    <a class="kh-btn kh-btn--secondary" href="/duties/new/?position={{ p.pk }}">{% icon "plus" 18 %}وظیفه تازه</a>
+  </div>
+  {% empty %}
+  {% include "components/empty_state.html" with title="پستی زیر مجموعه شما نیست" icon="users" %}
+  {% endfor %}
+</section>
+{% endblock %}
