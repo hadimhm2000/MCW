@@ -22,3 +22,6 @@ STORAGES = {
     },
     "staticfiles": {"BACKEND": "django.contrib.staticfiles.storage.StaticFilesStorage"},
 }
+
+# Fixed test-only key (never use it anywhere else).
+FIELD_ENCRYPTION_KEY = "y7mN0sYk3kH2l8b1QXo3yN1dI0nT5uE9mVf8Zr2c4wA="

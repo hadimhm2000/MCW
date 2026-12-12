@@ -1,0 +1,39 @@
+{% extends "base.html" %}{% load fa kh_utils %}
+{% block title %}راه‌اندازی کارگاه‌یار{% endblock %}
+{% block header_title %}راه‌اندازی کارگاه‌یار{% endblock %}
+{% block header_sub %}اولین اجرا: فقط یک بار{% endblock %}
+{% block bottom_nav %}{% endblock %}
+{% block content %}
+<ol class="kh-steps" aria-label="مراحل">
+  {% for key, label in steps %}<li{% if key == step %} aria-current="step"{% endif %}>{{ forloop.counter|fa_digits }}. {{ label }}</li>{% endfor %}
+</ol>
+<form method="post" enctype="multipart/form-data" class="kh-stack" novalidate>
+  {% csrf_token %}
+  {% if step == "pack" %}
+    <h1 class="kh-section-title">داده اولیه را انتخاب کنید</h1>
+    <p class="kh-muted">بعداً همه‌چیز در صفحه‌های مدیریت قابل تغییر است.</p>
+    {% for radio in form.pack %}
+      <label class="kh-card" style="cursor:pointer">
+        <span class="kh-row">{{ radio.tag }} <strong>{{ radio.choice_label }}</strong></span>
+        {% with p=previews|get_item:radio.data.value %}{% if p %}<span class="kh-muted">{{ p.create|fa_digits }} مورد ساخته می‌شود</span>{% endif %}{% endwith %}
+      </label>
+    {% endfor %}
+  {% elif step == "mfa" %}
+    <h1 class="kh-section-title">مرحله دوم ورود برای ادمین</h1>
+    <p>برنامه Authenticator (مثل Google Authenticator) را باز کنید و این کد QR را اسکن کنید. برای حساب ادمین مرحله دوم اجباری است.</p>
+    <div class="kh-card" style="align-items:center"><div style="inline-size:220px;background:#fff;padding:8px;border-radius:8px">{{ qr|safe }}</div>
+      <div class="kh-muted">یا این کلید را دستی وارد کنید: <code dir="ltr">{{ secret }}</code></div></div>
+    {% include "components/form_fields.html" %}
+  {% elif step == "ceo" %}
+    <h1 class="kh-section-title">پست مدیرعامل</h1>
+    {% if candidates %}<p class="kh-muted">این پست از داده اولیه ساخته می‌شود؛ می‌توانید عنوانش را تغییر دهید.</p>{% else %}<p class="kh-muted">هیئت مدیره و پست مدیرعامل ساخته می‌شوند. پست «ادمین سیستم» زیر مدیرعامل ساخته می‌شود.</p>{% endif %}
+    {% include "components/form_fields.html" %}
+  {% else %}
+    {% include "components/form_fields.html" %}
+  {% endif %}
+  <div class="kh-row">
+    {% if step != "factory" %}<a class="kh-btn kh-btn--secondary kh-btn--main" href="?step={% if step == 'pack' %}factory{% elif step == 'admin' %}pack{% elif step == 'mfa' %}admin{% else %}mfa{% endif %}">قبلی</a>{% endif %}
+    <button type="submit" class="kh-btn kh-btn--primary kh-btn--main" style="flex:1">{% if step == "ceo" %}پایان و ساخت{% else %}ادامه{% endif %}</button>
+  </div>
+</form>
+{% endblock %}

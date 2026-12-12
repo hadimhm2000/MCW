@@ -1,0 +1,26 @@
+{% extends "base.html" %}{% load fa %}
+{% block title %}تعطیلات{% endblock %}
+{% block header_title %}تعطیلات رسمی{% endblock %}
+{% block content %}
+<a class="kh-btn kh-btn--secondary" href="{% url 'factory_settings' %}">بازگشت به تنظیمات</a>
+<section class="kh-card kh-stack" aria-labelledby="h-form">
+  <h2 class="kh-section-title" id="h-form">{% if editing %}ویرایش تعطیلی{% else %}افزودن تعطیلی{% endif %}</h2>
+  <form method="post" class="kh-stack" novalidate>{% csrf_token %}
+    {% include "components/form_fields.html" %}
+    <div class="kh-row"><button class="kh-btn kh-btn--primary" type="submit">ذخیره</button>{% if editing %}<a class="kh-btn kh-btn--secondary" href="{% url 'holidays' %}">انصراف</a>{% endif %}</div>
+  </form>
+</section>
+<section class="kh-card kh-stack" aria-labelledby="h-csv">
+  <h2 class="kh-section-title" id="h-csv">ورود از فایل CSV</h2>
+  <p class="kh-muted">دو ستون: تاریخ (شمسی، مثل ۱۴۰۵/۰۱/۰۱) و عنوان. اگر روزی از قبل باشد عنوانش به‌روز می‌شود.</p>
+  <form method="post" enctype="multipart/form-data" class="kh-row">{% csrf_token %}
+    <input type="hidden" name="action" value="csv"><input type="file" name="csv" accept=".csv,text/csv" required>
+    <button class="kh-btn kh-btn--primary" type="submit">ورود فایل</button>
+  </form>
+</section>
+{% if rows %}
+<table class="kh-table"><thead><tr><th scope="col">تاریخ</th><th scope="col">عنوان</th><th scope="col"><span class="kh-sr-only">ویرایش</span></th></tr></thead><tbody>
+{% for h in rows %}<tr><td>{{ h.date|jdate }} <span class="kh-muted">{{ h.date|jweekday }}</span></td><td>{{ h.title }}</td><td><a href="?edit={{ h.pk }}">ویرایش</a></td></tr>{% endfor %}
+</tbody></table>
+{% else %}{% include "components/empty_state.html" with title="هنوز تعطیلی ثبت نشده است" %}{% endif %}
+{% endblock %}

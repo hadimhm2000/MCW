@@ -102,3 +102,20 @@ environment variables: they live in the database `settings` table (from step 1.2
 `pytest` always runs against a real PostgreSQL server as the owner in `DATABASE_OWNER_URL` (it needs `CREATEDB`
 and `CREATEROLE`). The RLS tests switch to the app role with `SET LOCAL ROLE` to prove that policies hold.
 `ruff` and `mypy --strict` (with django-stubs) must be clean. Install the git hooks with `pre-commit install`.
+
+## First run
+
+Open the app in a browser. While no admin exists, `/` and `/login/` redirect to the
+setup wizard at `/setup/` (factory name and logo, starter pack, first admin with PIN and
+authenticator app, CEO post). It runs only once.
+
+Starter packs can also be previewed or loaded from the command line:
+
+```
+python manage.py load_starter_pack --list
+python manage.py load_starter_pack tile_factory          # preview only
+python manage.py load_starter_pack tile_factory --apply  # create what is missing (idempotent)
+```
+
+Admin screens (permission `settings.manage`): `/admin/settings/` (factory settings and logo),
+`/admin/holidays/` (holidays, CSV import), `/admin/config/` (export/import JSON or Excel).

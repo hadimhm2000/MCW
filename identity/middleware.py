@@ -7,9 +7,12 @@ from __future__ import annotations
 
 from collections.abc import Callable
 
-from django.http import HttpRequest, HttpResponse
+from django.http import HttpRequest, HttpResponse, HttpResponseRedirect
 
 from core.rls import set_person
+
+# Anonymous visits to these pages go to the first-run wizard until an admin exists.
+SETUP_GATED_PATHS = frozenset({"/", "/login/"})
 
 
 class PersonSessionMiddleware:
@@ -24,6 +27,11 @@ class PersonSessionMiddleware:
         request.login_session = login_session  # type: ignore[attr-defined]
         if person is not None:
             set_person(person.pk)
+        elif request.path in SETUP_GATED_PATHS:
+            from core.setup import setup_needed
+
+            if setup_needed():
+                return HttpResponseRedirect("/setup/")
         response = self.get_response(request)
         from identity.sessions import after_response
 

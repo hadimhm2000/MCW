@@ -18,6 +18,7 @@ if TYPE_CHECKING:
     pass
 
 SESSION_COOKIE = "kh_session"
+DEVICE_COOKIE = "kh_device"
 
 
 def hash_key(key: str) -> str:
@@ -55,6 +56,73 @@ def resolve_request_person(request: HttpRequest) -> tuple[Person | None, LoginSe
         if now - session.last_seen_at > timedelta(seconds=60):
             LoginSession.objects.filter(pk=session.pk).update(last_seen_at=now)
     return person, session
+
+
+def device_label_from(user_agent: str) -> str:
+    ua = user_agent.lower()
+    os_name = (
+        "Android"
+        if "android" in ua
+        else "iPhone"
+        if "iphone" in ua
+        else "iPad"
+        if "ipad" in ua
+        else "Windows"
+        if "windows" in ua
+        else "Mac"
+        if "mac os" in ua
+        else "Linux"
+        if "linux" in ua
+        else "نامشخص"
+    )
+    browser = (
+        "Edge"
+        if "edg/" in ua
+        else "Chrome"
+        if "chrome" in ua
+        else "Firefox"
+        if "firefox" in ua
+        else "Safari"
+        if "safari" in ua
+        else ""
+    )
+    return f"{os_name} {browser}".strip()
+
+
+def start_session(
+    request: HttpRequest, person: Person, *, is_kiosk: bool = False, trusted_days: int = 0
+) -> LoginSession:
+    """Create a session row and schedule the cookie. Callers handle MFA and notices first."""
+    key = new_session_key()
+    ua = request.headers.get("User-Agent", "")[:500]
+    now = timezone.now()
+    session = LoginSession.objects.create(
+        person=person,
+        key_hash=hash_key(key),
+        device_label=device_label_from(ua),
+        device_id=hash_key(request.COOKIES.get(DEVICE_COOKIE, ""))
+        if request.COOKIES.get(DEVICE_COOKIE)
+        else "",
+        user_agent=ua,
+        ip=request.META.get("REMOTE_ADDR"),
+        started_at=now,
+        last_seen_at=now,
+        trusted_until=now + timedelta(days=trusted_days) if trusted_days else None,
+        is_kiosk=is_kiosk,
+    )
+    request._kh_new_session_key = key  # type: ignore[attr-defined]
+    request.person = person  # type: ignore[attr-defined]
+    request.login_session = session  # type: ignore[attr-defined]
+    return session
+
+
+def end_session(request: HttpRequest, reason: str = "logout") -> None:
+    session = getattr(request, "login_session", None)
+    if session is not None:
+        LoginSession.objects.filter(pk=session.pk, ended_at__isnull=True).update(
+            ended_at=timezone.now(), end_reason=reason
+        )
+    request._kh_clear_session = True  # type: ignore[attr-defined]
 
 
 def after_response(request: HttpRequest, response: HttpResponse) -> None:

@@ -152,6 +152,8 @@ STORAGES = {
 # Dev-only pages such as /dev/styleguide/ (on by default only with DEBUG).
 STYLEGUIDE_ENABLED = env.bool("STYLEGUIDE_ENABLED", default=DEBUG)
 FILE_SCANNER = env.str("FILE_SCANNER", default="")
+FIELD_ENCRYPTION_KEY = env.str("FIELD_ENCRYPTION_KEY", default="")
+STARTER_PACKS_DIR = BASE_DIR / "starter_packs"
 
 # --- Redis, Channels, Celery -------------------------------------------------
 REDIS_URL = env.str("REDIS_URL", default="redis://localhost:6379/0")

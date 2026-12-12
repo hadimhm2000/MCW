@@ -1,0 +1,12 @@
+{
+ "format": "karghahyar-config",
+ "version": 1,
+ "name": "empty",
+ "title": "شروع از صفر",
+ "templates": [],
+ "shifts": [],
+ "units": [],
+ "positions": [],
+ "settings": {},
+ "holidays": []
+}

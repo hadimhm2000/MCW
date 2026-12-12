@@ -113,3 +113,12 @@ def admin_person(org_tree: dict[str, Any], make_person: Any) -> Any:
     person = make_person()
     pos.assignments.create(person=person)
     return person
+
+
+@pytest.fixture(autouse=True)
+def _reset_setup_cache() -> Any:
+    from core.setup import reset_cache
+
+    reset_cache()
+    yield
+    reset_cache()

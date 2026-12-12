@@ -1,0 +1,12 @@
+{% extends "base.html" %}{% load fa %}
+{% block title %}راه‌اندازی تمام شد{% endblock %}
+{% block bottom_nav %}{% endblock %}
+{% block content %}
+<div class="kh-alert kh-alert--ok" role="status">{% icon "check" 20 %}راه‌اندازی «{{ factory_name }}» تمام شد.</div>
+<section class="kh-card">
+  <h1 class="kh-section-title">کدهای بازیابی ادمین</h1>
+  <p>اگر گوشی‌تان در دسترس نبود، با یکی از این کدها وارد شوید. هر کد فقط یک بار کار می‌کند. آن‌ها را جای امن نگه دارید؛ دوباره نمایش داده نمی‌شوند.</p>
+  <ul dir="ltr" style="columns:2;font-family:monospace;font-size:1.1rem">{% for c in codes %}<li>{{ c }}</li>{% endfor %}</ul>
+</section>
+<a class="kh-btn kh-btn--primary kh-btn--main kh-btn--block" href="/org/">رفتن به درخت سازمانی</a>
+{% endblock %}

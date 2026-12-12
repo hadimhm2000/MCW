@@ -2,7 +2,7 @@
 
 from django.urls import path
 
-from core import file_views, pwa_views
+from core import admin_views, file_views, pwa_views, setup_views
 from core import views as core_views
 
 urlpatterns = [
@@ -12,6 +12,12 @@ urlpatterns = [
     path("sw.js", pwa_views.service_worker, name="pwa_sw"),
     path("offline/", pwa_views.offline, name="offline"),
     path("dev/styleguide/", pwa_views.styleguide, name="styleguide"),
+    path("setup/", setup_views.wizard, name="setup"),
+    path("admin/settings/", admin_views.factory_settings, name="factory_settings"),
+    path("admin/settings/logo/", admin_views.upload_logo, name="factory_logo"),
+    path("admin/holidays/", admin_views.holidays, name="holidays"),
+    path("admin/config/", admin_views.config_import, name="config_import"),
+    path("admin/config/export/", admin_views.config_export, name="config_export"),
     path("files/upload", file_views.upload, name="file_upload"),
     path("files/<int:file_id>/", file_views.download, name="file_download"),
     path("files/d/<str:token>/", file_views.signed_download, name="file_signed_download"),
