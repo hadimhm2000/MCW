@@ -1,0 +1,85 @@
+{% extends "base.html" %}{% load fa %}
+{% block title %}{{ req.type.name }}{% endblock %}
+{% block header %}{% include "work/_header.html" %}{% endblock %}
+{% block content %}
+<section class="kh-card kh-stack" aria-labelledby="h-req">
+  <div class="kh-task__top">
+    <h1 class="kh-task__title" id="h-req">{{ req.type.name }}{% if req.place_text %} · {{ req.place_text }}{% endif %}</h1>
+    <span class="kh-badge kh-badge--{{ badge.0 }}">{% icon badge.1 14 %}{{ req.get_status_display }}</span>
+  </div>
+  <div class="kh-task__meta">از {{ req.requester.full_name }} · {{ req.created_at|jdatetime }} · اولویت {{ req.get_priority_display }}{% if req.due_at %} · موعد {{ req.due_at|jdatetime }}{% endif %}</div>
+  {% if req.description %}<p>{{ req.description }}</p>{% endif %}
+  {% if attachments %}<div class="kh-row">{% for a in attachments %}<a class="kh-btn kh-btn--secondary" href="{% url 'file_download' a.file_id %}">{% icon "file-text" 18 %}پیوست {{ forloop.counter|fa_digits }}</a>{% endfor %}</div>{% endif %}
+  {% if req.status == "rejected" %}<div class="kh-alert kh-alert--error" role="alert">دلیل رد: {{ req.reject_reason }}</div>{% endif %}
+  {% if req.skipped_approval %}<p class="kh-muted">این نوع درخواست بدون تأیید سرپرست مستقیم ارجاع شد.</p>{% endif %}
+</section>
+
+{% if can_decide %}
+<form method="post" action="{% url 'request_action' req.pk %}" class="kh-card kh-stack" aria-labelledby="h-decide">{% csrf_token %}
+  <h2 class="kh-section-title" id="h-decide">تأیید و ارجاع</h2>
+  {% include "work/_refer_people.html" %}
+  <button class="kh-btn kh-btn--success kh-btn--main" name="action" value="approve_refer">{% icon "check" 20 %}تأیید و ارجاع</button>
+</form>
+<form method="post" action="{% url 'request_action' req.pk %}" class="kh-card kh-stack" aria-labelledby="h-reject">{% csrf_token %}
+  <h2 class="kh-section-title" id="h-reject">رد درخواست</h2>
+  <div class="kh-field"><label for="reason">دلیل رد (لازم)</label><input id="reason" name="reason" required maxlength="500"></div>
+  <button class="kh-btn kh-btn--danger" name="action" value="reject">{% icon "x" 20 %}رد با توضیح</button>
+</form>
+{% elif can_refer %}
+<form method="post" action="{% url 'request_action' req.pk %}" class="kh-card kh-stack" aria-labelledby="h-refer">{% csrf_token %}
+  <h2 class="kh-section-title" id="h-refer">ارجاع</h2>
+  {% include "work/_refer_people.html" %}
+  <button class="kh-btn kh-btn--primary kh-btn--main" name="action" value="refer">{% icon "send" 20 %}ارجاع</button>
+</form>
+{% endif %}
+
+{% for t in returned %}
+<form method="post" action="{% url 'request_action' req.pk %}" class="kh-card kh-stack">{% csrf_token %}
+  <input type="hidden" name="task_id" value="{{ t.pk }}">
+  <h2 class="kh-section-title">{% icon "undo" 20 %}کار برگشتی برای ارجاع دوباره</h2>
+  <p class="kh-muted">{{ t.get_decline_reason_display }}{% if t.decline_note %}: {{ t.decline_note }}{% endif %}</p>
+  <div class="kh-field"><label for="re{{ t.pk }}">ارجاع به</label><select id="re{{ t.pk }}" name="person_id">{% for s in suggestions %}<option value="{{ s.person.pk }}">{{ s.person.full_name }} ({{ s.post_title }})</option>{% endfor %}</select></div>
+  <button class="kh-btn kh-btn--primary" name="action" value="re_refer">ارجاع دوباره</button>
+</form>
+{% endfor %}
+
+{% if is_requester %}
+  {% if req.status == "done" %}
+  <section class="kh-card kh-stack" aria-labelledby="h-confirm">
+    <h2 class="kh-section-title" id="h-confirm">کار انجام شد. مشکل حل شد؟</h2>
+    <form method="post" action="{% url 'request_action' req.pk %}" class="kh-task__actions">{% csrf_token %}
+      <button class="kh-act kh-act--done" name="action" value="confirm">{% icon "check" 20 %}مشکل حل شد</button>
+      <button class="kh-act kh-act--cant" name="action" value="reopen">{% icon "undo" 20 %}برگردان</button>
+    </form>
+  </section>
+  {% elif req.status == "submitted" %}
+  <form method="post" action="{% url 'request_action' req.pk %}">{% csrf_token %}<button class="kh-btn kh-btn--ghost" name="action" value="cancel">لغو درخواست</button></form>
+  {% elif req.status == "rejected" %}
+  <form method="post" action="{% url 'request_action' req.pk %}" class="kh-card kh-stack" aria-labelledby="h-fix">{% csrf_token %}
+    <h2 class="kh-section-title" id="h-fix">اصلاح و ارسال دوباره</h2>
+    <div class="kh-field"><label for="fix-place">محل یا دستگاه</label><input id="fix-place" name="place" value="{{ req.place_text }}" maxlength="200"></div>
+    <div class="kh-field"><label for="fix-desc">توضیح</label><input id="fix-desc" name="description" value="{{ req.description }}" maxlength="500"></div>
+    <div class="kh-row"><button class="kh-btn kh-btn--primary" name="action" value="resubmit">ارسال دوباره</button><button class="kh-btn kh-btn--ghost" name="action" value="cancel">لغو درخواست</button></div>
+  </form>
+  {% endif %}
+{% endif %}
+
+{% if tasks %}
+<section class="kh-stack" aria-labelledby="h-tasks">
+  <h2 class="kh-section-title" id="h-tasks">گیرندگان</h2>
+  {% for t in tasks %}
+  <div class="kh-req">
+    <span class="kh-req__body"><span class="kh-req__title">{{ t.assigned_to.full_name }} · {{ t.get_role_label_display }}</span>
+      <span class="kh-muted">{% if t.seen_at %}دیده شد {{ t.seen_at|jdatetime }}{% else %}هنوز دیده نشده{% endif %}{% if t.done_at %} · انجام شد {{ t.done_at|jdatetime }}{% endif %}{% if t.declined_at %} · نمی‌توانم {{ t.declined_at|jdatetime }}{% endif %}</span>
+      {% if t.done_note %}<span>{{ t.done_note }}</span>{% endif %}</span>
+    <span class="kh-badge kh-badge--{% if t.status == 'done' or t.status == 'closed' %}ok{% elif t.status == 'declined' %}warn{% else %}progress{% endif %}">{{ t.get_status_display }}</span>
+  </div>
+  {% endfor %}
+</section>
+{% endif %}
+
+<section class="kh-stack" aria-labelledby="h-time">
+  <h2 class="kh-section-title" id="h-time">تاریخچه</h2>
+  <ol class="kh-timeline">{% for e in timeline %}<li><strong>{{ e.label }}</strong> · {{ e.actor.full_name|default:"سیستم" }} · <span class="kh-muted">{{ e.at|jdatetime }}</span></li>{% endfor %}</ol>
+</section>
+{% endblock %}

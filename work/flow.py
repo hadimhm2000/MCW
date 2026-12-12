@@ -126,11 +126,11 @@ def approver_of(req: Request) -> routing.Approver:
 
 
 def _lock_request(pk: int) -> Request:
-    return Request.objects.select_for_update().select_related("type", "requester").get(pk=pk)
+    return Request.objects.select_for_update(of=("self",)).select_related("type", "requester").get(pk=pk)
 
 
 def _lock_task(pk: int) -> Task:
-    return Task.objects.select_for_update().select_related("request", "request__type").get(pk=pk)
+    return Task.objects.select_for_update(of=("self",)).select_related("request", "request__type").get(pk=pk)
 
 
 def _attach(owner: Any, files: list[StoredFile], actor: Person) -> None:
@@ -396,10 +396,11 @@ def _sync_request(req: Request | None, actor: Person | None) -> None:
         new = RS.RETURNED
     if new == req.status:
         return
+    previous = req.status
     _set_request_status(req, new, actor)
     if new == RS.DONE:
         notify(req.requester, "request.done", ref=req)
-    elif new == RS.SEEN:
+    elif new in (RS.SEEN, RS.IN_PROGRESS) and previous == RS.ASSIGNED:
         notify(req.requester, "request.seen", ref=req)
     elif new == RS.RETURNED:
         notify(req.requester, "request.returned", ref=req)

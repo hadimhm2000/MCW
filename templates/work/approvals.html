@@ -1,0 +1,25 @@
+{% extends "base.html" %}{% load fa %}
+{% block title %}در انتظار تأیید من{% endblock %}
+{% block header %}{% include "work/_header.html" %}{% endblock %}
+{% block content %}
+<section class="kh-stack" aria-labelledby="h-pend">
+  <h1 class="kh-section-title" id="h-pend">در انتظار تأیید من{% if pending %} <span class="kh-count">{{ pending|length|fa_digits }}</span>{% endif %}</h1>
+  {% for r in pending %}
+  <div class="kh-task">
+    <div class="kh-task__top"><h2 class="kh-task__title"><a href="/requests/{{ r.pk }}/">{{ r.type.name }}{% if r.place_text %} · {{ r.place_text }}{% endif %}</a></h2>
+      {% if r.priority == "urgent" %}<span class="kh-badge kh-badge--urgent">{% icon "alert" 14 %}فوری</span>{% elif r.priority == "important" %}<span class="kh-badge kh-badge--warn">{% icon "alert" 14 %}مهم</span>{% endif %}</div>
+    <div class="kh-task__meta">از {{ r.requester.full_name }} · {{ r.created_at|jdatetime }}</div>
+    <div class="kh-task__actions">
+      <form method="post" action="{% url 'request_quick_approve' r.pk %}">{% csrf_token %}<button class="kh-act kh-act--done">{% icon "check" 20 %}تأیید</button></form>
+      <a class="kh-act kh-act--cant" href="/requests/{{ r.pk }}/">جزئیات و رد</a>
+    </div>
+  </div>
+  {% empty %}<p class="kh-muted">درخواستی منتظر تأیید شما نیست.</p>{% endfor %}
+</section>
+{% if returned %}
+<section class="kh-stack" aria-labelledby="h-ret">
+  <h2 class="kh-section-title" id="h-ret">کارهای برگشتی برای ارجاع دوباره</h2>
+  {% for t in returned %}<a class="kh-req" href="{% if t.request_id %}/requests/{{ t.request_id }}/{% else %}/tasks/{{ t.pk }}/{% endif %}"><span class="kh-req__body"><span class="kh-req__title">{{ t.title }}</span><span class="kh-muted">{{ t.get_decline_reason_display }}</span></span><span class="kh-badge kh-badge--warn">{% icon "undo" 14 %}برگشتی</span></a>{% endfor %}
+</section>
+{% endif %}
+{% endblock %}

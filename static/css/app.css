@@ -163,3 +163,6 @@ a { color: var(--kh-link); }
 .kh-priority__btn--urgent { background: var(--kh-danger); color: var(--kh-on-danger); }
 .kh-sent { align-items: center; text-align: center; color: var(--kh-ok-text); }
 .kh-sent__text { font-size: 1.25rem; font-weight: 700; color: var(--kh-text); margin: 0; }
+.kh-pick { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; justify-content: space-between; }
+.kh-pick select { min-block-size: var(--kh-touch); border: 2px solid var(--kh-field-border); border-radius: 10px; background: var(--kh-card); color: var(--kh-text); font: inherit; padding-inline: 8px; }
+.kh-timeline { margin: 0; padding-inline-start: 20px; display: flex; flex-direction: column; gap: 6px; }

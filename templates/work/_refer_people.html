@@ -1,0 +1,14 @@
+{% load fa %}{% if suggestions %}
+<p class="kh-muted">افراد واحد پاسخگو ({{ req.type.responder_unit.name }}). یک یا چند نفر یا همه را انتخاب کنید.</p>
+<label class="kh-check"><input type="checkbox" name="all" value="1"> همه</label>
+<div class="kh-stack">
+{% for s in suggestions %}
+  <div class="kh-pick">
+    <label class="kh-check"><input type="checkbox" name="people" value="{{ s.person.pk }}"> {{ s.person.full_name }} <span class="kh-muted">· {{ s.post_title }}</span></label>
+    <select name="role_{{ s.person.pk }}" aria-label="نقش {{ s.person.full_name }}">{% for value, label in role_labels %}<option value="{{ value }}"{% if value == s.role_label %} selected{% endif %}>{{ label }}</option>{% endfor %}</select>
+  </div>
+{% endfor %}
+</div>
+{% else %}
+<p class="kh-muted">برای این نوع درخواست واحد پاسخگو تعریف نشده یا کسی در آن نیست. فعلاً فقط می‌توانید تأیید کنید؛ ادمین واحد پاسخگو را در «انواع درخواست» تنظیم می‌کند.</p>
+{% endif %}
