@@ -1,0 +1,10 @@
+{% load fa %}<div id="kh-tree" class="kh-stack" style="gap:0">
+{% if roots %}
+  {% for node in roots %}{% include "org/_node.html" with node=node first=forloop.first %}{% endfor %}
+{% elif searching %}
+  {% include "components/empty_state.html" with title="چیزی پیدا نشد" text="نام پست، نام فرد یا کد پرسنلی را دوباره بررسی کنید." icon="search" %}
+{% else %}
+  {% include "components/empty_state.html" with title="درخت سازمانی هنوز خالی است" text="اولین شاخه را بسازید تا پست‌ها و افراد را اضافه کنید." icon="tree" %}
+  {% if can_edit %}<a class="kh-btn kh-btn--primary kh-btn--main" href="/org/positions/new/?branch=1">{% icon "plus" 22 %} ساخت اولین شاخه</a>{% endif %}
+{% endif %}
+</div>

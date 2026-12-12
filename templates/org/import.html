@@ -1,0 +1,26 @@
+{% extends "base.html" %}{% load fa %}
+{% block title %}ورود درخت سازمانی{% endblock %}
+{% block header_title %}ورود درخت سازمانی{% endblock %}
+{% block content %}
+<a class="kh-btn kh-btn--secondary" href="/org/?edit=1">بازگشت به درخت</a>
+<section class="kh-card kh-stack" aria-labelledby="t-imp">
+  <h2 class="kh-section-title" id="t-imp">انتخاب فایل</h2>
+  <p class="kh-muted">فایل JSON یا Excel درخت (همان قالب خروجی). اول پیش‌نمایش نشان داده می‌شود؛ پست‌های موجود دست نمی‌خورند.</p>
+  <form method="post" enctype="multipart/form-data" class="kh-row">{% csrf_token %}
+    <input type="file" name="file" accept=".json,.xlsx" required><button class="kh-btn kh-btn--secondary" type="submit">پیش‌نمایش</button>
+  </form>
+</section>
+{% if plan %}
+<section class="kh-card kh-stack" aria-labelledby="t-plan">
+  <h2 class="kh-section-title" id="t-plan">گزارش بررسی</h2>
+  {% if plan.errors %}
+    <div class="kh-alert kh-alert--error" role="alert">{% icon "x" 18 %}فایل {{ plan.errors|length|fa_digits }} خطا دارد و وارد نمی‌شود.</div>
+    <ul>{% for e in plan.errors %}<li>{{ e }}</li>{% endfor %}</ul>
+  {% else %}
+    <div class="kh-alert kh-alert--ok">{% icon "check" 18 %}{{ plan.create|length|fa_digits }} مورد ساخته می‌شود و {{ plan.existing|length|fa_digits }} مورد از قبل وجود دارد.</div>
+    <details><summary>فهرست موارد جدید</summary><ul>{% for c in plan.create %}<li>{{ c }}</li>{% endfor %}</ul></details>
+    <form method="post">{% csrf_token %}<input type="hidden" name="action" value="confirm"><button class="kh-btn kh-btn--primary kh-btn--main" type="submit">تأیید و ورود</button></form>
+  {% endif %}
+</section>
+{% endif %}
+{% endblock %}

@@ -90,3 +90,23 @@ a { color: var(--kh-link); }
 .kh-steps [aria-current="step"] { color: var(--kh-link); font-weight: 700; }
 .kh-breadcrumb { font-size: .8125rem; color: var(--kh-muted); display: flex; gap: 6px; flex-wrap: wrap; }
 [x-cloak] { display: none !important; }
+
+/* --- org tree (mirrors docs/ui/org_tree_original_reference.html) --- */
+.kh-tree-bar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.kh-tree-bar input[type="search"] { flex: 1 1 260px; min-inline-size: 0; }
+.kh-tn__row { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-block: 4px; }
+.kh-tn__head { inline-size: 100%; flex: 1 1 220px; min-inline-size: 0; min-block-size: 44px; padding: 10px 12px; border: 0; border-radius: 8px;
+  display: flex; align-items: center; flex-wrap: wrap; gap: 8px; font: inherit; font-size: .9375rem; font-weight: 500; text-align: start; cursor: pointer; color: var(--kh-text); background: var(--kh-card); }
+.kh-tn__head.d0, .kh-tn__head.d1 { background: var(--kh-soft); color: var(--kh-on-soft); }
+.kh-tn__head.d2 { background: var(--kh-sidebar); }
+.kh-tn__head.d3 { background: var(--kh-card); border: 1px solid var(--kh-line); font-weight: 400; }
+.kh-tn__head.is-match, .kh-tn__leaf.is-match { outline: 2px solid var(--kh-primary); }
+.kh-tn__sign { inline-size: 16px; text-align: center; flex: none; }
+.kh-tn__count { margin-inline-start: auto; font-size: .8125rem; color: var(--kh-muted-on-sidebar); white-space: nowrap; }
+.d0 .kh-tn__count, .d1 .kh-tn__count { color: inherit; opacity: .85; }
+.kh-tn__people { font-size: .8125rem; color: var(--kh-muted); white-space: nowrap; }
+.kh-tn__kids { border-inline-start: 1px solid var(--kh-line); margin-inline-start: 12px; padding-inline-start: 8px; }
+.kh-tn__leaf { flex: 1; min-inline-size: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 6px 10px; font-size: .875rem; color: var(--kh-muted-on-sidebar); }
+.kh-tn__btn { min-block-size: 44px; padding: 0 12px; border: 1px solid var(--kh-field-border); border-radius: 8px; background: var(--kh-card); color: var(--kh-text);
+  font: inherit; font-size: .8125rem; font-weight: 700; display: inline-flex; align-items: center; justify-content: center; text-decoration: none; }
+.kh-tn__btn--icon { inline-size: 44px; padding: 0; flex: none; }

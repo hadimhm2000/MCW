@@ -1,0 +1,32 @@
+{% load fa %}{% if node.is_leaf %}
+<div class="kh-tn__row">
+  <div class="kh-tn__leaf{% if node.match %} is-match{% endif %}"><span>• {{ node.title }}</span>
+    {% if node.people %}<span class="kh-tn__people">{{ node.people|fa_digits }} نفر{% if node.people <= 3 %}: {{ node.names|join:"، " }}{% endif %}</span>{% elif not node.is_group %}{% status_badge "neutral" "خالی" %}{% endif %}
+    {% if not node.is_complete %}{% status_badge "warn" "ناقص" %}{% endif %}
+  </div>
+  {% if edit_mode and node.position_id %}
+    <a class="kh-tn__btn" href="/org/positions/new/?parent={{ node.position_id }}">+ نقش</a>
+    <a class="kh-tn__btn kh-tn__btn--icon" href="/org/positions/{{ node.position_id }}/edit/" aria-label="ویرایش {{ node.title }}">{% icon "pencil" 18 %}</a>
+  {% endif %}
+</div>
+{% else %}
+<div class="kh-tn" x-data="{ o: {% if searching or node.depth < 2 %}true{% else %}false{% endif %} }" @kh-tree-all.window="o = $event.detail || {{ first|yesno:'true,false' }}">
+  <div class="kh-tn__row">
+    <button type="button" class="kh-tn__head d{{ node.css_depth }}{% if node.match %} is-match{% endif %}" aria-expanded="{% if searching or node.depth < 2 %}true{% else %}false{% endif %}" :aria-expanded="o.toString()" @click="o = !o">
+      <span class="kh-tn__sign" aria-hidden="true" x-text="o ? '−' : '+'">{% if searching or node.depth < 2 %}−{% else %}+{% endif %}</span>
+      <span>{{ node.title }}</span>
+      {% if not node.is_group %}{% if node.people %}<span class="kh-tn__people">{{ node.people|fa_digits }} نفر</span>{% else %}{% status_badge "neutral" "خالی" %}{% endif %}{% endif %}
+      {% if not node.is_complete %}{% status_badge "warn" "ناقص" %}{% endif %}
+      {% if node.depth >= 2 %}<span class="kh-tn__count">{{ node.leaf_count|fa_digits }} پست</span>{% endif %}
+    </button>
+    {% if edit_mode and node.position_id %}
+      <a class="kh-tn__btn" href="/org/positions/new/?parent={{ node.position_id }}&amp;branch=1">+ زیرشاخه</a>
+      <a class="kh-tn__btn" href="/org/positions/new/?parent={{ node.position_id }}">+ نقش</a>
+      <a class="kh-tn__btn kh-tn__btn--icon" href="/org/positions/{{ node.position_id }}/edit/" aria-label="ویرایش {{ node.title }}">{% icon "pencil" 18 %}</a>
+    {% endif %}
+  </div>
+  <div class="kh-tn__kids" x-show="o"{% if not searching and node.depth >= 2 %} style="display:none"{% endif %}>
+    {% for child in node.children %}{% include "org/_node.html" with node=child first=False %}{% endfor %}
+  </div>
+</div>
+{% endif %}
