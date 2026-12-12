@@ -1,0 +1,45 @@
+{% extends "base.html" %}{% load fa %}
+{% block title %}ویرایش {{ position.title }}{% endblock %}
+{% block header_title %}ویرایش پست{% endblock %}
+{% block header_sub %}{{ position.title }}{% endblock %}
+{% block content %}
+<a class="kh-btn kh-btn--secondary" href="/org/?edit=1">بازگشت به درخت</a>
+{% if not position.is_active %}<div class="kh-alert kh-alert--info" role="status">{% icon "alert" 18 %}این پست غیرفعال است.</div>{% endif %}
+<form method="post" class="kh-card kh-stack" novalidate>{% csrf_token %}
+  <input type="hidden" name="action" value="save">
+  {% include "components/form_fields.html" %}
+  <p class="kh-muted">هر تغییر با «چه کسی، چه چیزی، قبل و بعد، کی» ثبت می‌شود و بدون خروج کاربران اعمال می‌شود.</p>
+  <button class="kh-btn kh-btn--primary kh-btn--main" type="submit">ذخیره تغییرات</button>
+</form>
+
+<section class="kh-card kh-stack" aria-labelledby="dl-h">
+  <h2 class="kh-section-title" id="dl-h">جانشین موقت</h2>
+  {% for d in delegations %}
+    <form method="post" class="kh-row">{% csrf_token %}
+      <input type="hidden" name="action" value="revoke"><input type="hidden" name="delegation_id" value="{{ d.id }}">
+      <span style="flex:1">{{ d.name }} · از {{ d.from_at|jdate }} تا {{ d.to_at|jdate }}</span>
+      <button class="kh-btn kh-btn--secondary" type="submit">لغو</button>
+    </form>
+  {% empty %}<p class="kh-muted">جانشینی تعیین نشده است؛ کارها در نبود دارنده پست به بالادست بعدی می‌رسد.</p>{% endfor %}
+  <form method="post" class="kh-stack">{% csrf_token %}<input type="hidden" name="action" value="delegate">
+    <div class="kh-field"><label for="dl-code">کد پرسنلی جانشین</label><input id="dl-code" name="employee_code" required></div>
+    <div class="kh-grid-2">
+      <div class="kh-field"><label for="dl-from">از تاریخ</label><input id="dl-from" name="from_date" placeholder="۱۴۰۵/۰۱/۱۵" required></div>
+      <div class="kh-field"><label for="dl-to">تا تاریخ</label><input id="dl-to" name="to_date" placeholder="۱۴۰۵/۰۱/۲۰" required></div>
+    </div>
+    <button class="kh-btn kh-btn--secondary" type="submit">ثبت جانشین</button>
+  </form>
+</section>
+
+<section class="kh-card kh-stack" aria-labelledby="st-h">
+  <h2 class="kh-section-title" id="st-h">وضعیت</h2>
+  <form method="post">{% csrf_token %}
+    {% if position.is_active %}
+      <p class="kh-muted">پست حذف نمی‌شود؛ غیرفعال می‌شود و سابقه‌اش می‌ماند. پستی که فرد یا زیرمجموعه فعال دارد غیرفعال نمی‌شود.</p>
+      <button class="kh-btn kh-btn--danger" type="submit" name="action" value="deactivate">غیرفعال کردن پست</button>
+    {% else %}
+      <button class="kh-btn kh-btn--primary" type="submit" name="action" value="reactivate">فعال کردن دوباره</button>
+    {% endif %}
+  </form>
+</section>
+{% endblock %}

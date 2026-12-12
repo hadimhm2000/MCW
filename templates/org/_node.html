@@ -2,7 +2,7 @@
 <div class="kh-tn__row">
   <div class="kh-tn__leaf{% if node.match %} is-match{% endif %}"><span>• {{ node.title }}</span>
     {% if node.people %}<span class="kh-tn__people">{{ node.people|fa_digits }} نفر{% if node.people <= 3 %}: {{ node.names|join:"، " }}{% endif %}</span>{% elif not node.is_group %}{% status_badge "neutral" "خالی" %}{% endif %}
-    {% if not node.is_complete %}{% status_badge "warn" "ناقص" %}{% endif %}
+    {% if node.is_new %}{% status_badge "progress" "جدید" %}{% endif %}{% if not node.is_complete %}{% status_badge "warn" "ناقص" %}{% endif %}
   </div>
   {% if edit_mode and node.position_id %}
     <a class="kh-tn__btn" href="/org/positions/new/?parent={{ node.position_id }}">+ نقش</a>
@@ -16,7 +16,7 @@
       <span class="kh-tn__sign" aria-hidden="true" x-text="o ? '−' : '+'">{% if searching or node.depth < 2 %}−{% else %}+{% endif %}</span>
       <span>{{ node.title }}</span>
       {% if not node.is_group %}{% if node.people %}<span class="kh-tn__people">{{ node.people|fa_digits }} نفر</span>{% else %}{% status_badge "neutral" "خالی" %}{% endif %}{% endif %}
-      {% if not node.is_complete %}{% status_badge "warn" "ناقص" %}{% endif %}
+      {% if node.is_new %}{% status_badge "progress" "جدید" %}{% endif %}{% if not node.is_complete %}{% status_badge "warn" "ناقص" %}{% endif %}
       {% if node.depth >= 2 %}<span class="kh-tn__count">{{ node.leaf_count|fa_digits }} پست</span>{% endif %}
     </button>
     {% if edit_mode and node.position_id %}

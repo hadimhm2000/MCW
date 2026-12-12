@@ -4,6 +4,7 @@ from django.urls import path
 
 from core import admin_views, file_views, pwa_views, setup_views
 from core import views as core_views
+from org import role_views
 from org import views as org_views
 
 urlpatterns = [
@@ -21,6 +22,8 @@ urlpatterns = [
     path("admin/config/export/", admin_views.config_export, name="config_export"),
     path("org/", org_views.org_tree, name="org_tree"),
     path("org/export/", org_views.tree_export, name="org_tree_export"),
+    path("org/positions/new/", role_views.new_role, name="org_role_new"),
+    path("org/positions/<int:position_id>/edit/", role_views.edit_role, name="org_role_edit"),
     path("org/import/", org_views.tree_import, name="org_tree_import"),
     path("files/upload", file_views.upload, name="file_upload"),
     path("files/<int:file_id>/", file_views.download, name="file_download"),

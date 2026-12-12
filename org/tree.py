@@ -28,6 +28,7 @@ class TreeNode:
     unit_id: int | None = None
     is_group: bool = False
     is_complete: bool = True
+    is_new: bool = False
     people: int = 0
     names: list[str] = field(default_factory=list)
     children: list[TreeNode] = field(default_factory=list)
@@ -72,6 +73,13 @@ def build_tree() -> list[TreeNode]:
         .order_by("sort_order", "id")
     )
     holders = _holders()
+    from datetime import timedelta
+
+    from django.utils import timezone
+
+    from core.config import get_int
+
+    new_since = timezone.now() - timedelta(days=get_int("org.new_badge_days"))
     children_of: dict[int | None, list[Position]] = defaultdict(list)
     ids = {p.pk for p in positions}
     for p in positions:
@@ -86,6 +94,7 @@ def build_tree() -> list[TreeNode]:
             position_id=p.pk,
             unit_id=p.unit_id,
             is_complete=p.is_complete,
+            is_new=p.created_by_id is not None and p.created_at >= new_since,
             people=len(people),
             names=[name for name, _ in people],
             search_text=search_key(" ".join([p.title, *(f"{n} {c}" for n, c in people)])),

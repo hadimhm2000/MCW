@@ -1,0 +1,98 @@
+{% extends "base.html" %}{% load fa %}
+{% block title %}نقش جدید{% endblock %}
+{% block header_title %}نقش جدید{% endblock %}
+{% block header_sub %}{% for n, label in steps %}{% if n == step %}مرحله {{ n|fa_digits }} از ۵ — {{ label }}{% endif %}{% endfor %}{% endblock %}
+{% block content %}
+<ol class="kh-steps" aria-label="مراحل">{% for n, label in steps %}<li{% if n == step %} aria-current="step"{% endif %}>{% if n < step %}<a href="?step={{ n }}">{{ n|fa_digits }}. {{ label }}</a>{% else %}{{ n|fa_digits }}. {{ label }}{% endif %}</li>{% endfor %}</ol>
+{% if state.title and step > 1 %}<div class="kh-card"><div class="kh-row"><span class="kh-muted">عنوان</span><strong>{{ state.title }}</strong></div></div>{% endif %}
+
+{% if step == 1 %}
+<form method="post" class="kh-card kh-stack" novalidate>{% csrf_token %}
+  {% include "components/form_fields.html" %}
+  <button class="kh-btn kh-btn--primary kh-btn--main" type="submit">ادامه</button>
+</form>
+
+{% elif step == 2 %}
+{% if new_ups %}
+<nav class="kh-row kh-muted" aria-label="مسیر">نقش جدید{% for u in new_ups %} <span aria-hidden="true">←</span> بالادست جدید: {{ u.title }}{% endfor %}</nav>
+<section class="kh-card kh-stack" aria-labelledby="up-h">
+  <div class="kh-row"><h2 class="kh-section-title" id="up-h">بالادستِ جدید</h2>{% status_badge "progress" "جدید" %}</div>
+  <form method="post" class="kh-stack">{% csrf_token %}<input type="hidden" name="action" value="update_up">
+    {% include "components/form_fields.html" with form=up_form %}
+    <div class="kh-muted">بقیه اطلاعات را بعداً می‌توانید کامل کنید. تا آن زمان این پست «ناقص» می‌ماند.</div>
+    <div class="kh-row"><button class="kh-btn kh-btn--secondary" type="submit">ذخیره عنوان و سطح</button>
+      <button class="kh-btn kh-btn--secondary" type="submit" name="action" value="drop_up" formnovalidate>حذف این بالادست تازه</button></div>
+  </form>
+</section>
+{% endif %}
+<section class="kh-card kh-stack" aria-labelledby="pick-h">
+  <h2 class="kh-section-title" id="pick-h">بالادست مستقیم «{{ choosing_for }}»</h2>
+  <form method="get" class="kh-row" role="search"><input type="hidden" name="step" value="2">
+    <label class="kh-sr-only" for="parent">بالادست مستقیم</label>
+    <input id="parent" type="search" name="q" value="{{ q }}" placeholder="جستجوی پست" style="flex:1">
+    <button class="kh-btn kh-btn--secondary" type="submit">{% icon "search" 18 %} جستجو</button>
+  </form>
+  {% if results %}
+  <form method="post" class="kh-stack">{% csrf_token %}<input type="hidden" name="action" value="pick">
+    {% for p in results %}<label class="kh-check"><input type="radio" name="parent_id" value="{{ p.pk }}" required{% if selected and selected.pk == p.pk %} checked{% endif %}> {{ p.title }}{% if p.parent_position %} <span class="kh-muted">({{ p.parent_position.title }})</span>{% endif %}</label>{% endfor %}
+    <button class="kh-btn kh-btn--primary kh-btn--main" type="submit">انتخاب و ادامه</button>
+  </form>
+  {% endif %}
+  {% if not_found %}<div class="kh-alert kh-alert--info" role="status">«{{ q }}» در درخت پیدا نشد.</div>{% endif %}
+  {% if q and can_add_up %}
+  <form method="post">{% csrf_token %}<input type="hidden" name="action" value="create_up"><input type="hidden" name="title" value="{{ q }}">
+    <button class="kh-btn kh-btn--secondary" type="submit">{% icon "plus" 18 %} ساخت این پست به‌عنوان بالادست</button>
+  </form>
+  {% elif q and not can_add_up %}<p class="kh-muted">حداکثر دو سطح بالادست تازه را می‌توان همزمان ساخت.</p>{% endif %}
+  {% if selected and not results %}<p>انتخاب فعلی: <strong>{{ selected.title }}</strong> · <a href="?step=3">ادامه</a></p>{% endif %}
+</section>
+
+{% elif step == 3 %}
+<section class="kh-card kh-stack" aria-labelledby="copy-h">
+  <h2 class="kh-section-title" id="copy-h">کپی از نقشی که شبیه آن است</h2>
+  <form method="get" class="kh-row" role="search"><input type="hidden" name="step" value="3">
+    <label class="kh-sr-only" for="similar">نقش مشابه</label><input id="similar" type="search" name="q" value="{{ q }}" placeholder="جستجوی نقش مشابه" style="flex:1">
+    <button class="kh-btn kh-btn--secondary" type="submit">جستجو</button></form>
+  {% for p in similar %}<a class="kh-btn kh-btn--secondary" href="?step=3&amp;copy={{ p.pk }}">{{ p.title }}{% if p.parent_position %} ({{ p.parent_position.title }}){% endif %}</a>{% endfor %}
+  {% if state.copied_from %}<p class="kh-muted">قالب و وظایف از «{{ state.copied_from }}» کپی شد؛ قابل ویرایش است.</p>{% endif %}
+</section>
+<form method="post" class="kh-card kh-stack">{% csrf_token %}
+  <fieldset class="kh-stack"><legend>قالب دسترسی</legend>
+  {% for tpl, ok in templates %}<label class="kh-check"><input type="radio" name="template" value="{{ tpl.pk }}"{% if not ok %} disabled{% endif %}{% if state.template_id == tpl.pk %} checked{% endif %}> {{ tpl.name }}{% if not ok %} <span class="kh-muted">(بیش از دسترسی شما)</span>{% endif %}</label>{% endfor %}
+  </fieldset>
+  <div class="kh-field"><label for="duties">وظایف کلی (هر خط یک وظیفه)</label><textarea id="duties" name="duties" rows="5">{{ state.duties|default:"" }}</textarea></div>
+  <div class="kh-field"><label for="hb">دکمه‌های صفحه اصلی</label><input id="hb" name="home_buttons" dir="ltr" value="{{ state.home_buttons|join:', ' }}"><div class="kh-field__help">کد نوع درخواست‌ها، جدا با ویرگول</div></div>
+  <button class="kh-btn kh-btn--primary kh-btn--main" type="submit">ادامه</button>
+</form>
+
+{% elif step == 4 %}
+<form method="post" class="kh-card kh-stack" x-data="{ f: '' }">{% csrf_token %}
+  <h2 class="kh-section-title">چه کسی این پست را دارد؟</h2>
+  <input type="search" x-model="f" placeholder="جستجوی نام یا کد پرسنلی" aria-label="جستجوی افراد">
+  <div class="kh-stack" style="max-block-size:360px;overflow:auto">
+  {% for p in people %}<label class="kh-check" x-show="!f || $el.textContent.includes(f)"><input type="checkbox" name="people" value="{{ p.id }}"{% if p.id in state.person_ids %} checked{% endif %}> {{ p.first_name }} {{ p.last_name }} <span class="kh-muted" dir="ltr">{{ p.employee_code }}</span></label>
+  {% empty %}<p class="kh-muted">هنوز فردی ثبت نشده است.</p>{% endfor %}
+  </div>
+  <div class="kh-row"><button class="kh-btn kh-btn--primary kh-btn--main" type="submit" style="flex:1">ادامه</button>
+  <button class="kh-btn kh-btn--secondary kh-btn--main" type="submit" name="later" value="1">بعداً</button></div>
+</form>
+
+{% else %}
+<section class="kh-card kh-stack" aria-labelledby="pv-h">
+  <h2 class="kh-section-title" id="pv-h">جای پست در درخت</h2>
+  <div class="kh-row"><span>{{ anchor.title }}</span>{% for u in chain %}<span aria-hidden="true">←</span><span>{{ u.title }} (جدید)</span>{% endfor %}<span aria-hidden="true">←</span><strong>{{ state.title }} (جدید)</strong></div>
+  {% if chain %}<div class="kh-muted">همه پست‌ها با هم ساخته می‌شوند. اگر خطایی رخ دهد، هیچ‌کدام ساخته نمی‌شود.</div>{% endif %}
+  <div>قالب دسترسی: <strong>{{ template.name }}</strong>{% if state.new_branch %} · شاخه تازه{% endif %}{% if state.is_shift_position %} · تحویل شیفت دارد{% endif %}</div>
+  {% if duties %}<div>وظایف:<ul>{% for d in duties %}<li>{{ d }}</li>{% endfor %}</ul></div>{% endif %}
+  <div>افراد: {% if people_names %}{{ people_names|join:"، " }}{% else %}{% status_badge "neutral" "بدون فرد" %}{% endif %}</div>
+</section>
+<section class="kh-card kh-stack" aria-labelledby="hp-h">
+  <h2 class="kh-section-title" id="hp-h">صفحه اصلی این نقش این‌طور دیده می‌شود</h2>
+  <div class="kh-grid-2">{% for label in home_preview %}<span class="kh-btn kh-btn--quick" aria-disabled="true">{{ label }}</span>{% endfor %}{% for b in home_buttons %}<span class="kh-btn kh-btn--quick" aria-disabled="true" dir="ltr">{{ b }}</span>{% endfor %}</div>
+</section>
+<form method="post" class="kh-row">{% csrf_token %}
+  <button class="kh-btn kh-btn--primary kh-btn--main" type="submit" style="flex:1">{% if chain %}ساخت همه و پایان{% else %}ساخت پست{% endif %}</button>
+  <a class="kh-btn kh-btn--secondary kh-btn--main" href="?step=4">برگشت به مرحله قبل</a>
+</form>
+{% endif %}
+{% endblock %}

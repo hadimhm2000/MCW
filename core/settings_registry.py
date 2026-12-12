@@ -34,6 +34,7 @@ GROUPS: dict[str, str] = {
     "files": "فایل و رسانه",
     "retention": "نگهداری داده",
     "people": "افراد",
+    "org": "ساختار سازمانی",
     "work": "کار و شیفت",
 }
 
@@ -162,6 +163,16 @@ DEFINITIONS: tuple[SettingDef, ...] = (
         "نگهداری رسانه (روز)",
     ),
     SettingDef("retention.login_days", "int", 730, "retention", "نگهداری رویدادهای ورود (روز)", min_value=30),
+    # org
+    SettingDef(
+        "org.new_badge_days",
+        "int",
+        7,
+        "org",
+        "تا چند روز پست تازه نشان «جدید» دارد",
+        min_value=0,
+        max_value=90,
+    ),
     # people
     SettingDef(
         "people.phone_visibility_default",
