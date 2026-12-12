@@ -15,7 +15,7 @@ class Priority(models.TextChoices):
     URGENT = "urgent", "فوری"
 
 
-PRIORITY_ORDER = {Priority.URGENT: 0, Priority.IMPORTANT: 1, Priority.NORMAL: 2}
+PRIORITY_ORDER: dict[str, int] = {"urgent": 0, "important": 1, "normal": 2}
 
 
 class ButtonStyle(models.TextChoices):

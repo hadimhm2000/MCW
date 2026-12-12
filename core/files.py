@@ -234,7 +234,27 @@ def can_read_file(person: Person | None, record: StoredFile) -> bool:
     if record.owner is not None:
         from org.visibility import can_see_person
 
-        return can_see_person(person, record.owner)
+        if can_see_person(person, record.owner):
+            return True
+    return _attached_to_visible_work(person, record)
+
+
+def _attached_to_visible_work(person: Person, record: StoredFile) -> bool:
+    """Media of a request/task is readable by everyone who may see that request/task (RLS helpers)."""
+    from django.db import connection
+
+    from work.models import Attachment
+
+    checks = {"work.request": "kh_can_see_request", "work.task": "kh_can_see_task"}
+    for owner_type, owner_id in Attachment.objects.filter(file=record).values_list("owner_type", "owner_id"):
+        function = checks.get(owner_type)
+        if function is None:
+            continue
+        with connection.cursor() as cursor:
+            cursor.execute(f"SELECT {function}(%s, %s)", [person.pk, owner_id])
+            row = cursor.fetchone()
+        if row and row[0]:
+            return True
     return False
 
 

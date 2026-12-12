@@ -1,0 +1,10 @@
+{% load fa %}<header class="kh-header kh-header--home">
+  {% include "components/avatar.html" with person=request.person %}
+  <div class="kh-header__title">
+    <div>سلام، {{ request.person.full_name }}</div>
+    <div class="kh-header__sub">{% if post_title %}{{ post_title }} · {% endif %}{% if shift_name %}{{ shift_name }} · {% endif %}{{ kh.today_date }}</div>
+  </div>
+  <a class="kh-bell" href="/notifications/" aria-label="اعلان‌ها{% if unread %}، {{ unread|fa_digits }} مورد جدید{% endif %}">
+    {% icon "bell" 24 %}{% if unread %}<span class="kh-bell__count" aria-hidden="true">{{ unread|fa_digits }}</span>{% endif %}
+  </a>
+</header>

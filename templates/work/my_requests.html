@@ -1,0 +1,9 @@
+{% extends "base.html" %}{% load fa %}
+{% block title %}درخواست‌های من{% endblock %}
+{% block header %}{% include "work/_header.html" %}{% endblock %}
+{% block content %}
+<section class="kh-stack" aria-labelledby="h-mine">
+  <h1 class="kh-section-title" id="h-mine">درخواست‌های من</h1>
+  {% for r in rows %}{% include "work/_request_row.html" %}{% empty %}{% include "components/empty_state.html" with title="هنوز درخواستی ثبت نکرده‌اید" %}{% endfor %}
+</section>
+{% endblock %}

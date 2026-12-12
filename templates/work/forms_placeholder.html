@@ -1,0 +1,6 @@
+{% extends "base.html" %}{% load fa %}
+{% block title %}فرم‌ها{% endblock %}
+{% block header %}{% include "work/_header.html" %}{% endblock %}
+{% block content %}
+{% include "components/empty_state.html" with icon="file-text" title="فهرست فرم‌ها به‌زودی" text="ثبت درخواست‌های دیگر با فرم‌ساز در مرحله بعدی ساخته می‌شود." action_label="درخواست‌های من" action_href="/requests/mine/" %}
+{% endblock %}

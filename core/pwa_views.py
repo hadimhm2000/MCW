@@ -11,7 +11,7 @@ from django.templatetags.static import static
 from django.views.decorators.cache import cache_control
 from django.views.decorators.http import require_GET
 
-from core.permissions import public, require_login
+from core.permissions import public
 
 SW_PATH = Path(settings.BASE_DIR) / "static" / "js" / "sw.js"
 
@@ -84,22 +84,3 @@ HOME_LINKS: tuple[tuple[str | None, str, str, str], ...] = (
     ("people.import", "people_import", "upload", "ورود افراد"),
     ("bulk.assign", "bulk_assign", "tasks", "تخصیص گروهی"),
 )
-
-
-@require_login
-@require_GET
-def home(request: HttpRequest) -> HttpResponse:
-    from django.urls import NoReverseMatch, reverse
-
-    from org.access import can
-
-    person = request.person  # type: ignore[attr-defined]
-    links = []
-    for perm, name, icon_name, label in HOME_LINKS:
-        if perm and not can(person, perm):
-            continue
-        try:
-            links.append({"href": reverse(name), "icon": icon_name, "label": label})
-        except NoReverseMatch:
-            continue
-    return render(request, "core/home.html", {"nav": "home", "links": links})

@@ -9,9 +9,10 @@ from identity import people_views as people
 from org import role_views
 from org import views as org_views
 from work import admin_views as work_admin
+from work import views as work_views
 
 urlpatterns = [
-    path("", pwa_views.home, name="home"),
+    path("", work_views.home, name="home"),
     path("health", core_views.health, name="health"),
     path("manifest.webmanifest", pwa_views.manifest, name="pwa_manifest"),
     path("sw.js", pwa_views.service_worker, name="pwa_sw"),
@@ -33,6 +34,10 @@ urlpatterns = [
     path(
         "admin/home-buttons/<int:position_id>/copy/", work_admin.home_buttons_copy, name="home_buttons_copy"
     ),
+    path("requests/new/<slug:code>/", work_views.new_request, name="request_new"),
+    path("requests/<int:request_id>/sent/", work_views.request_sent, name="request_sent"),
+    path("requests/mine/", work_views.my_requests_page, name="my_requests"),
+    path("forms/", work_views.forms_library, name="forms_library"),
     path("org/", org_views.org_tree, name="org_tree"),
     path("org/export/", org_views.tree_export, name="org_tree_export"),
     path("org/positions/new/", role_views.new_role, name="org_role_new"),

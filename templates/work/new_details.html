@@ -1,0 +1,22 @@
+{% extends "base.html" %}{% load fa %}
+{% block title %}{{ rtype.name }}{% endblock %}
+{% block header %}{% include "work/_header.html" %}{% endblock %}
+{% block content %}
+<form method="post" enctype="multipart/form-data" class="kh-stack" aria-labelledby="h-det">{% csrf_token %}
+  <h1 class="kh-section-title" id="h-det">{% icon rtype.icon 24 %}{{ rtype.name }}{% if place %} · {{ place }}{% endif %}</h1>
+  <input type="hidden" name="place" value="{{ place }}">
+  <input type="hidden" name="client_uuid" value="{{ client_uuid }}">
+  <div class="kh-field"><label for="description">یک جمله توضیح (اختیاری)</label><input id="description" name="description" maxlength="500" autocomplete="off"></div>
+  <div class="kh-media">
+    <label class="kh-media__btn">{% icon "camera" 22 %}<span>عکس</span><input type="file" name="photo" accept="image/*" capture="environment"></label>
+    <label class="kh-media__btn">{% icon "mic" 22 %}<span>صدا</span><input type="file" name="voice" accept="audio/*" capture></label>
+    <label class="kh-media__btn">{% icon "video" 22 %}<span>ویدیوی کوتاه</span><input type="file" name="video" accept="video/*" capture="environment"></label>
+  </div>
+  <fieldset class="kh-priority">
+    <legend>اولویت را بزنید تا فرستاده شود</legend>
+    <button class="kh-priority__btn kh-priority__btn--normal" name="priority" value="normal" type="submit">{% icon "send" 20 %}عادی</button>
+    <button class="kh-priority__btn kh-priority__btn--important" name="priority" value="important" type="submit">{% icon "alert" 20 %}مهم</button>
+    <button class="kh-priority__btn kh-priority__btn--urgent" name="priority" value="urgent" type="submit">{% icon "triangle-alert" 20 %}فوری</button>
+  </fieldset>
+</form>
+{% endblock %}

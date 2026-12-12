@@ -1,0 +1,230 @@
+"""Worker home page (section 6.1) and the 3-tap request submission.
+
+Taps: 1) the big button (type) -> 2) place or device -> 3) a coloured priority button, which sends.
+Photo / voice / short video and one sentence are optional on the last screen.
+"""
+
+from __future__ import annotations
+
+import uuid
+from typing import Any
+
+from django.contrib import messages
+from django.http import Http404, HttpRequest, HttpResponse
+from django.shortcuts import get_object_or_404, redirect, render
+from django.urls import NoReverseMatch, reverse
+from django.views.decorators.http import require_GET
+
+from core.files import FileRejectedError, store_upload
+from core.models import FileKind
+from core.notifications import unread_count
+from core.permissions import require_login, require_permission
+from core.pwa_views import HOME_LINKS
+from org.access import can
+from work import flow, routing
+from work.models import (
+    OPEN_TASK_STATUSES,
+    PRIORITY_ORDER,
+    Priority,
+    Request,
+    RequestStatus,
+    RequestType,
+    Task,
+    TypeAction,
+)
+from work.request_types import buttons_for
+
+MEDIA_FIELDS = (("photo", FileKind.PHOTO), ("voice", FileKind.VOICE), ("video", FileKind.VIDEO))
+STATUS_BADGE = {
+    RequestStatus.SUBMITTED: ("warn", "clock"),
+    RequestStatus.REJECTED: ("urgent", "x"),
+    RequestStatus.APPROVED: ("progress", "check"),
+    RequestStatus.ASSIGNED: ("progress", "send"),
+    RequestStatus.SEEN: ("progress", "eye"),
+    RequestStatus.IN_PROGRESS: ("progress", "dot"),
+    RequestStatus.RETURNED: ("warn", "undo"),
+    RequestStatus.DONE: ("ok", "check"),
+    RequestStatus.CLOSED: ("neutral", "check"),
+    RequestStatus.CANCELLED: ("neutral", "x"),
+}
+
+
+def header_context(person: Any) -> dict[str, Any]:
+    row = routing.primary_row(person)
+    return {
+        "post_title": row.position.title if row else "",
+        "shift_name": person.shift.name if person.shift_id else "",
+        "unread": unread_count(person),
+    }
+
+
+def my_open_tasks(person: Any) -> list[Task]:
+    tasks = list(
+        Task.objects.filter(assigned_to=person, status__in=OPEN_TASK_STATUSES)
+        .exclude(status="declined")
+        .select_related("request", "request__type", "assigned_by")
+    )
+    return sorted(
+        tasks,
+        key=lambda t: (
+            PRIORITY_ORDER.get(t.request.priority if t.request else "normal", 9),
+            t.due_at or t.created_at,
+        ),
+    )
+
+
+def my_requests(person: Any, limit: int = 5) -> list[Request]:
+    rows = (
+        Request.objects.filter(requester=person)
+        .exclude(status__in=(RequestStatus.CLOSED, RequestStatus.CANCELLED))
+        .select_related("type")
+        .order_by("-created_at")[:limit]
+    )
+    return list(rows)
+
+
+def _links(person: Any) -> list[dict[str, str]]:
+    links = []
+    for perm, name, icon_name, label in HOME_LINKS:
+        if perm and not can(person, perm):
+            continue
+        try:
+            links.append({"href": reverse(name), "icon": icon_name, "label": label})
+        except NoReverseMatch:
+            continue
+    return links
+
+
+@require_login
+@require_GET
+def home(request: HttpRequest) -> HttpResponse:
+    person = request.person  # type: ignore[attr-defined]
+    position = routing.primary_position(person)
+    context = {
+        "nav": "home",
+        **header_context(person),
+        "buttons": buttons_for(position) if can(person, "request.create") else [],
+        "tasks": my_open_tasks(person),
+        "requests": my_requests(person),
+        "status_badge": STATUS_BADGE,
+        "pending_count": len(flow.pending_approvals(person)),
+        "links": _links(person),
+    }
+    return render(request, "work/home.html", context)
+
+
+def _type_or_404(code: str) -> RequestType:
+    rtype = RequestType.objects.filter(code=code, status="active").first()
+    if rtype is None:
+        raise Http404
+    return rtype
+
+
+def recent_places(person: Any, limit: int = 8) -> list[str]:
+    """Places recently used by the person and the person's unit (a quick list; free text is always allowed)."""
+    row = routing.primary_row(person)
+    qs = Request.objects.exclude(place_text="")
+    qs = qs.filter(unit_id=row.position.unit_id) if row else qs.filter(requester=person)
+    places: list[str] = []
+    for text in qs.order_by("-created_at").values_list("place_text", flat=True)[:200]:
+        if text not in places:
+            places.append(text)
+        if len(places) >= limit:
+            break
+    return places
+
+
+@require_permission("request.create")
+def new_request(request: HttpRequest, code: str) -> HttpResponse:
+    person = request.person  # type: ignore[attr-defined]
+    rtype = _type_or_404(code)
+    if rtype.action == TypeAction.FORMS:
+        return redirect("forms_library")
+    if request.method == "POST":
+        return _submit(request, person, rtype)
+    place = request.GET.get("place")
+    if place is None:
+        return render(
+            request,
+            "work/new_place.html",
+            {"rtype": rtype, "places": recent_places(person), **header_context(person)},
+        )
+    return render(
+        request,
+        "work/new_details.html",
+        {
+            "rtype": rtype,
+            "place": place.strip()[:200],
+            "priorities": [Priority.NORMAL, Priority.IMPORTANT, Priority.URGENT],
+            "client_uuid": uuid.uuid4(),
+            **header_context(person),
+        },
+    )
+
+
+def _submit(request: HttpRequest, person: Any, rtype: RequestType) -> HttpResponse:
+    files = []
+    try:
+        for field_name, kind in MEDIA_FIELDS:
+            upload = request.FILES.get(field_name)
+            if upload:
+                files.append(
+                    store_upload(
+                        owner=person,
+                        data=upload.read(),
+                        kind=kind,
+                        purpose="request",
+                        original_name=upload.name or "",
+                    )
+                )
+    except FileRejectedError as exc:
+        messages.error(request, str(exc))
+        return redirect(f"{reverse('request_new', args=[rtype.code])}?place={request.POST.get('place', '')}")
+    try:
+        client_uuid = uuid.UUID(request.POST.get("client_uuid", ""))
+    except ValueError:
+        client_uuid = None
+    try:
+        req = flow.submit(
+            person,
+            flow.NewRequest(
+                rtype=rtype,
+                place=request.POST.get("place", ""),
+                description=request.POST.get("description", ""),
+                priority=request.POST.get("priority", rtype.default_priority),
+                files=files,
+                client_uuid=client_uuid,
+            ),
+        )
+    except flow.FlowError as exc:
+        messages.error(request, str(exc))
+        return redirect("home")
+    return redirect("request_sent", request_id=req.pk)
+
+
+@require_login
+@require_GET
+def request_sent(request: HttpRequest, request_id: int) -> HttpResponse:
+    person = request.person  # type: ignore[attr-defined]
+    req = get_object_or_404(Request.objects.select_related("type"), pk=request_id, requester=person)
+    return render(request, "work/sent.html", {"req": req, **header_context(person)})
+
+
+@require_login
+@require_GET
+def forms_library(request: HttpRequest) -> HttpResponse:
+    """Placeholder: the form library arrives in phase 3 (section 11)."""
+    person = request.person  # type: ignore[attr-defined]
+    return render(request, "work/forms_placeholder.html", {**header_context(person)})
+
+
+@require_login
+@require_GET
+def my_requests_page(request: HttpRequest) -> HttpResponse:
+    person = request.person  # type: ignore[attr-defined]
+    rows = Request.objects.filter(requester=person).select_related("type").order_by("-created_at")[:100]
+    return render(
+        request,
+        "work/my_requests.html",
+        {"rows": rows, "status_badge": STATUS_BADGE, "nav": "tasks", **header_context(person)},
+    )

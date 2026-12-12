@@ -1,0 +1,31 @@
+{% extends "base.html" %}{% load fa %}
+{% block title %}صفحه اصلی{% endblock %}
+{% block header %}{% include "work/_header.html" %}{% endblock %}
+{% block content %}
+{% if buttons %}
+<section class="kh-stack" aria-labelledby="h-quick">
+  <h2 class="kh-section-title" id="h-quick">گزارش سریع</h2>
+  <div class="kh-quick">
+    {% for t in buttons %}<a class="kh-quick__btn{% if t.button_style == 'danger' %} kh-quick__btn--danger{% elif t.action == 'forms' %} kh-quick__btn--outline{% endif %}" href="{% url 'request_new' t.code %}">{% icon t.icon 30 %}<span>{{ t.name }}</span></a>{% endfor %}
+  </div>
+</section>
+{% endif %}
+{% if pending_count %}
+<a class="kh-banner kh-banner--warn" href="/approvals/">{% icon "clock" 22 %}<span>{{ pending_count|fa_digits }} درخواست در انتظار تأیید شماست</span></a>
+{% endif %}
+<section class="kh-stack" id="tasks" aria-labelledby="h-tasks">
+  <h2 class="kh-section-title" id="h-tasks">کارهای واگذارشده به من{% if tasks %} <span class="kh-count">{{ tasks|length|fa_digits }}</span>{% endif %}</h2>
+  {% for task in tasks %}{% include "work/_task_card.html" %}{% empty %}<p class="kh-muted">فعلاً کاری به شما واگذار نشده است.</p>{% endfor %}
+</section>
+<section class="kh-stack" aria-labelledby="h-reqs">
+  <h2 class="kh-section-title" id="h-reqs">وضعیت درخواست‌های من</h2>
+  {% for r in requests %}{% include "work/_request_row.html" %}{% empty %}<p class="kh-muted">درخواست بازی ندارید.</p>{% endfor %}
+  <a class="kh-btn kh-btn--ghost" href="{% url 'my_requests' %}">همه درخواست‌های من</a>
+</section>
+{% if links %}
+<section class="kh-stack" aria-labelledby="h-links">
+  <h2 class="kh-section-title" id="h-links">دسترسی سریع</h2>
+  <div class="kh-grid-2">{% for link in links %}<a class="kh-btn kh-btn--secondary" href="{{ link.href }}">{% icon link.icon 22 %}<span>{{ link.label }}</span></a>{% endfor %}</div>
+</section>
+{% endif %}
+{% endblock %}

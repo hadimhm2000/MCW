@@ -1,0 +1,18 @@
+{% extends "base.html" %}{% load fa static %}
+{% block title %}{{ rtype.name }}{% endblock %}
+{% block header %}{% include "work/_header.html" %}{% endblock %}
+{% block content %}
+<section class="kh-stack" aria-labelledby="h-place">
+  <h1 class="kh-section-title" id="h-place">{% icon rtype.icon 24 %}{{ rtype.name }}: محل یا دستگاه</h1>
+  <div class="kh-place-list">
+    {% for p in places %}<a class="kh-place" href="?place={{ p|urlencode }}">{% icon "map-pin" 22 %}<span>{{ p }}</span></a>{% endfor %}
+    <a class="kh-place kh-place--qr" href="#" data-qr-scan hidden>{% icon "qr" 22 %}<span>اسکن QR دستگاه</span></a>
+  </div>
+  <form method="get" class="kh-stack">
+    <div class="kh-field"><label for="place">محل یا دستگاه دیگر</label><input id="place" name="place" maxlength="200" autocomplete="off"></div>
+    <div class="kh-row"><button class="kh-btn kh-btn--primary kh-btn--main" type="submit">ادامه</button><a class="kh-btn kh-btn--ghost" href="?place=">بدون محل</a></div>
+  </form>
+  <video id="qr-video" class="kh-qr-video" playsinline muted hidden></video>
+</section>
+<script src="{% static 'js/qr_place.js' %}" defer></script>
+{% endblock %}

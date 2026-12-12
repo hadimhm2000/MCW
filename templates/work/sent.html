@@ -1,0 +1,12 @@
+{% extends "base.html" %}{% load fa %}
+{% block title %}درخواست فرستاده شد{% endblock %}
+{% block header %}{% include "work/_header.html" %}{% endblock %}
+{% block content %}
+<section class="kh-card kh-stack kh-sent" role="status">
+  {% icon "check" 48 %}
+  {% if req.skipped_approval %}<p class="kh-sent__text">درخواست شما مستقیم برای واحد پاسخگو فرستاده شد</p>
+  {% else %}<p class="kh-sent__text">درخواست شما نزد سرپرست واحد است</p>{% endif %}
+  <p class="kh-muted">{{ req.type.name }}{% if req.place_text %} · {{ req.place_text }}{% endif %} · {{ req.get_priority_display }}</p>
+  <div class="kh-row"><a class="kh-btn kh-btn--primary kh-btn--main" href="{% url 'home' %}">بازگشت به صفحه اصلی</a><a class="kh-btn kh-btn--secondary" href="/requests/{{ req.pk }}/">پیگیری درخواست</a></div>
+</section>
+{% endblock %}

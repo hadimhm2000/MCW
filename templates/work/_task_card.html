@@ -1,0 +1,5 @@
+{% comment %}Placeholder task card (step 2.2). Step 2.4 adds the actions.{% endcomment %}{% load fa %}
+<article class="kh-task" id="task-{{ task.pk }}">
+  <div class="kh-task__top"><h3 class="kh-task__title">{{ task.title }}</h3></div>
+  <div class="kh-task__meta">ارجاع از {{ task.assigned_by.full_name }}{% if task.due_at %} · موعد {{ task.due_at|jdatetime }}{% endif %}</div>
+</article>

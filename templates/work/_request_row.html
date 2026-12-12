@@ -1,0 +1,5 @@
+{% load fa %}{% with b=status_badge|get_item:r.status %}<a class="kh-req" href="/requests/{{ r.pk }}/">
+  <span class="kh-req__icon">{% icon r.type.icon 22 %}</span>
+  <span class="kh-req__body"><span class="kh-req__title">{{ r.type.name }}{% if r.place_text %} · {{ r.place_text }}{% endif %}</span><span class="kh-muted">{{ r.created_at|jdatetime }}</span></span>
+  <span class="kh-badge kh-badge--{{ b.0 }}">{% icon b.1 14 %}{{ r.get_status_display }}</span>
+</a>{% endwith %}
