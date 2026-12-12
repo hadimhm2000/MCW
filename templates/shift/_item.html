@@ -1,0 +1,9 @@
+{% load fa %}<div class="kh-hitem{% if not item.is_open %} kh-hitem--done{% endif %}">
+  <div class="kh-hitem__title">
+    {% if item.task %}{% icon "tasks" 16 %} {{ item.task.title }}{% elif item.request %}{% icon "file-text" 16 %} {{ item.request.type.name }}{% if item.request.place_text %} · {{ item.request.place_text }}{% endif %}{% endif %}
+    {% if item.source == "auto" %}<span class="kh-badge kh-badge--neutral">{% icon "repeat" 12 %}{% if item.previous_item_id %}از شیفت قبل{% else %}خودکار{% endif %}</span>{% endif %}
+    {% if not item.is_open %}<span class="kh-badge kh-badge--ok">{% icon "check" 12 %}حل شد</span>{% endif %}
+  </div>
+  {% if item.text %}<p class="kh-hitem__text">{{ item.text|linebreaksbr }}</p>{% endif %}
+  {% if item.voice_file_id %}<audio controls preload="none" src="{% url 'file_download' item.voice_file_id %}"></audio>{% endif %}
+</div>

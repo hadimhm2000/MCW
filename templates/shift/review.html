@@ -1,0 +1,42 @@
+{% extends "base.html" %}{% load fa %}
+{% block title %}بازبینی تحویل شیفت{% endblock %}
+{% block header %}{% include "work/_header.html" %}{% endblock %}
+{% block content %}
+<section class="kh-stack" aria-labelledby="h-rv">
+  <h1 class="kh-section-title" id="h-rv">بازبینی تحویل شیفت</h1>
+  {% for g in groups %}
+  <div class="kh-card kh-stack">
+    <div class="kh-task__top"><h2 class="kh-task__title">{{ g.unit_name }} · شیفت {{ g.shift.name }} · {{ g.shift_date|jdate }}</h2>{% if g.missing %}<span class="kh-badge kh-badge--late">{% icon "alert" 14 %}{{ g.missing|length|fa_digits }} ثبت نشده</span>{% endif %}</div>
+    {% for h in g.handovers %}
+    <div class="kh-row kh-row--between kh-duty-row">
+      <a href="/handover/{{ h.pk }}/">{{ h.from_person.full_name }} <span class="kh-muted">· {{ h.position.title }}</span></a>
+      <span class="kh-row">
+        {% if h.status == "confirmed" %}<span class="kh-badge kh-badge--ok">{% icon "check" 14 %}تأییدشده</span>
+        {% elif h.status == "submitted" %}<span class="kh-badge kh-badge--progress">{% icon "check" 14 %}ثبت‌شده</span>
+        {% elif h.status == "late" %}<span class="kh-badge kh-badge--late">{% icon "clock" 14 %}با تأخیر، ثبت نشده</span>
+        {% else %}<span class="kh-badge kh-badge--warn">{% icon "clock" 14 %}باز</span>{% endif %}
+        {% if h.status == "late" or h.status == "open" %}<form method="post" action="/followup/done/">{% csrf_token %}<input type="hidden" name="ref_type" value="shift.handover"><input type="hidden" name="ref_id" value="{{ h.pk }}"><button class="kh-btn kh-btn--ghost" type="submit">پیگیری شد</button></form>{% endif %}
+      </span>
+    </div>
+    {% endfor %}
+    {% if g.can_confirm %}<form method="post" action="/handover/review/confirm/">{% csrf_token %}<input type="hidden" name="unit" value="{{ g.handovers.0.unit_id }}"><input type="hidden" name="shift" value="{{ g.shift.pk }}"><input type="hidden" name="date" value="{{ g.shift_date.isoformat }}"><button class="kh-btn kh-btn--primary kh-btn--main" type="submit">{% icon "check" 22 %}تأیید فرم تحویل کل شیفت</button></form>{% endif %}
+  </div>
+  {% empty %}
+  {% include "components/empty_state.html" with title="تحویلی برای بازبینی نیست" icon="repeat" %}
+  {% endfor %}
+</section>
+{% if delays %}
+<section class="kh-stack" aria-labelledby="h-dl">
+  <h2 class="kh-section-title" id="h-dl">تأخیرهای باز زیرمجموعه</h2>
+  {% for d in delays %}
+  <div class="kh-card">
+    <div><strong>{{ d.person.full_name }}</strong> · {{ d.get_kind_display }} · موعد {{ d.due_at|jwhen }}</div>
+    <form method="post" action="/delays/{{ d.pk }}/excuse/" class="kh-row">{% csrf_token %}
+      <label class="kh-field kh-grow"><span class="kh-sr-only">دلیل</span><input name="reason" required placeholder="دلیل (مثلاً بیماری)"></label>
+      <button class="kh-btn kh-btn--secondary" type="submit">با دلیل</button>
+    </form>
+  </div>
+  {% endfor %}
+</section>
+{% endif %}
+{% endblock %}

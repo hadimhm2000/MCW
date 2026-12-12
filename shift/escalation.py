@@ -129,10 +129,10 @@ _UNSUBMITTED = ("open", "late")
 
 
 def _handover_items(now: datetime) -> Iterable[Item]:
-    from work import routing
+    from shift.handover import shift_supervisor_of
 
     for h in Handover.objects.filter(status__in=_UNSUBMITTED).select_related("from_person"):
-        sup = routing.first_person(routing.supervisor_of(h.from_person))
+        sup = shift_supervisor_of(h.from_person)
         yield Item("shift.handover", h.pk, h, h.due_at, h.from_person, sup)
 
 
@@ -141,10 +141,10 @@ def _handover_open_ids() -> set[int]:
 
 
 def _receipt_items(now: datetime) -> Iterable[Item]:
-    from work import routing
+    from shift.handover import shift_supervisor_of
 
     for r in HandoverReceipt.objects.filter(read_at__isnull=True).select_related("to_person", "handover"):
-        sup = routing.first_person(routing.supervisor_of(r.to_person))
+        sup = shift_supervisor_of(r.to_person)
         yield Item("shift.handoverreceipt", r.pk, r, r.due_at, r.to_person, sup)
 
 
@@ -369,7 +369,10 @@ def _resolve_finished(source: Source, now: datetime) -> int:
     still_open = source.open_ids()
     done = 0
     for record in DelayRecord.objects.filter(
-        kind=source.delay_kind, ref_type=source.ref_type, status=DelayStatus.OPEN, actual_at__isnull=True
+        kind=source.delay_kind,
+        ref_type=source.ref_type,
+        status__in=(DelayStatus.OPEN, DelayStatus.EXCUSED),
+        actual_at__isnull=True,
     ):
         if record.ref_id in still_open and (source.still_open is None or source.still_open(record)):
             continue

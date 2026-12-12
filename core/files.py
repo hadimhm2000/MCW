@@ -255,7 +255,13 @@ def _attached_to_visible_work(person: Person, record: StoredFile) -> bool:
             row = cursor.fetchone()
         if row and row[0]:
             return True
-    return False
+    from shift.handover import can_see
+    from shift.models import HandoverItem
+
+    return any(
+        can_see(person, item.handover)
+        for item in HandoverItem.objects.filter(voice_file=record).select_related("handover")
+    )
 
 
 _SIGNER_SALT = "karghahyar.files.download"

@@ -1,0 +1,26 @@
+{% extends "base.html" %}{% load fa %}
+{% block title %}شیفت‌ها{% endblock %}
+{% block content %}
+<section class="kh-stack" aria-labelledby="h-sh">
+  <h1 class="kh-section-title" id="h-sh">شیفت‌ها</h1>
+  <table class="kh-table">
+    <thead><tr><th scope="col">نام</th><th scope="col">شروع</th><th scope="col">پایان</th><th scope="col">تعطیلات</th><th scope="col">وضعیت</th><th scope="col"></th></tr></thead>
+    <tbody>{% for s in shifts %}<tr>
+      <td>{{ s.name }}</td><td>{{ s.start_time|time:"H:i"|fa_digits }}</td><td>{{ s.end_time|time:"H:i"|fa_digits }}{% if s.crosses_midnight %} <span class="kh-muted">(روز بعد)</span>{% endif %}</td>
+      <td>{% if s.works_on_holidays %}کار می‌کند{% else %}تعطیل{% endif %}</td><td>{{ s.get_status_display }}</td>
+      <td><a class="kh-btn kh-btn--ghost" href="?edit={{ s.pk }}">ویرایش</a></td>
+    </tr>{% empty %}<tr><td colspan="6">هنوز شیفتی تعریف نشده است.</td></tr>{% endfor %}</tbody>
+  </table>
+  <form method="post" class="kh-card kh-stack">{% csrf_token %}
+    <h2 class="kh-subtitle">{% if edit %}ویرایش شیفت {{ edit.name }}{% else %}شیفت تازه{% endif %}</h2>
+    {% if edit %}<input type="hidden" name="id" value="{{ edit.pk }}">{% endif %}
+    <label class="kh-field"><span>نام</span><input name="name" required maxlength="60" value="{{ edit.name|default:'' }}"></label>
+    <label class="kh-field"><span>ساعت شروع</span><input type="time" name="start_time" required value="{{ edit.start_time|time:'H:i' }}"></label>
+    <label class="kh-field"><span>ساعت پایان</span><input type="time" name="end_time" required value="{{ edit.end_time|time:'H:i' }}"></label>
+    <label class="kh-check"><input type="checkbox" name="works_on_holidays" value="1"{% if not edit or edit.works_on_holidays %} checked{% endif %}> در تعطیلات رسمی هم کار می‌کند</label>
+    <label class="kh-field"><span>وضعیت</span><select name="active"><option value="1">فعال</option><option value="0"{% if edit and edit.status != "active" %} selected{% endif %}>غیرفعال</option></select></label>
+    <p class="kh-muted">اگر ساعت پایان پیش از ساعت شروع باشد، شیفت از نیمه‌شب می‌گذرد. افراد را از «تخصیص گروهی» به شیفت بدهید.</p>
+    <div class="kh-row"><button class="kh-btn kh-btn--primary" type="submit">ذخیره</button><a class="kh-btn kh-btn--ghost" href="/people/bulk/">تخصیص گروهی</a></div>
+  </form>
+</section>
+{% endblock %}

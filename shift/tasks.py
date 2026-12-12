@@ -11,5 +11,7 @@ def run_escalations() -> dict[str, int]:
     from dataclasses import asdict
 
     from shift.escalation import run
+    from shift.handover import ensure_open
 
+    ensure_open()  # open the handover of every running shift (and mark overdue ones late)
     return asdict(run())

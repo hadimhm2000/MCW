@@ -204,3 +204,11 @@ a { color: var(--kh-link); }
 .kh-grow { flex: 1 1 auto; }
 .kh-card--attention { border-color: var(--kh-warn); }
 .kh-duty-row { padding-block: 6px; border-block-end: 1px solid var(--kh-line); }
+
+/* shift handover (step 2.9) */
+.kh-hitem { padding: 10px 12px; border: 1px solid var(--kh-line); border-radius: var(--kh-radius-sm); background: var(--kh-card); display: flex; flex-direction: column; gap: 6px; }
+.kh-hitem--done { opacity: .75; }
+.kh-hitem__title { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font-weight: 700; }
+.kh-hitem__text { margin: 0; }
+.kh-hitem__form textarea { min-block-size: 56px; }
+.kh-subtitle { font-size: 1rem; font-weight: 700; margin: 8px 0 0; }

@@ -1,0 +1,13 @@
+{% extends "base.html" %}{% load fa %}
+{% block title %}تحویل شیفت{% endblock %}
+{% block header %}{% include "work/_header.html" %}{% endblock %}
+{% block content %}
+<section class="kh-stack" aria-labelledby="h-hd">
+  <h1 class="kh-section-title" id="h-hd">تحویل شیفت {{ h.shift.name }} · {{ h.shift_date|jdate }}</h1>
+  <div class="kh-muted">{{ h.from_person.full_name }} · {{ h.position.title }} · {{ h.get_status_display }}{% if h.submitted_at %} · ثبت {{ h.submitted_at|jwhen }}{% endif %}{% if h.supervisor_confirmed_by %} · تأیید {{ h.supervisor_confirmed_by.full_name }}{% endif %}</div>
+  {% if h.note %}<p>{{ h.note|linebreaksbr }}</p>{% endif %}
+  {% for label, items in sections %}{% if items %}<h2 class="kh-subtitle">{{ label }}</h2>{% for item in items %}{% include "shift/_item.html" %}{% endfor %}{% endif %}{% endfor %}
+  {% if receipts %}<h2 class="kh-subtitle">گیرندگان</h2>
+  <ul class="kh-timeline">{% for r in receipts %}<li>{{ r.to_person.full_name }} · {% if r.read_at %}خوانده شد {{ r.read_at|jwhen }}{% else %}خوانده نشده (مهلت {{ r.due_at|jwhen }}){% endif %}</li>{% endfor %}</ul>{% endif %}
+</section>
+{% endblock %}

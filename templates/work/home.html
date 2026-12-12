@@ -10,6 +10,7 @@
   </div>
 </section>
 {% endif %}
+{% if handover_unread %}<a class="kh-banner kh-banner--warn" href="/handover/received/" role="alert">{% icon "repeat" 22 %}<span>تحویل شیفت تازه دارید؛ آن را بخوانید و «خوانده شد» را بزنید</span></a>{% endif %}
 {% if pending_count %}
 <a class="kh-banner kh-banner--warn" href="/approvals/">{% icon "clock" 22 %}<span>{{ pending_count|fa_digits }} درخواست در انتظار تأیید شماست</span></a>
 {% endif %}

@@ -1,0 +1,18 @@
+{% extends "base.html" %}{% load fa %}
+{% block title %}سابقه تأخیرهای من{% endblock %}
+{% block header %}{% include "work/_header.html" %}{% endblock %}
+{% block content %}
+<section class="kh-stack" aria-labelledby="h-my-dl">
+  <h1 class="kh-section-title" id="h-my-dl">سابقه تأخیرهای من</h1>
+  <p class="kh-muted">هیچ تأخیری بدون اطلاع شما ثبت نمی‌شود. اگر دلیل موجه داشتید، سرپرست می‌تواند آن را «با دلیل» ثبت کند.</p>
+  {% if rows %}
+  <table class="kh-table">
+    <thead><tr><th scope="col">نوع</th><th scope="col">موعد</th><th scope="col">انجام</th><th scope="col">وضعیت</th></tr></thead>
+    <tbody>{% for d in rows %}<tr>
+      <td>{{ d.get_kind_display }}</td><td>{{ d.due_at|jdatetime }}</td><td>{% if d.actual_at %}{{ d.actual_at|jdatetime }}{% else %}—{% endif %}</td>
+      <td>{% if d.status == "excused" %}<span class="kh-badge kh-badge--ok">{% icon "check" 14 %}با دلیل</span>{% if d.reason %} <span class="kh-muted">{{ d.reason }}</span>{% endif %}{% elif d.status == "resolved" %}<span class="kh-badge kh-badge--neutral">{% icon "check" 14 %}پیگیری شد</span>{% else %}<span class="kh-badge kh-badge--late">{% icon "clock" 14 %}ثبت شده</span>{% endif %}</td>
+    </tr>{% endfor %}</tbody>
+  </table>
+  {% else %}{% include "components/empty_state.html" with title="تأخیری برای شما ثبت نشده است" icon="check" %}{% endif %}
+</section>
+{% endblock %}

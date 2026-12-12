@@ -1,0 +1,25 @@
+{% extends "base.html" %}{% load fa %}
+{% block title %}تحویل دریافتی{% endblock %}
+{% block header %}{% include "work/_header.html" %}{% endblock %}
+{% block content %}
+<section class="kh-stack" aria-labelledby="h-rec">
+  <h1 class="kh-section-title" id="h-rec">تحویل دریافتی</h1>
+  {% for r in unread %}
+  <div class="kh-card kh-stack">
+    <div class="kh-task__top"><h2 class="kh-task__title">از {{ r.handover.from_person.full_name }} · شیفت {{ r.handover.shift.name }}</h2><span class="kh-badge kh-badge--warn">{% icon "eye" 14 %}خوانده نشده</span></div>
+    <div class="kh-muted">{{ r.handover.position.title }} · ثبت {{ r.handover.submitted_at|jwhen }} · مهلت «خوانده شد» {{ r.due_at|jwhen }}</div>
+    {% if r.handover.note %}<p>{{ r.handover.note|linebreaksbr }}</p>{% endif %}
+    {% for label, items in r.sections %}{% if items %}<h3 class="kh-subtitle">{{ label }}</h3>{% for item in items %}{% include "shift/_item.html" %}{% endfor %}{% endif %}{% endfor %}
+    <form method="post" action="/handover/receipt/{{ r.pk }}/read/">{% csrf_token %}<button class="kh-btn kh-btn--primary kh-btn--main" type="submit">{% icon "check" 22 %}خوانده شد</button></form>
+  </div>
+  {% empty %}
+  {% include "components/empty_state.html" with title="تحویل تازه‌ای ندارید" icon="repeat" %}
+  {% endfor %}
+</section>
+{% if recent %}
+<section class="kh-stack" aria-labelledby="h-rec-old">
+  <h2 class="kh-section-title" id="h-rec-old">خوانده‌شده‌ها</h2>
+  {% for r in recent %}<a class="kh-req" href="/handover/{{ r.handover_id }}/"><span class="kh-req__body"><span class="kh-req__title">از {{ r.handover.from_person.full_name }} · شیفت {{ r.handover.shift.name }}</span><span class="kh-muted">خوانده شد {{ r.read_at|jwhen }}</span></span></a>{% endfor %}
+</section>
+{% endif %}
+{% endblock %}

@@ -226,6 +226,9 @@ class Shift(SoftDeleteModel):
     start_time = models.TimeField(null=True, blank=True)
     end_time = models.TimeField(null=True, blank=True)
     crosses_midnight = models.BooleanField(default=False)
+    works_on_holidays = models.BooleanField(
+        default=True, help_text="False = no shift (and no handover) on official holidays, e.g. day work."
+    )
 
     class Meta:
         db_table = "shifts"

@@ -50,11 +50,15 @@ STATUS_BADGE = {
 
 
 def header_context(person: Any) -> dict[str, Any]:
+    from shift.models import HandoverReceipt
+
     row = routing.primary_row(person)
     return {
         "post_title": row.position.title if row else "",
         "shift_name": person.shift.name if person.shift_id else "",
         "unread": unread_count(person),
+        # «تحویل دریافتی» stays on the home page until «خوانده شد» (section 12.1)
+        "handover_unread": HandoverReceipt.objects.filter(to_person=person, read_at__isnull=True).count(),
     }
 
 

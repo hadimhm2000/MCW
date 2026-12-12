@@ -1,0 +1,58 @@
+{% extends "base.html" %}{% load fa %}
+{% block title %}تحویل شیفت من{% endblock %}
+{% block header %}{% include "work/_header.html" %}{% endblock %}
+{% block content %}
+<section class="kh-stack" aria-labelledby="h-ho">
+  <h1 class="kh-section-title" id="h-ho">تحویل شیفت من</h1>
+  {% for h in open_rows %}
+  <div class="kh-card kh-stack" id="h-{{ h.pk }}">
+    <div class="kh-task__top">
+      <h2 class="kh-task__title">{{ h.position.title }} · شیفت {{ h.shift.name }}</h2>
+      {% if h.status == "late" %}<span class="kh-badge kh-badge--late">{% icon "clock" 14 %}{{ h.due_at|overdue|default:"با تأخیر" }}</span>{% else %}<span class="kh-badge kh-badge--warn">{% icon "clock" 14 %}تا {{ h.due_at|jwhen }}</span>{% endif %}
+    </div>
+    <p class="kh-muted">موارد خودکار پر شده‌اند: کارهای ارجاعی باز، درخواست‌های بسته‌نشده و موارد باز شیفت قبل. برای هر مورد توضیح بنویسید یا صدا ضبط کنید.</p>
+    {% for label, items in h.sections %}
+    <fieldset class="kh-fieldset"><legend>{{ label }}</legend>
+      {% for item in items %}
+      <div class="kh-stack">
+        {% include "shift/_item.html" %}
+        <form method="post" action="/handover/{{ h.pk }}/item/" enctype="multipart/form-data" class="kh-stack kh-hitem__form">{% csrf_token %}
+          <input type="hidden" name="item" value="{{ item.pk }}"><input type="hidden" name="section" value="{{ item.section }}">
+          <label class="kh-field"><span class="kh-sr-only">توضیح</span><textarea name="text" rows="2" placeholder="توضیح برای شیفت بعد">{{ item.text }}</textarea></label>
+          <div class="kh-row">
+            <label class="kh-btn kh-btn--ghost">{% icon "mic" 18 %}صدا<input class="kh-sr-only" type="file" name="voice" accept="audio/*" capture></label>
+            <label class="kh-check"><input type="checkbox" name="resolved" value="1"{% if not item.is_open %} checked{% endif %}> حل شد</label>
+            <button class="kh-btn kh-btn--secondary" type="submit">ذخیره</button>
+          </div>
+        </form>
+      </div>
+      {% empty %}<p class="kh-muted">موردی نیست.</p>{% endfor %}
+    </fieldset>
+    {% endfor %}
+    <details class="kh-card">
+      <summary>{% icon "plus" 18 %} افزودن مورد تازه</summary>
+      <form method="post" action="/handover/{{ h.pk }}/item/" enctype="multipart/form-data" class="kh-stack">{% csrf_token %}
+        <label class="kh-field"><span>بخش</span><select name="section">{% for value, label in sections %}<option value="{{ value }}">{{ label }}</option>{% endfor %}</select></label>
+        <label class="kh-field"><span>توضیح</span><textarea name="text" rows="3"></textarea></label>
+        <label class="kh-btn kh-btn--ghost">{% icon "mic" 18 %}ضبط صدا<input class="kh-sr-only" type="file" name="voice" accept="audio/*" capture></label>
+        <button class="kh-btn kh-btn--secondary" type="submit">افزودن</button>
+      </form>
+    </details>
+    <form method="post" action="/handover/{{ h.pk }}/submit/" class="kh-stack" data-offline="handover_submit">{% csrf_token %}
+      <input type="hidden" name="client_uuid" value="{{ new_uuid }}">
+      <label class="kh-field"><span>توضیحات کلی</span><textarea name="note" rows="2"></textarea></label>
+      <button class="kh-btn kh-btn--primary kh-btn--main" type="submit">{% icon "check" 22 %}پایان شیفت</button>
+    </form>
+  </div>
+  {% empty %}
+  {% if is_shift_worker %}{% include "components/empty_state.html" with title="الان تحویل بازی ندارید" text="تحویل شیفت هنگام شیفت شما باز می‌شود." icon="repeat" %}
+  {% else %}{% include "components/empty_state.html" with title="پست شما تحویل شیفت ندارد" icon="repeat" %}{% endif %}
+  {% endfor %}
+</section>
+{% if recent %}
+<section class="kh-stack" aria-labelledby="h-ho-recent">
+  <h2 class="kh-section-title" id="h-ho-recent">تحویل‌های ثبت‌شده</h2>
+  {% for h in recent %}<a class="kh-req" href="/handover/{{ h.pk }}/"><span class="kh-req__body"><span class="kh-req__title">شیفت {{ h.shift.name }} · {{ h.shift_date|jdate }}</span><span class="kh-muted">ثبت {{ h.submitted_at|jwhen }}</span></span><span class="kh-badge {% if h.status == 'confirmed' %}kh-badge--ok{% else %}kh-badge--neutral{% endif %}">{% icon "check" 14 %}{{ h.get_status_display }}</span></a>{% endfor %}
+</section>
+{% endif %}
+{% endblock %}

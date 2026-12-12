@@ -655,3 +655,24 @@ def returned_tasks(person: Person) -> list[Task]:
     return list(
         Task.objects.filter(assigned_to=person, status=TS.DECLINED).select_related("request", "request__type")
     )
+
+
+def handover_transfer(task: Task, to_person: Person, actor: Person) -> Task:
+    """Shift handover: an open task moves to the next shift with its whole history (section 12.1)."""
+    with system_context(), transaction.atomic():
+        task = _lock_task(task.pk)
+        if task.status not in (TS.ASSIGNED, TS.SEEN, TS.IN_PROGRESS) or task.assigned_to_id == to_person.pk:
+            return task
+        previous = task.assigned_to
+        TaskTransfer.objects.create(task=task, from_person=previous, to_person=to_person, note="تحویل شیفت")
+        task.assigned_to = to_person
+        task.save(update_fields=["assigned_to", "updated_at"])
+        log_event(
+            "task.handed_over",
+            actor=actor,
+            obj=task,
+            before={"assigned_to": previous.pk},
+            after={"assigned_to": to_person.pk},
+        )
+        notify(to_person, "task.assigned", ref=task)
+        return task

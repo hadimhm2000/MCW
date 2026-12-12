@@ -238,6 +238,7 @@ def _run(data: dict[str, Any], *, actor: Person | None, apply: bool) -> Plan:
                 start_time=_parse_time(shift.get("start_time")),
                 end_time=_parse_time(shift.get("end_time")),
                 crosses_midnight=bool(shift.get("crosses_midnight")),
+                works_on_holidays=bool(shift.get("works_on_holidays", True)),
             )
             log_event("shift.created", actor=actor, obj=new_shift, after={"name": new_shift.name})
 
@@ -450,6 +451,7 @@ def export_config() -> dict[str, Any]:
                 "start_time": s.start_time.isoformat(timespec="minutes") if s.start_time else "",
                 "end_time": s.end_time.isoformat(timespec="minutes") if s.end_time else "",
                 "crosses_midnight": s.crosses_midnight,
+                "works_on_holidays": s.works_on_holidays,
             }
             for s in Shift.objects.filter(status="active").order_by("id")
         ],
