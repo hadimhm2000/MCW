@@ -36,6 +36,8 @@ ignore_missing_imports = true
 module = ["*.tests.*", "conftest"]
 disallow_untyped_defs = false
 disallow_incomplete_defs = false
+disallow_untyped_calls = false
+check_untyped_defs = false
 
 [tool.django-stubs]
 django_settings_module = "karghahyar.settings.test"

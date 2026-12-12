@@ -292,3 +292,30 @@ class Delegation(TimeStampedModel):
                 condition=models.Q(to_at__gt=models.F("from_at")), name="delegations_valid_range"
             )
         ]
+
+
+class OverrideEffect(models.TextChoices):
+    GRANT = "grant", "افزودن"
+    REVOKE = "revoke", "سلب"
+
+
+class PersonPermissionOverride(TimeStampedModel):
+    """Per-person extra grant or revocation. A revocation always wins over a grant."""
+
+    person = models.ForeignKey(
+        "identity.Person", on_delete=models.PROTECT, related_name="permission_overrides"
+    )
+    permission = models.ForeignKey(Permission, on_delete=models.PROTECT, related_name="+")
+    effect = models.CharField(max_length=8, choices=OverrideEffect.choices)
+    reason = models.CharField(max_length=300)
+    expires_at = models.DateTimeField(null=True, blank=True)
+    granted_by = models.ForeignKey("identity.Person", null=True, on_delete=models.PROTECT, related_name="+")
+    revoked_at = models.DateTimeField(null=True, blank=True)
+
+    class Meta:
+        db_table = "person_permission_overrides"
+        indexes = [
+            models.Index(fields=["person"]),
+            models.Index(fields=["permission"]),
+            models.Index(fields=["granted_by"]),
+        ]
