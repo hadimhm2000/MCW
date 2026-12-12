@@ -1,0 +1,22 @@
+{% extends "base.html" %}{% load fa %}
+{% block title %}ورود به کارگاه‌یار{% endblock %}
+{% block header_title %}ورود به کارگاه‌یار{% endblock %}
+{% block header_sub %}{% if kiosk %}دستگاه مشترک (کیوسک){% else %}{{ kh.today }}{% endif %}{% endblock %}
+{% block bottom_nav %}{% endblock %}
+{% block content %}
+<form method="post" class="kh-card kh-stack" novalidate>{% csrf_token %}
+  <input type="hidden" name="next" value="{{ next }}">
+  {% if error %}<div class="kh-alert kh-alert--error" role="alert">{% icon "x" 18 %}{{ error }}</div>{% endif %}
+  <div class="kh-field">
+    <label for="code">{% if kiosk %}کارت را اسکن کنید یا کد پرسنلی را بزنید{% else %}کد پرسنلی{% endif %}</label>
+    <input id="code" name="employee_code" value="{{ code }}" inputmode="numeric" autocomplete="username" required autofocus>
+  </div>
+  <div class="kh-field">
+    <label for="pin">رمز (PIN)</label>
+    <input id="pin" name="pin" type="password" inputmode="numeric" autocomplete="current-password" required>
+  </div>
+  {% if not kiosk %}<label class="kh-check"><input type="checkbox" name="remember" value="1"> این دستگاه را به یاد داشته باش</label>{% endif %}
+  <button class="kh-btn kh-btn--primary kh-btn--main" type="submit">ورود</button>
+</form>
+{% if kiosk %}<p class="kh-muted">این دستگاه مشترک است؛ پس از {{ kiosk_idle|fa_digits }} ثانیه بی‌کاری، خروج خودکار انجام می‌شود.</p>{% endif %}
+{% endblock %}

@@ -1,0 +1,11 @@
+{% extends "base.html" %}{% load fa %}
+{% block title %}لینک دعوت{% endblock %}
+{% block header_title %}لینک دعوت{% endblock %}
+{% block content %}
+{% if error %}<div class="kh-alert kh-alert--error" role="alert">{% icon "x" 18 %}{{ error }}</div>
+{% elif done %}
+  <div class="kh-alert kh-alert--ok" role="status">{% icon "check" 18 %}{% if request_created %}درخواست شما ثبت شد و پس از تأیید انجام می‌شود.{% elif link.purpose == "register_kiosk" %}این دستگاه به‌عنوان کیوسک مشترک ثبت شد.{% else %}انجام شد.{% endif %}</div>
+{% elif usable %}
+  <form method="post" class="kh-card kh-stack">{% csrf_token %}<p>{{ link.get_purpose_display }}</p><button class="kh-btn kh-btn--primary kh-btn--main" type="submit">استفاده از لینک</button></form>
+{% else %}<div class="kh-alert kh-alert--error" role="alert">{% icon "x" 18 %}این لینک معتبر نیست، منقضی شده یا قبلاً استفاده شده است.</div>{% endif %}
+{% endblock %}

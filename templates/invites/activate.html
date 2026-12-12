@@ -1,0 +1,23 @@
+{% extends "base.html" %}{% load fa %}
+{% block title %}فعال‌سازی حساب{% endblock %}
+{% block header_title %}فعال‌سازی حساب{% endblock %}
+{% block bottom_nav %}{% endblock %}
+{% block content %}
+{% if not usable %}<div class="kh-alert kh-alert--error" role="alert">{% icon "x" 18 %}این لینک معتبر نیست، منقضی شده یا قبلاً استفاده شده است.</div>
+{% else %}
+<form method="post" class="kh-card kh-stack" novalidate>{% csrf_token %}
+  {% if error %}<div class="kh-alert kh-alert--error" role="alert">{% icon "x" 18 %}{{ error }}</div>{% endif %}
+  {% if step == "code" %}
+    <input type="hidden" name="action" value="code">
+    <div class="kh-field"><label for="c">کد پرسنلی</label><input id="c" name="employee_code" inputmode="numeric" required autofocus></div>
+    <button class="kh-btn kh-btn--primary kh-btn--main" type="submit">ارسال کد پیامکی</button>
+  {% else %}
+    <input type="hidden" name="action" value="pin">
+    <div class="kh-field"><label for="o">کد پیامک‌شده</label><input id="o" name="code" inputmode="numeric" autocomplete="one-time-code" required autofocus></div>
+    <div class="kh-field"><label for="p">رمز (PIN) تازه</label><input id="p" name="pin" type="password" inputmode="numeric" autocomplete="new-password" required></div>
+    <div class="kh-field"><label for="p2">تکرار رمز</label><input id="p2" name="pin2" type="password" inputmode="numeric" autocomplete="new-password" required></div>
+    <button class="kh-btn kh-btn--primary kh-btn--main" type="submit">فعال‌سازی</button>
+  {% endif %}
+</form>
+{% endif %}
+{% endblock %}

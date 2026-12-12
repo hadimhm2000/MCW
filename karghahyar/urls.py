@@ -4,6 +4,7 @@ from django.urls import path
 
 from core import admin_views, file_views, pwa_views, setup_views
 from core import views as core_views
+from identity import auth_views, invite_views
 from identity import people_views as people
 from org import role_views
 from org import views as org_views
@@ -26,6 +27,17 @@ urlpatterns = [
     path("org/positions/new/", role_views.new_role, name="org_role_new"),
     path("org/positions/<int:position_id>/edit/", role_views.edit_role, name="org_role_edit"),
     path("org/import/", org_views.tree_import, name="org_tree_import"),
+    path("login/", auth_views.login_view, name="login"),
+    path("login/verify/", auth_views.login_verify, name="login_verify"),
+    path("login/deny/<str:token>/", auth_views.deny_view, name="login_deny"),
+    path("logout/", auth_views.logout_view, name="logout"),
+    path("security/", auth_views.security_settings, name="security_settings"),
+    path("security/verify/", auth_views.security_verify, name="security_verify"),
+    path("security/sessions/", auth_views.sessions_view, name="sessions"),
+    path("security/logins/", auth_views.recent_logins, name="recent_logins"),
+    path("invites/", invite_views.my_invites, name="my_invites"),
+    path("invites/<int:link_id>/revoke/", invite_views.revoke_invite, name="revoke_invite"),
+    path("i/<str:token>/", invite_views.use_invite, name="use_invite"),
     path("me/", people.profile_me, name="profile_me"),
     path("people/search/", people.people_search, name="people_search"),
     path("people/<int:person_id>/", people.person_profile, name="person_profile"),

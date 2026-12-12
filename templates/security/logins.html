@@ -1,0 +1,10 @@
+{% extends "base.html" %}{% load fa %}
+{% block title %}ورودهای اخیر من{% endblock %}
+{% block header_title %}ورودهای اخیر من{% endblock %}
+{% block content %}
+<table class="kh-table"><thead><tr><th scope="col">زمان</th><th scope="col">دستگاه</th><th scope="col">وضعیت</th></tr></thead><tbody>
+{% for s in rows %}<tr><td>{{ s.started_at|jdatetime }}</td><td>{{ s.device_label|default:"نامشخص" }}{% if s.is_kiosk %} (کیوسک){% endif %}</td>
+<td>{% if s.ended_at %}{% status_badge "neutral" "پایان‌یافته" %}{% else %}{% status_badge "ok" "فعال" %}{% endif %}{% for n in s.notices.all %}{% if n.denied_at %} {% status_badge "urgent" "«من نبودم» زده شد" %}{% endif %}{% endfor %}</td></tr>
+{% empty %}<tr><td colspan="3">ورودی ثبت نشده است.</td></tr>{% endfor %}
+</tbody></table>
+{% endblock %}

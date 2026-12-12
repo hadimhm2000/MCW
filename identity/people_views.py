@@ -527,6 +527,15 @@ def profile_me(request: HttpRequest) -> HttpResponse:
 @require_permission("people.view")
 def person_profile(request: HttpRequest, person_id: int) -> HttpResponse:
     viewer: Person = request.person  # type: ignore[attr-defined]
+    if request.method == "POST" and request.POST.get("action") == "unlock":
+        if not can(viewer, "people.manage"):
+            raise Http404
+        from identity.auth import unlock_account
+
+        with system_context():
+            unlock_account(actor=viewer, person=get_object_or_404(Person, pk=person_id))
+        messages.success(request, "قفل حساب باز شد.")
+        return redirect("person_profile", person_id=person_id)
     if request.method == "POST" and request.POST.get("action") == "phone_visibility":
         if not can(viewer, "people.manage"):
             raise Http404

@@ -22,6 +22,11 @@
 </form>
 <div class="kh-row"><a class="kh-btn kh-btn--secondary" href="/security/">تنظیمات امنیتی من</a></div>
 {% endif %}
+{% if can_manage and locked %}
+<form method="post" class="kh-card kh-stack">{% csrf_token %}<input type="hidden" name="action" value="unlock">
+  <div class="kh-row">{% status_badge "urgent" "حساب قفل است" %}<button class="kh-btn kh-btn--secondary" type="submit">باز کردن قفل حساب</button></div>
+</form>
+{% endif %}
 {% if can_manage %}
 <form method="post" class="kh-card kh-stack">{% csrf_token %}<input type="hidden" name="action" value="phone_visibility">
   <h2 class="kh-section-title">نمایش شماره تماس</h2>

@@ -1,0 +1,8 @@
+{% extends "base.html" %}{% load fa %}
+{% block title %}کدهای بازیابی{% endblock %}
+{% block header_title %}کدهای بازیابی{% endblock %}
+{% block content %}
+<div class="kh-alert kh-alert--info" role="status">{% icon "alert" 18 %}این ۸ کد را یادداشت کنید و جای امن نگه دارید. هر کد فقط یک بار کار می‌کند و دیگر نشان داده نمی‌شود.</div>
+<ol class="kh-card" dir="ltr" style="font-family:monospace;font-size:1.125rem">{% for c in codes %}<li>{{ c }}</li>{% endfor %}</ol>
+<a class="kh-btn kh-btn--primary kh-btn--main" href="{% url 'security_settings' %}">یادداشت کردم</a>
+{% endblock %}

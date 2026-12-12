@@ -1,0 +1,15 @@
+{% extends "base.html" %}{% load fa %}
+{% block title %}من نبودم{% endblock %}
+{% block header_title %}ورود ناشناس{% endblock %}
+{% block bottom_nav %}{% endblock %}
+{% block content %}
+{% if posted %}
+  {% if done %}<div class="kh-alert kh-alert--ok" role="status">{% icon "check" 18 %}حساب شما قفل شد، همه نشست‌ها قطع شد و به ادمین خبر داده شد. برای باز شدن حساب با ادمین تماس بگیرید.</div>
+  {% else %}<div class="kh-alert kh-alert--error" role="alert">{% icon "x" 18 %}این لینک معتبر نیست.</div>{% endif %}
+{% else %}
+<form method="post" class="kh-card kh-stack">{% csrf_token %}
+  <p>اگر این ورود کار شما نبوده، با زدن دکمه زیر حساب شما قفل و همه نشست‌ها قطع می‌شود و به ادمین خبر داده می‌شود.</p>
+  <button class="kh-btn kh-btn--danger kh-btn--main" type="submit">من نبودم؛ حسابم را قفل کن</button>
+</form>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,27 @@
+{% extends "base.html" %}{% load fa %}
+{% block title %}لینک‌های دعوت من{% endblock %}
+{% block header_title %}لینک‌های دعوت من{% endblock %}
+{% block content %}
+{% if created %}
+<section class="kh-card kh-stack" aria-labelledby="c-h" style="align-items:center">
+  <h2 class="kh-section-title" id="c-h">لینک ساخته شد</h2>
+  <div style="inline-size:220px;background:#fff;padding:8px;border-radius:8px">{{ created.qr|safe }}</div>
+  <input readonly dir="ltr" value="{{ created.url }}" aria-label="لینک دعوت" onclick="this.select()" style="inline-size:100%">
+  <p class="kh-muted">یک‌بار مصرف است و تا {{ created.link.expires_at|jdatetime }} اعتبار دارد. این لینک دیگر نشان داده نمی‌شود.</p>
+</section>
+{% endif %}
+{% if purposes %}
+<form method="post" class="kh-card kh-stack">{% csrf_token %}
+  <h2 class="kh-section-title">ساخت لینک یا QR</h2>
+  {% for value, label in purposes %}<label class="kh-check"><input type="radio" name="purpose" value="{{ value }}" required{% if forloop.first %} checked{% endif %}> {{ label }}</label>{% endfor %}
+  <div class="kh-field"><label for="tid">هدف (کد پرسنلی برای فعال‌سازی حساب، شناسه کانال یا کار مشترک)</label><input id="tid" name="target_id" dir="ltr"></div>
+  <input type="hidden" name="target_type" value="target">
+  <button class="kh-btn kh-btn--primary" type="submit">ساخت لینک</button>
+</form>
+{% endif %}
+<section class="kh-stack" aria-labelledby="a-h"><h2 class="kh-section-title" id="a-h">لینک‌های فعال من</h2>
+{% for l in links %}<div class="kh-card kh-row"><span style="flex:1">{{ l.get_purpose_display }} · تا {{ l.expires_at|jdatetime }}{% if l.needs_approval %} · {% status_badge "warn" "با تأیید" %}{% endif %}</span>
+  <form method="post" action="{% url 'revoke_invite' l.pk %}">{% csrf_token %}<button class="kh-btn kh-btn--secondary" type="submit">ابطال</button></form></div>
+{% empty %}<p class="kh-muted">لینک فعالی ندارید.</p>{% endfor %}
+</section>
+{% endblock %}

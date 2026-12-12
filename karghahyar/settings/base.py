@@ -203,3 +203,16 @@ CELERY_BEAT_SCHEDULE = {
     "purge-expired-files": {"task": "core.tasks.purge_expired_files", "schedule": crontab(minute=30, hour=3)},
     "hr-sync": {"task": "identity.tasks.sync_hr_sources", "schedule": crontab(minute=5)},
 }
+
+# Cache (login rate limiting). Redis in every environment that runs several processes.
+CACHES = {
+    "default": {
+        "BACKEND": "django.core.cache.backends.redis.RedisCache",
+        "LOCATION": env.str("CACHE_URL", default=REDIS_URL),
+    }
+}
+
+# Public address used in SMS links ("it wasn't me"); falls back to the request host.
+SITE_URL = env.str("SITE_URL", default="")
+# SMS gateway: dotted path of an identity.sms.SmsProvider implementation.
+SMS_PROVIDER = env.str("SMS_PROVIDER", default="identity.sms.MockSmsProvider")

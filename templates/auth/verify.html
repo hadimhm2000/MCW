@@ -1,0 +1,13 @@
+{% extends "base.html" %}{% load fa %}
+{% block title %}مرحله دوم ورود{% endblock %}
+{% block header_title %}مرحله دوم ورود{% endblock %}
+{% block bottom_nav %}{% endblock %}
+{% block content %}
+<form method="post" class="kh-card kh-stack" novalidate>{% csrf_token %}
+  {% if error %}<div class="kh-alert kh-alert--error" role="alert">{% icon "x" 18 %}{{ error }}</div>{% endif %}
+  <p>{% if method == "sms" %}کد ۶ رقمی پیامک‌شده به شماره شما را وارد کنید.{% else %}کد ۶ رقمی برنامه Authenticator یا یکی از کدهای بازیابی را وارد کنید.{% endif %}</p>
+  <div class="kh-field"><label for="code">کد</label><input id="code" name="code" inputmode="numeric" autocomplete="one-time-code" required autofocus></div>
+  <button class="kh-btn kh-btn--primary kh-btn--main" type="submit">تأیید</button>
+  {% if method == "sms" %}<button class="kh-btn kh-btn--secondary" type="submit" name="action" value="resend" formnovalidate>ارسال دوباره کد</button>{% endif %}
+</form>
+{% endblock %}

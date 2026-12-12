@@ -27,7 +27,7 @@ class PersonSessionMiddleware:
         request.login_session = login_session  # type: ignore[attr-defined]
         if person is not None:
             set_person(person.pk)
-        elif request.path in SETUP_GATED_PATHS:
+        elif request.method == "GET" and request.path in SETUP_GATED_PATHS:
             from core.setup import setup_needed
 
             if setup_needed():

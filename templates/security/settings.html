@@ -1,0 +1,68 @@
+{% extends "base.html" %}{% load fa %}
+{% block title %}تنظیمات امنیتی من{% endblock %}
+{% block header_title %}تنظیمات امنیتی من{% endblock %}
+{% block content %}
+<div class="kh-row">
+  <a class="kh-btn kh-btn--secondary" href="{% url 'sessions' %}">دستگاه‌ها و نشست‌ها</a>
+  <a class="kh-btn kh-btn--secondary" href="{% url 'recent_logins' %}">ورودهای اخیر من</a>
+  <a class="kh-btn kh-btn--secondary" href="{% url 'my_invites' %}">لینک‌های دعوت من</a>
+</div>
+
+<section class="kh-card kh-stack" aria-labelledby="m-h">
+  <h2 class="kh-section-title" id="m-h">مرحله دوم ورود</h2>
+  <p>روش فعلی: <strong>{{ setting.get_method_display }}</strong>{% if required %} · {% status_badge "warn" "برای حساب شما اجباری است" %}{% endif %}</p>
+  {% if not unlocked %}
+    <form method="post" class="kh-stack" novalidate>{% csrf_token %}<input type="hidden" name="action" value="unlock">
+      <p class="kh-muted">برای تغییر یا خاموش‌کردن، رمز{% if setting.method != "none" %} و کد مرحله دوم فعلی{% endif %} را وارد کنید.</p>
+      <div class="kh-field"><label for="u-pin">رمز (PIN)</label><input id="u-pin" name="pin" type="password" inputmode="numeric" autocomplete="current-password" required></div>
+      {% if setting.method != "none" %}<div class="kh-field"><label for="u-code">کد مرحله دوم فعلی</label><input id="u-code" name="code" inputmode="numeric" autocomplete="one-time-code"></div>{% endif %}
+      <div class="kh-row"><button class="kh-btn kh-btn--primary" type="submit">ادامه</button>
+      {% if setting.method == "sms" %}<button class="kh-btn kh-btn--secondary" type="submit" name="action" value="send_code" formnovalidate>ارسال کد پیامکی</button>{% endif %}</div>
+    </form>
+  {% else %}
+    <div class="kh-stack">
+      <form method="post">{% csrf_token %}<input type="hidden" name="action" value="set_none">
+        <button class="kh-btn kh-btn--secondary" type="submit"{% if required or setting.method == "none" %} disabled{% endif %}>بدون مرحله دوم</button>{% if required %} <span class="kh-muted">برای حساب شما مجاز نیست.</span>{% endif %}</form>
+      <form method="post">{% csrf_token %}<input type="hidden" name="action" value="sms_start"><button class="kh-btn kh-btn--secondary" type="submit">کد پیامکی</button></form>
+      {% if sms_setup %}<form method="post" class="kh-row">{% csrf_token %}<input type="hidden" name="action" value="sms_confirm"><label class="kh-sr-only" for="s-code">کد پیامکی</label><input id="s-code" name="code" inputmode="numeric" placeholder="کد ۶ رقمی" required><button class="kh-btn kh-btn--primary" type="submit">فعال‌سازی</button></form>{% endif %}
+      <form method="post">{% csrf_token %}<input type="hidden" name="action" value="totp_start"><button class="kh-btn kh-btn--secondary" type="submit">Authenticator</button></form>
+      {% if totp_qr %}
+        <div class="kh-card" style="align-items:center"><div style="inline-size:220px;background:#fff;padding:8px;border-radius:8px">{{ totp_qr|safe }}</div>
+        <div class="kh-muted">یا این کلید را دستی وارد کنید: <code dir="ltr">{{ totp_secret }}</code></div></div>
+        <form method="post" class="kh-row">{% csrf_token %}<input type="hidden" name="action" value="totp_confirm"><label class="kh-sr-only" for="t-code">کد برنامه</label><input id="t-code" name="code" inputmode="numeric" placeholder="کد ۶ رقمی" required><button class="kh-btn kh-btn--primary" type="submit">فعال‌سازی</button></form>
+      {% endif %}
+      {% if setting.method == "totp" %}<form method="post">{% csrf_token %}<input type="hidden" name="action" value="regen_codes"><button class="kh-btn kh-btn--secondary" type="submit">ساخت کدهای بازیابی تازه</button></form>{% endif %}
+    </div>
+  {% endif %}
+</section>
+
+<section class="kh-card kh-stack" aria-labelledby="d-h">
+  <h2 class="kh-section-title" id="d-h">دستگاه‌های به‌یادسپرده</h2>
+  <p class="kh-muted">در دستگاهی که «به یاد داشته باش» را زده‌اید، تا {{ remember_days|fa_digits }} روز مرحله دوم پرسیده نمی‌شود.</p>
+  <form method="post">{% csrf_token %}<input type="hidden" name="action" value="forget_devices"><button class="kh-btn kh-btn--secondary" type="submit">فراموش کردن همه دستگاه‌ها</button></form>
+</section>
+
+<section class="kh-card kh-stack" aria-labelledby="p-h">
+  <h2 class="kh-section-title" id="p-h">تغییر رمز (PIN)</h2>
+  <form method="post" class="kh-stack" novalidate>{% csrf_token %}<input type="hidden" name="action" value="change_pin">
+    <div class="kh-field"><label for="op">رمز فعلی</label><input id="op" name="old_pin" type="password" inputmode="numeric" autocomplete="current-password" required></div>
+    <div class="kh-grid-2">
+      <div class="kh-field"><label for="np">رمز تازه</label><input id="np" name="new_pin" type="password" inputmode="numeric" autocomplete="new-password" required></div>
+      <div class="kh-field"><label for="np2">تکرار رمز تازه</label><input id="np2" name="new_pin2" type="password" inputmode="numeric" autocomplete="new-password" required></div>
+    </div>
+    <button class="kh-btn kh-btn--secondary" type="submit">تغییر رمز</button>
+  </form>
+</section>
+
+<section class="kh-card kh-stack" aria-labelledby="ph-h">
+  <h2 class="kh-section-title" id="ph-h">شماره تماس</h2>
+  <p class="kh-muted">شماره فعلی: <span dir="ltr">{{ request.person.phone|default:"—"|fa_digits }}</span>. تغییر شماره با کد پیامکی به شماره تازه تأیید می‌شود.</p>
+  {% if phone_pending %}
+    <form method="post" class="kh-row">{% csrf_token %}<input type="hidden" name="action" value="phone_confirm"><label class="kh-sr-only" for="ph-code">کد</label><input id="ph-code" name="code" inputmode="numeric" placeholder="کد ۶ رقمی" required><button class="kh-btn kh-btn--primary" type="submit">تأیید شماره تازه</button></form>
+  {% else %}
+    <form method="post" class="kh-row">{% csrf_token %}<input type="hidden" name="action" value="phone_start"><label class="kh-sr-only" for="ph">شماره تازه</label><input id="ph" name="phone" inputmode="tel" dir="ltr" placeholder="09xxxxxxxxx" required><button class="kh-btn kh-btn--secondary" type="submit">ارسال کد</button></form>
+  {% endif %}
+</section>
+
+<form method="post" action="{% url 'logout' %}">{% csrf_token %}<button class="kh-btn kh-btn--secondary kh-btn--main" type="submit">خروج از این دستگاه</button></form>
+{% endblock %}

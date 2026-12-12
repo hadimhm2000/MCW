@@ -1,0 +1,13 @@
+{% extends "base.html" %}{% load fa %}
+{% block title %}دستگاه‌ها و نشست‌ها{% endblock %}
+{% block header_title %}دستگاه‌ها و نشست‌ها{% endblock %}
+{% block content %}
+{% for s in rows %}
+<div class="kh-card kh-row">
+  <span style="flex:1"><strong>{{ s.device_label|default:"نامشخص" }}</strong>{% if s.pk == current.pk %} {% status_badge "ok" "همین دستگاه" %}{% endif %}{% if s.is_kiosk %} {% status_badge "neutral" "کیوسک" %}{% endif %}<br>
+  <span class="kh-muted">شروع {{ s.started_at|jdatetime }} · آخرین فعالیت {{ s.last_seen_at|jdatetime }}</span></span>
+  {% if s.pk != current.pk %}<form method="post">{% csrf_token %}<input type="hidden" name="session_id" value="{{ s.pk }}"><button class="kh-btn kh-btn--secondary" type="submit">خروج این دستگاه</button></form>{% endif %}
+</div>
+{% endfor %}
+<form method="post">{% csrf_token %}<input type="hidden" name="action" value="all"><button class="kh-btn kh-btn--danger kh-btn--main" type="submit">خروج از همه دستگاه‌ها</button></form>
+{% endblock %}

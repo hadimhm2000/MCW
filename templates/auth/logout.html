@@ -1,0 +1,8 @@
+{% extends "base.html" %}
+{% block title %}خروج{% endblock %}
+{% block content %}
+<form method="post" class="kh-card kh-stack">{% csrf_token %}
+  <p>از کارگاه‌یار خارج می‌شوید؟</p>
+  <button class="kh-btn kh-btn--primary kh-btn--main" type="submit">خروج</button>
+</form>
+{% endblock %}
