@@ -74,6 +74,9 @@ KINDS: dict[str, Kind] = {
     "colleague.request": Kind("درخواست تازه همکار منتظر تأیید شماست", url="/colleagues/approvals/"),
     "colleague.approved": Kind("همکار تازه به فهرست شما اضافه شد", NotificationLevel.NORMAL, "/colleagues/"),
     "colleague.rejected": Kind("درخواست همکار رد شد", NotificationLevel.NORMAL, "/colleagues/"),
+    # messenger (section 9.1): never the text, only that something arrived
+    "chat.direct": Kind("پیام تازه در گفتگوی شما", NotificationLevel.NORMAL, "/chat/{ref_id}/"),
+    "chat.mention": Kind("کسی در گفتگو به شما اشاره کرد", NotificationLevel.IMPORTANT, "/chat/{ref_id}/"),
 }
 
 

@@ -1,0 +1,142 @@
+{% extends "base.html" %}{% load static fa %}
+{% block title %}پیام‌ها · کارگاه‌یار{% endblock %}
+{% block head %}<link rel="stylesheet" href="{% static 'css/chat.css' %}">{% endblock %}
+{% block header %}{% endblock %}
+{% block content %}
+<div class="kh-chat{% if room %} kh-chat--room{% endif %}" data-chat data-room="{{ room.key|default:'' }}" data-last-id="{{ last_id|default:0 }}" data-me="{{ request.person.pk }}">
+  <nav class="kh-chat__rail" aria-label="فضاها">
+    <a class="kh-chat__logo" href="/" aria-label="خانه">ک</a>
+    <div class="kh-chat__sep"></div>
+    {% for box in side.spaces %}
+    <a class="kh-chat__space" href="{% if box.channels %}/chat/{{ box.channels.0.key }}/{% else %}/chat/?space={{ box.space.pk }}{% endif %}" aria-label="فضای {{ box.space.name }}"{% if space and space.pk == box.space.pk %} aria-current="true"{% endif %}>{{ box.space.name|slice:":1" }}{% if box.unread %}<span class="kh-chat__dot" aria-hidden="true"></span>{% endif %}</a>
+    {% endfor %}
+    <div class="kh-chat__sep"></div>
+    <a class="kh-chat__space kh-chat__space--light" href="/announcements/" aria-label="اعلان عمومی">{% icon "megaphone" 24 %}</a>
+    {% if can_create_space %}
+    <details class="kh-chat__new">
+      <summary class="kh-chat__space kh-chat__space--add" aria-label="ساخت فضای جدید">{% icon "plus" 22 %}</summary>
+      <form method="post" action="{% url 'chat_new_space' %}" class="kh-chat__pop kh-stack">{% csrf_token %}
+        <label class="kh-label" for="space-name">ساخت فضای جدید</label>
+        <input id="space-name" class="kh-input" name="name" required maxlength="120">
+        <button class="kh-btn kh-btn--primary" type="submit">ساختن</button>
+      </form>
+    </details>
+    {% endif %}
+  </nav>
+
+  <aside class="kh-chat__list" aria-label="گفتگوها">
+    <div class="kh-chat__list-head">
+      {% if space %}<div class="kh-chat__list-title">{{ space.name }}</div><div class="kh-chat__list-sub">مالک: {{ space.owner.full_name }}</div>
+      {% else %}<div class="kh-chat__list-title">پیام‌ها</div>{% endif %}
+    </div>
+    <div class="kh-chat__list-body">
+      {% for box in side.spaces %}
+      <div class="kh-chat__group">
+        <div class="kh-chat__group-title">کانال‌ها · {{ box.space.name }}</div>
+        {% for ch in box.channels %}
+        <a class="kh-chat__item" href="/chat/{{ ch.key }}/"{% if room.key == ch.key %} aria-current="page"{% endif %}>{% if ch.channel.kind == "announce_only" %}{% icon "lock" 16 %}{% else %}<span aria-hidden="true">#</span>{% endif %}<span class="kh-chat__item-name">{{ ch.name }}</span>{% if ch.channel.kind == "announce_only" %}<span class="kh-chat__muted">فقط‌خواندنی</span>{% endif %}{% if ch.unread %}<span class="kh-chat__badge">{{ ch.unread|fa_digits }}</span>{% endif %}</a>
+        {% endfor %}
+        {% if box.space.owner_id == request.person.pk %}
+        <details class="kh-chat__add"><summary class="kh-chat__item">{% icon "plus" 16 %}کانال تازه</summary>
+          <form method="post" action="{% url 'chat_new_channel' box.space.pk %}" class="kh-stack kh-chat__pop">{% csrf_token %}
+            <input class="kh-input" name="name" required maxlength="120" aria-label="نام کانال">
+            <input class="kh-input" name="description" maxlength="300" aria-label="توضیح کانال">
+            <label class="kh-check"><input type="checkbox" name="announce_only" value="1"> فقط اعلان</label>
+            <button class="kh-btn kh-btn--primary" type="submit">ساختن</button>
+          </form>
+        </details>
+        {% endif %}
+      </div>
+      {% endfor %}
+      {% if side.collab %}
+      <div class="kh-chat__group">
+        <div class="kh-chat__group-title">کار مشترک</div>
+        {% for ch in side.collab %}<a class="kh-chat__item" href="/chat/{{ ch.key }}/"{% if room.key == ch.key %} aria-current="page"{% endif %}>{% icon "users" 16 %}<span class="kh-chat__item-name">{{ ch.name }}</span>{% if ch.unread %}<span class="kh-chat__badge">{{ ch.unread|fa_digits }}</span>{% endif %}</a>{% endfor %}
+      </div>
+      {% endif %}
+      {% if side.loose %}
+      <div class="kh-chat__group">
+        <div class="kh-chat__group-title">کانال‌ها</div>
+        {% for ch in side.loose %}<a class="kh-chat__item" href="/chat/{{ ch.key }}/"{% if room.key == ch.key %} aria-current="page"{% endif %}><span aria-hidden="true">#</span><span class="kh-chat__item-name">{{ ch.name }}</span>{% if ch.unread %}<span class="kh-chat__badge">{{ ch.unread|fa_digits }}</span>{% endif %}</a>{% endfor %}
+      </div>
+      {% endif %}
+      <div class="kh-chat__group">
+        <div class="kh-chat__group-title">پیام‌های مستقیم</div>
+        {% for d in side.direct %}
+        <a class="kh-chat__item" href="/chat/{{ d.key }}/"{% if room.key == d.key %} aria-current="page"{% endif %}>{% if d.other %}{% include "components/avatar.html" with person=d.other small=1 %}{% else %}{% icon "users" 16 %}{% endif %}<span class="kh-chat__item-name">{{ d.name }}</span>{% if d.unread %}<span class="kh-chat__badge">{{ d.unread|fa_digits }}</span>{% endif %}</a>
+        {% empty %}<p class="kh-chat__muted kh-chat__pad">برای گفتگوی دونفره، از پروفایل همکار «پیام» را بزنید.</p>{% endfor %}
+        <a class="kh-chat__item" href="{% url 'chat_new_group' %}">{% icon "plus" 16 %}گروه کوچک</a>
+      </div>
+    </div>
+    <div class="kh-chat__me">
+      {% include "components/avatar.html" with person=request.person %}
+      <div class="kh-chat__me-text"><div class="kh-chat__me-name">{{ request.person.full_name }}</div><div class="kh-chat__list-sub">{{ post_title }}</div></div>
+      <form method="post" action="{% url 'chat_dnd' %}">{% csrf_token %}<input type="hidden" name="room" value="{{ room.key|default:'' }}">
+        {% if dnd %}<button class="kh-btn kh-btn--ghost" type="submit" name="for" value="">{% icon "bell" 18 %}مزاحم نشوید تا {{ dnd|jtime|fa_digits }}</button>
+        {% else %}<button class="kh-btn kh-btn--ghost" type="submit" name="for" value="8h" aria-label="مزاحم نشوید (۸ ساعت)">{% icon "bell" 18 %}مزاحم نشوید</button>{% endif %}
+      </form>
+    </div>
+  </aside>
+
+  <main class="kh-chat__main" aria-label="گفتگو">
+  {% if room %}
+    <header class="kh-chat__head">
+      <a class="kh-icon-btn kh-chat__back" href="/chat/" aria-label="بازگشت به فهرست گفتگوها">{% icon "chevron" 22 %}</a>
+      <div class="kh-chat__title">{% if room.channel %}<span aria-hidden="true"># </span>{% endif %}{% if room.channel %}{{ room.title }}{% else %}{% for d in side.direct %}{% if d.key == room.key %}{{ d.name }}{% endif %}{% endfor %}{% endif %}</div>
+      <div class="kh-chat__desc">{{ room.channel.description }}</div>
+      <form method="get" action="{% url 'chat_search' %}" class="kh-chat__search" role="search"><input type="hidden" name="room" value="{{ room.key }}"><input class="kh-input" name="q" aria-label="جستجو در گفتگو" placeholder="جستجو در گفتگو"><button class="kh-icon-btn" type="submit" aria-label="جستجو در گفتگو">{% icon "search" 20 %}</button></form>
+      <form method="post" action="{% url 'chat_mute' room.key %}">{% csrf_token %}{% if muted %}<button class="kh-btn kh-btn--ghost" name="for" value="">{% icon "bell" 18 %}بی‌صدا تا {{ muted|jtime|fa_digits }}</button>{% else %}<button class="kh-btn kh-btn--ghost" name="for" value="1d">{% icon "bell" 18 %}بی‌صدا</button>{% endif %}</form>
+    </header>
+    {% if supervisor %}<div class="kh-chat__banner">{% icon "eye" 16 %}ناظر شفاف: {{ supervisor }} (بالادست مالک کانال) می‌تواند این گفتگو را ببیند.</div>{% endif %}
+    {% if pins %}<div class="kh-chat__pins">{% icon "map-pin" 16 %}{% for p in pins %}<a href="#m{{ p.pk }}">{{ p.body|truncatechars:60 }}</a>{% endfor %}</div>{% endif %}
+    <div class="kh-chat__messages" id="kh-messages" aria-live="polite">
+      {% for m in messages %}
+      {% ifchanged m.created_at.date %}<div class="kh-chat__day"><span>{{ m.created_at|jdate|fa_digits }}</span></div>{% endifchanged %}
+      {% include "chat/_message.html" with m=m %}
+      {% empty %}<p class="kh-chat__muted kh-chat__pad" id="kh-chat-empty">هنوز پیامی نیست. اولین پیام را بفرستید.</p>{% endfor %}
+    </div>
+    {% if can_post %}
+    <form class="kh-chat__composer" method="post" action="{% url 'chat_send' room.key %}" data-chat-composer data-offline="chat_send" data-room="{{ room.key }}">{% csrf_token %}
+      <input type="hidden" name="client_uuid" value="{{ new_uuid }}">
+      <button type="button" class="kh-icon-btn" aria-label="پیوست" data-chat-attach>{% icon "plus" 22 %}</button>
+      <input class="kh-input kh-chat__input" name="body" required maxlength="4000" autocomplete="off" placeholder="پیام به {% if room.channel %}#{% endif %}{{ room.title }}" aria-label="متن پیام">
+      <button type="button" class="kh-icon-btn" aria-label="ضبط ویس" data-chat-voice>{% icon "mic" 22 %}</button>
+      <button class="kh-chat__send" type="submit" aria-label="ارسال">{% icon "send" 20 %}</button>
+    </form>
+    <div class="kh-chat__limits">ویدیو تا ۳۰ ثانیه · ویس تا ۳ دقیقه · عکس تا ۱۰ مگابایت · فایل تا ۱۰ مگابایت</div>
+    {% else %}
+    <p class="kh-chat__readonly">{% icon "lock" 16 %}در این کانال فقط می‌توانید بخوانید.</p>
+    {% endif %}
+  {% else %}
+    <div class="kh-chat__empty">{% icon "chat" 48 %}<p>یک کانال یا گفتگو را از فهرست انتخاب کنید.</p></div>
+  {% endif %}
+  </main>
+
+  {% if room %}
+  <aside class="kh-chat__members" aria-label="اعضا">
+    {% if thread_root %}
+    <div class="kh-chat__thread">
+      <div class="kh-chat__members-title">رشته‌پیام <a class="kh-btn kh-btn--ghost" href="/chat/{{ room.key }}/">بستن</a></div>
+      {% include "chat/_message.html" with m=thread_root in_thread=1 %}
+      {% for r in thread_rows %}{% include "chat/_message.html" with m=r in_thread=1 %}{% endfor %}
+      {% if can_post %}
+      <form class="kh-chat__composer" method="post" action="{% url 'chat_send' room.key %}" data-chat-composer data-offline="chat_send" data-room="{{ room.key }}" data-parent="{{ thread_root.pk }}">{% csrf_token %}
+        <input type="hidden" name="client_uuid" value="{{ new_uuid }}"><input type="hidden" name="parent" value="{{ thread_root.pk }}">
+        <input class="kh-input kh-chat__input" name="body" required maxlength="4000" autocomplete="off" aria-label="پاسخ">
+        <button class="kh-chat__send" type="submit" aria-label="ارسال">{% icon "send" 20 %}</button>
+      </form>
+      {% endif %}
+    </div>
+    {% else %}
+    <div class="kh-chat__members-title">اعضا — {{ member_total|fa_digits }}</div>
+    {% if members.owner %}<div class="kh-chat__group-title">مالک</div>{% for p in members.owner %}{% include "chat/_member.html" with p=p %}{% endfor %}{% endif %}
+    {% if members.admins %}<div class="kh-chat__group-title">مدیران کانال</div>{% for p in members.admins %}{% include "chat/_member.html" with p=p %}{% endfor %}{% endif %}
+    {% if members.members %}<div class="kh-chat__group-title">اعضا</div>{% for p in members.members %}{% include "chat/_member.html" with p=p %}{% endfor %}{% endif %}
+    {% if members.read_only %}<div class="kh-chat__group-title">فقط‌خواننده</div>{% for p in members.read_only %}{% include "chat/_member.html" with p=p %}{% endfor %}{% endif %}
+    {% endif %}
+  </aside>
+  {% endif %}
+</div>
+<template id="kh-msg-tpl">{% include "chat/_message_tpl.html" %}</template>
+<script src="{% static 'js/chat.js' %}" defer></script>
+{% endblock %}

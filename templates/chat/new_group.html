@@ -1,0 +1,12 @@
+{% extends "base.html" %}{% load fa %}
+{% block header_title %}گروه کوچک{% endblock %}
+{% block content %}
+<form method="post" class="kh-stack">{% csrf_token %}
+  <label class="kh-label" for="g-title">نام گروه</label>
+  <input id="g-title" class="kh-input" name="title" maxlength="120">
+  <label class="kh-label" for="g-search">همکاران (حداکثر ۱۱ نفر)</label>
+  <input id="g-search" class="kh-input" type="search" name="q" placeholder="نام، کد پرسنلی یا پست" hx-get="/people/search/?pick=1" hx-trigger="input changed delay:300ms" hx-target="#g-results">
+  <div id="g-results"></div>
+  <button class="kh-btn kh-btn--primary kh-btn--main" type="submit">ساختن گروه</button>
+</form>
+{% endblock %}

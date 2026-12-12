@@ -90,9 +90,11 @@ def test_bottom_nav_tasks_points_to_dashboard(login_as, world):
     assert 'href="/dashboard/"' in html
 
 
-def test_feeds_are_placeholders_until_phase_3(login_as, world):
+def test_feeds_are_filled_through_the_registry(login_as, world):
+    from chat.hooks import messages_feed
+
     html = login_as(world["worker"]).get("/dashboard/").content.decode()
-    assert "پیام‌رسان به‌زودی فعال می‌شود." in html
+    assert "پیام تازه‌ای ندارید." in html  # the messenger (phase 3) fills the card
     feeds.register(
         "messages", lambda p: feeds.Feed([feeds.FeedItem("علی رضایی", "پیام تازه", "/chat/1/", 2)], 2, True)
     )
@@ -100,7 +102,7 @@ def test_feeds_are_placeholders_until_phase_3(login_as, world):
         html = login_as(world["worker"]).get("/dashboard/").content.decode()
         assert "علی رضایی" in html and "/chat/1/" in html
     finally:
-        feeds.unregister("messages")
+        feeds.register("messages", messages_feed)
     with pytest.raises(ValueError):
         feeds.register("made_up", lambda p: feeds.Feed())
 

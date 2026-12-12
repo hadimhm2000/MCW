@@ -574,4 +574,6 @@ def people_search(request: HttpRequest) -> HttpResponse:
     query = request.GET.get("q", "").strip()
     results = search_people(query) if query else []
     template = "people/_results.html" if request.headers.get("HX-Request") else "people/search.html"
+    if request.GET.get("pick") and request.headers.get("HX-Request"):
+        template = "people/_pick.html"  # checkboxes for pickers (small chat groups, channel members)
     return render(request, template, {"query": query, "results": results, "nav": "search"})

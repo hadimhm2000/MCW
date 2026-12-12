@@ -1,6 +1,6 @@
 {% load fa %}<nav class="kh-bottom-nav" aria-label="منوی اصلی">
   <a href="{% url 'home' %}"{% if nav == "home" %} aria-current="page"{% endif %}>{% icon "home" 24 %}خانه</a>
   <a href="{% url 'dashboard' %}"{% if nav == "tasks" %} aria-current="page"{% endif %}>{% icon "tasks" 24 %}کارها</a>
-  <a href="{% url 'home' %}#messages"{% if nav == "messages" %} aria-current="page"{% endif %}>{% icon "chat" 24 %}پیام‌ها</a>
+  <a href="/chat/"{% if nav == "messages" %} aria-current="page"{% endif %}>{% icon "chat" 24 %}پیام‌ها</a>
   <a href="/me/"{% if nav == "me" %} aria-current="page"{% endif %}>{% icon "user" 24 %}من</a>
 </nav>

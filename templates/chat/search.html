@@ -1,0 +1,12 @@
+{% extends "base.html" %}{% load fa %}
+{% block header_title %}جستجو در گفتگوها{% endblock %}
+{% block content %}
+<form method="get" class="kh-stack" role="search">{% if room %}<input type="hidden" name="room" value="{{ room.key }}">{% endif %}
+  <input class="kh-input" name="q" value="{{ q }}" aria-label="جستجو در گفتگو" placeholder="جستجو در گفتگو" autofocus>
+  <button class="kh-btn kh-btn--primary" type="submit">{% icon "search" 20 %}جستجو</button>
+</form>
+<div class="kh-stack">
+{% for m in results %}<a class="kh-req" href="/chat/{{ m.room }}/#m{{ m.pk }}"><span class="kh-req__body"><span class="kh-req__title">{{ m.body|truncatechars:120 }}</span><span class="kh-muted">{{ m.sender.full_name }} · {{ m.created_at|jdatetime|fa_digits }}</span></span></a>
+{% empty %}{% if q %}<p class="kh-muted">چیزی پیدا نشد.</p>{% endif %}{% endfor %}
+</div>
+{% endblock %}
