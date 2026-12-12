@@ -1,0 +1,15 @@
+# gitleaks configuration: default rules, plus an allow-list for test-only keys and examples.
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Fixed test-only keys and placeholder values in examples"
+paths = [
+  '''karghahyar/settings/test\.py''',
+  '''\.env(\.windows)?\.example''',
+  '''docs_fa/.*\.md''',
+]
+regexes = [
+  '''change-me''',
+  '''ci-only''',
+]

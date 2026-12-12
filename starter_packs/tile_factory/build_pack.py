@@ -17,7 +17,7 @@ ROOT = Path(__file__).resolve().parents[2]
 SOURCE = ROOT / "docs" / "ui" / "org_tree_original_reference.html"
 TARGET = Path(__file__).resolve().parent / "pack.json"
 REQUEST_TYPES = Path(__file__).resolve().parent / "request_types.csv"
-FORMS = Path(__file__).resolve().parent / "forms.json"  # 10 sample forms (ordinary, editable)
+FORMS = Path(__file__).resolve().parent / "forms.json"  # 11 sample forms (incl. the pilot feedback form) (ordinary, editable)
 
 GROUP_NODES = {"ستاد مدیرعامل"}  # a grouping of posts, not a post itself
 SHIFT_SUBTREES = {"مدیر تولید", "مدیر نگهداری و تعمیرات"}

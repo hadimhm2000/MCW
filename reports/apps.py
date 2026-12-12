@@ -9,4 +9,4 @@ class ReportsConfig(AppConfig):
     verbose_name = "Reports"
 
     def ready(self) -> None:
-        from reports import catalog, timeline  # noqa: F401  (registers the reports and timeline kinds)
+        from reports import catalog, kpis, timeline  # noqa: F401  (registers reports and timeline kinds)

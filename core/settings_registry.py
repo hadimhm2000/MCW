@@ -38,6 +38,7 @@ GROUPS: dict[str, str] = {
     "work": "کار و شیفت",
     "messenger": "پیام‌رسان و اعلان",
     "forms": "فرم و امضا",
+    "backup": "پشتیبان و پایش",
 }
 
 DEFINITIONS: tuple[SettingDef, ...] = (
@@ -335,6 +336,35 @@ DEFINITIONS: tuple[SettingDef, ...] = (
         "کمترین پهنای امضا (درصد کادر)",
         min_value=1,
         max_value=90,
+    ),
+    SettingDef(
+        "backup.keep_copies",
+        "int",
+        30,
+        "backup",
+        "تعداد نسخه‌های پشتیبان نگهداری‌شده",
+        "پشتیبان رمزنگاری‌شده هر شب گرفته می‌شود و قدیمی‌ترها پاک می‌شوند.",
+        min_value=3,
+        max_value=365,
+    ),
+    SettingDef(
+        "backup.max_age_hours",
+        "int",
+        26,
+        "backup",
+        "هشدار اگر آخرین پشتیبان قدیمی‌تر از این باشد (ساعت)",
+        min_value=2,
+        max_value=240,
+    ),
+    SettingDef(
+        "security.write_rate_per_minute",
+        "int",
+        120,
+        "login",
+        "سقف درخواست‌های ثبت و تغییر در دقیقه برای هر نفر",
+        "بیش از این، سامانه چند لحظه صبر می‌خواهد (جلوگیری از سوءاستفاده).",
+        min_value=10,
+        max_value=10000,
     ),
 )
 

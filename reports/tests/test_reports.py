@@ -236,3 +236,12 @@ def test_pages_render(lw: dict[str, Any], login_as: Any) -> None:  # noqa: F811
     assert client.get("/reports/forms_letters/").status_code == 200
     assert client.get("/archive/?secret=1").status_code == 200
     assert client.get("/reports/activity/").status_code == 403
+
+
+def test_pilot_kpis(lw: dict[str, Any], login_as: Any) -> None:  # noqa: F811
+    w = lw
+    submit(w)
+    assert base.get(w["worker"], "kpis") is None and base.get(w["mgr"], "kpis") is not None
+    rows = {r[1].value: r[2].value for r in base.REPORTS["kpis"].build(w["mgr"], base.Filters())[0].rows}
+    assert rows["تعداد درخواست‌ها"] == 1 and rows["فرم‌های دیجیتال فعال"] == 0
+    assert "شاخص‌های پایلوت" in login_as(w["mgr"]).get("/reports/kpis/").content.decode()

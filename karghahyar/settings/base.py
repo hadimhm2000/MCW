@@ -51,11 +51,13 @@ INSTALLED_APPS = DJANGO_APPS + THIRD_PARTY_APPS + LOCAL_APPS
 
 MIDDLEWARE = [
     "django.middleware.security.SecurityMiddleware",
+    "core.security_middleware.SecurityHeadersMiddleware",
     "django.contrib.sessions.middleware.SessionMiddleware",
     "django.middleware.common.CommonMiddleware",
     "django.middleware.csrf.CsrfViewMiddleware",
     "core.middleware.RlsTransactionMiddleware",
     "identity.middleware.PersonSessionMiddleware",
+    "core.security_middleware.WriteRateLimitMiddleware",
     "django.contrib.messages.middleware.MessageMiddleware",
     "django.middleware.clickjacking.XFrameOptionsMiddleware",
 ]
@@ -188,6 +190,10 @@ SESSION_COOKIE_HTTPONLY = True
 SESSION_COOKIE_SAMESITE = "Lax"
 CSRF_COOKIE_SAMESITE = "Lax"
 X_FRAME_OPTIONS = "DENY"
+# Extra origins allowed for images/media/fetch, e.g. the MinIO address used in signed URLs.
+CSP_EXTRA_SOURCES = env.list("CSP_EXTRA_SOURCES", default=[])
+# Trust X-Forwarded-For only behind your own reverse proxy (IIS/nginx); used for rate limits.
+USE_X_FORWARDED_FOR = env.bool("USE_X_FORWARDED_FOR", default=False)
 SECURE_CONTENT_TYPE_NOSNIFF = True
 SECURE_REFERRER_POLICY = "same-origin"
 
@@ -214,6 +220,12 @@ CELERY_BEAT_SCHEDULE = {
         "schedule": crontab(minute=10, hour=6),
     },
 }
+
+# Encrypted backups (core/backup.py). Keep a copy of the key OFF this server.
+BACKUP_DIR = Path(env.str("BACKUP_DIR", default=str(BASE_DIR / "backups")))
+BACKUP_ENCRYPTION_KEY = env.str("BACKUP_ENCRYPTION_KEY", default="")
+# Folder with pg_dump/pg_restore/psql when they are not on PATH (e.g. C:\Program Files\PostgreSQL\16\bin).
+PG_BIN_DIR = env.str("PG_BIN_DIR", default="")
 
 # E-mail (only scheduled reports use it). Leave EMAIL_HOST empty to keep reports in-app only.
 EMAIL_HOST = env.str("EMAIL_HOST", default="")

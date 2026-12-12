@@ -143,7 +143,7 @@ def test_letterheads_and_forms_travel_with_the_configuration(fw, lh, admin_perso
 
 def test_tile_factory_pack_has_ten_editable_sample_forms(fw, admin_person) -> None:  # noqa: F811
     pack: dict[str, Any] = read_pack("tile_factory")
-    assert len(pack["forms"]) == 10 and "letterheads" not in pack  # sample letterhead only in tests
+    assert len(pack["forms"]) == 11 and "letterheads" not in pack  # sample letterhead only in tests
     Form.objects.filter(title="درخواست مرخصی").update(title="درخواست مرخصی (قدیمی)")
     apply_config({"format": FORMAT, "version": 1, "forms": pack["forms"]}, actor=admin_person)
     leave = Form.objects.get(title="درخواست مرخصی")

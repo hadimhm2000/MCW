@@ -35,3 +35,7 @@ PUSH_PROVIDER = "core.delivery.MockPushProvider"
 # The cloud test box ships Chromium outside Playwright's cache; elsewhere leave it to Playwright.
 if not PLAYWRIGHT_CHROMIUM and Path("/opt/pw-browsers/chromium").exists():
     PLAYWRIGHT_CHROMIUM = "/opt/pw-browsers/chromium"
+
+# The write rate limit has its own test (it would trip across the whole suite otherwise).
+WRITE_RATE_LIMIT_ENABLED = False
+BACKUP_ENCRYPTION_KEY = "MXllZ2hXbU1yX3pLMm9mVDE4c3lQRkx0dm5Vd0ZzeHM="

@@ -30,6 +30,12 @@ KINDS: dict[str, Kind] = {
     "login.denied": Kind(
         "حساب یک همکار به‌دلیل ورود ناشناس قفل شد", NotificationLevel.URGENT, "/people/{ref_id}/"
     ),
+    # system watch (step 3.12): fixed titles, no details
+    "system.audit_broken": Kind(
+        "هشدار ممیزی: زنجیره ثبت اقدام‌ها ناسازگار است", NotificationLevel.URGENT, "/"
+    ),
+    "system.backup_failed": Kind("پشتیبان‌گیری یا آزمون بازیابی ناموفق بود", NotificationLevel.URGENT, "/"),
+    "system.health": Kind("یک بخش از سرور مشکل دارد", NotificationLevel.IMPORTANT, "/"),
     # requests and approvals (section 7.1)
     "request.pending_approval": Kind("درخواست تازه‌ای منتظر تأیید شماست", url="/requests/{ref_id}/"),
     "request.urgent_pending": Kind(

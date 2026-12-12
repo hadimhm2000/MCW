@@ -521,5 +521,92 @@
    }
   ],
   "direct_superior": true
+ },
+ {
+  "title": "بازخورد پایلوت کارگاه‌یار",
+  "category": "عمومی",
+  "keywords": "بازخورد نظر پایلوت آزمایشی",
+  "schema": {
+   "steps": [
+    {
+     "title": "نظر شما",
+     "fields": [
+      {
+       "key": "ease",
+       "type": "choice",
+       "label": "ثبت درخواست چقدر ساده بود؟",
+       "required": true,
+       "options": [
+        "خیلی خوب",
+        "خوب",
+        "متوسط",
+        "بد"
+       ]
+      },
+      {
+       "key": "seconds",
+       "type": "number",
+       "label": "ثبت اولین درخواست حدوداً چند ثانیه طول کشید؟",
+       "required": false,
+       "unit": "ثانیه"
+      },
+      {
+       "key": "no_help",
+       "type": "choice",
+       "label": "بدون کمک دیگران توانستید درخواست ثبت کنید؟",
+       "required": true,
+       "options": [
+        "بله",
+        "نه"
+       ]
+      },
+      {
+       "key": "useful",
+       "type": "choice",
+       "label": "سامانه چقدر کار روزانه شما را راحت‌تر کرد؟",
+       "required": true,
+       "options": [
+        "خیلی خوب",
+        "خوب",
+        "متوسط",
+        "بد"
+       ]
+      },
+      {
+       "key": "notices",
+       "type": "choice",
+       "label": "تعداد اعلان‌ها چطور بود؟",
+       "required": false,
+       "options": [
+        "کم",
+        "مناسب",
+        "زیاد"
+       ]
+      },
+      {
+       "key": "problem",
+       "type": "text",
+       "label": "کجا گیر کردید یا چه چیزی سخت بود؟",
+       "required": false
+      },
+      {
+       "key": "idea",
+       "type": "text",
+       "label": "پیشنهاد شما",
+       "required": false
+      }
+     ]
+    }
+   ]
+  },
+  "description": "فرم کوتاه بازخورد دوره آزمایشی (۲ دقیقه)",
+  "confidentiality": "normal",
+  "requires_approver_signature": false,
+  "visibility": [
+   {
+    "type": "all"
+   }
+  ],
+  "direct_superior": true
  }
 ]
