@@ -54,7 +54,8 @@ MIDDLEWARE = [
     "django.contrib.sessions.middleware.SessionMiddleware",
     "django.middleware.common.CommonMiddleware",
     "django.middleware.csrf.CsrfViewMiddleware",
-    "django.contrib.auth.middleware.AuthenticationMiddleware",
+    "core.middleware.RlsTransactionMiddleware",
+    "identity.middleware.PersonSessionMiddleware",
     "django.contrib.messages.middleware.MessageMiddleware",
     "django.middleware.clickjacking.XFrameOptionsMiddleware",
 ]
@@ -79,11 +80,19 @@ TEMPLATES = [
 ]
 
 # PostgreSQL only (never SQLite): Row-Level Security needs it.
+# DATABASE_URL       = runtime connection of web/worker/beat, as the app role (NOT the table owner)
+# DATABASE_OWNER_URL = owner of the tables; used only by `migrate` and by the test runner.
 DATABASES = {"default": env.db("DATABASE_URL")}
 DATABASES["default"]["ATOMIC_REQUESTS"] = False
 DATABASES["default"]["CONN_MAX_AGE"] = env.int("DB_CONN_MAX_AGE", default=60)
 if DATABASES["default"]["ENGINE"] != "django.db.backends.postgresql":
     raise environ.ImproperlyConfigured("DATABASE_URL must point to PostgreSQL (RLS needs it).")
+DATABASE_OWNER: dict[str, Any] = (
+    env.db("DATABASE_OWNER_URL") if env.str("DATABASE_OWNER_URL", default="") else dict(DATABASES["default"])
+)
+# Name and password of the non-owner role the app uses; created by migration core 0003.
+DB_APP_ROLE = env.str("DB_APP_ROLE", default="karghahyar_app")
+DB_APP_PASSWORD = env.str("DB_APP_PASSWORD", default="")
 
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 

@@ -28,11 +28,14 @@ Alternative to Memurai: Redis inside WSL2 (`sudo apt install redis-server`), rea
 2. Open **SQL Shell (psql)** from the Start menu (press Enter for the defaults, then type the `postgres` password) and run:
 
    ```sql
-   CREATE ROLE karghahyar LOGIN PASSWORD 'change-me' CREATEDB;
+   CREATE ROLE karghahyar LOGIN PASSWORD 'change-me' CREATEDB CREATEROLE;
    CREATE DATABASE karghahyar OWNER karghahyar;
    ```
 
-   `CREATEDB` is needed because `pytest` creates and drops a separate `test_karghahyar` database.
+   `karghahyar` owns the tables. `CREATEDB` is needed because `pytest` creates and drops a separate
+   `test_karghahyar` database; `CREATEROLE` lets the first `migrate` create the app role `karghahyar_app`.
+   The app itself connects as `karghahyar_app`, which does not own the tables, so Row-Level Security
+   cannot be bypassed.
 3. Check that the service runs: `Get-Service postgresql*` in PowerShell shows `Running`.
 
 ## 2. Memurai (Redis)
@@ -60,8 +63,11 @@ Open `.env` in a text editor and change at least:
 
 - `DJANGO_SECRET_KEY`: any long random string. To make one:
   `.\.venv\Scripts\python.exe -c "import secrets; print(secrets.token_urlsafe(50))"`
-- `DATABASE_URL`: the password you gave the `karghahyar` role,
+- `DATABASE_OWNER_URL`: the password you gave the `karghahyar` role,
   e.g. `postgres://karghahyar:YOUR_PASSWORD@localhost:5432/karghahyar`
+- `DB_APP_PASSWORD` and the same password inside `DATABASE_URL`
+  (`postgres://karghahyar_app:APP_PASSWORD@localhost:5432/karghahyar`). `migrate` creates this role.
+- `FIELD_ENCRYPTION_KEY`: run the command shown in the file and paste the result.
 
 Keep `FILE_STORAGE=local`. Uploaded files are stored in the `media\` folder of the project.
 

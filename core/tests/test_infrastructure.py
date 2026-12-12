@@ -28,6 +28,7 @@ def test_all_apps_installed() -> None:
         assert app in settings.INSTALLED_APPS
 
 
+@pytest.mark.django_db
 def test_celery_task_runs_eagerly_in_tests() -> None:
     assert ping.delay().get(timeout=5) == "pong"
 

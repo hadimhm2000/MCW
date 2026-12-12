@@ -1,6 +1,11 @@
 """Test settings. Tests always run against a real PostgreSQL server."""
 
 from .base import *  # noqa: F403
+from .base import DATABASE_OWNER, DATABASES
+
+# The test runner creates the test database, so it connects as the owner.
+# RLS tests switch to the app role with SET LOCAL ROLE.
+DATABASES["default"] = {**DATABASE_OWNER, "ATOMIC_REQUESTS": False, "CONN_MAX_AGE": 0}
 
 DEBUG = False
 ALLOWED_HOSTS = ["testserver", "localhost"]

@@ -89,12 +89,16 @@ environment variables: they live in the database `settings` table (from step 1.2
 | --- | --- |
 | `DJANGO_SETTINGS_MODULE` | `karghahyar.settings.dev`, `.prod` or `.test` |
 | `DJANGO_SECRET_KEY` | required |
-| `DATABASE_URL` | PostgreSQL URL (SQLite is refused) |
+| `DATABASE_URL` | runtime PostgreSQL URL, as the app role that does not own the tables (SQLite is refused) |
+| `DATABASE_OWNER_URL` | owner of the tables; used by `migrate` and by `pytest` |
+| `DB_APP_ROLE`, `DB_APP_PASSWORD` | the app role that `migrate` creates (RLS applies to it) |
+| `FIELD_ENCRYPTION_KEY` | Fernet key for encrypted fields (national ID, TOTP secrets) |
 | `REDIS_URL` | Redis for Channels and Celery |
 | `FILE_STORAGE` | `minio` (default) or `local` |
 | `MINIO_*` | MinIO endpoint, keys, bucket (only for `FILE_STORAGE=minio`) |
 
 ## Tests and code quality
 
-`pytest` always runs against a real PostgreSQL server (the user in `DATABASE_URL` needs `CREATEDB`).
+`pytest` always runs against a real PostgreSQL server as the owner in `DATABASE_OWNER_URL` (it needs `CREATEDB`
+and `CREATEROLE`). The RLS tests switch to the app role with `SET LOCAL ROLE` to prove that policies hold.
 `ruff` and `mypy --strict` (with django-stubs) must be clean. Install the git hooks with `pre-commit install`.
