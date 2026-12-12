@@ -1,5 +1,25 @@
-{% comment %}Placeholder task card (step 2.2). Step 2.4 adds the actions.{% endcomment %}{% load fa %}
-<article class="kh-task" id="task-{{ task.pk }}">
-  <div class="kh-task__top"><h3 class="kh-task__title">{{ task.title }}</h3></div>
-  <div class="kh-task__meta">ارجاع از {{ task.assigned_by.full_name }}{% if task.due_at %} · موعد {{ task.due_at|jdatetime }}{% endif %}</div>
+{% load fa %}<article class="kh-task{% if task.late %} kh-task--late{% endif %}" id="task-{{ task.pk }}" x-data="{ cant: false }">
+  <div class="kh-task__top">
+    <h3 class="kh-task__title"><a class="kh-task__link" href="/tasks/{{ task.pk }}/">{{ task.title }}</a></h3>
+    {% if task.late %}<span class="kh-badge kh-badge--late">{% icon "clock" 14 %}{{ task.due_at|overdue|default:"دارای تأخیر" }}</span>
+    {% elif task.status == "assigned" %}{% with p=task.request.priority %}{% if p == "urgent" %}<span class="kh-badge kh-badge--urgent">{% icon "alert" 14 %}فوری</span>{% elif p == "important" %}<span class="kh-badge kh-badge--warn">{% icon "alert" 14 %}مهم</span>{% else %}<span class="kh-badge kh-badge--neutral">{% icon "dot" 14 %}ارجاع‌شده</span>{% endif %}{% endwith %}
+    {% else %}<span class="kh-badge kh-badge--progress">{% icon "dot" 14 %}در حال انجام</span>{% endif %}
+  </div>
+  <div class="kh-task__meta">ارجاع از {{ task.from_label }}{% if task.due_at %} · موعد {{ task.due_at|jwhen }}{% endif %}{% if task.request.place_text %} · {{ task.request.place_text }}{% endif %}</div>
+  <div class="kh-task__actions">
+    {% if task.status == "assigned" %}
+    <form method="post" action="/tasks/{{ task.pk }}/seen/" data-offline="task_seen">{% csrf_token %}<input type="hidden" name="next" value="{{ next|default:'/' }}"><button class="kh-act kh-act--seen" type="submit">مشاهده کردم</button></form>
+    {% else %}
+    <form method="post" action="/tasks/{{ task.pk }}/done/" data-offline="task_done">{% csrf_token %}<input type="hidden" name="next" value="{{ next|default:'/' }}"><button class="kh-act kh-act--done" type="submit">{% icon "check" 20 %}انجام و تکمیل شد</button></form>
+    {% endif %}
+    <a class="kh-act kh-act--cant" href="/tasks/{{ task.pk }}/cant/?next={{ next|default:'/'|urlencode }}" @click.prevent="cant = true">نمی‌توانم</a>
+  </div>
+  <div class="kh-modal-backdrop" x-show="cant" x-cloak @keydown.escape.window="cant = false" @click.self="cant = false">
+    <div class="kh-modal" role="dialog" aria-modal="true" aria-labelledby="cant-{{ task.pk }}">
+      <h2 class="kh-modal__title" id="cant-{{ task.pk }}">نمی‌توانم انجام دهم</h2>
+      <p class="kh-muted">{{ task.title }}</p>
+      <a class="kh-btn kh-btn--primary kh-btn--main" href="/tasks/{{ task.pk }}/cant/?next={{ next|default:'/'|urlencode }}">انتخاب دلیل و واگذاری</a>
+      <button class="kh-btn kh-btn--secondary" type="button" @click="cant = false">انصراف</button>
+    </div>
+  </div>
 </article>

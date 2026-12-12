@@ -522,9 +522,12 @@ def decline(
         raise FlowError("برای «دلیل دیگر» توضیح بنویسید.")
     with system_context(), transaction.atomic():
         task = _lock_task(task.pk)
+        last = task.transfers.order_by("-at", "-pk").first()
+        if last is not None and last.from_person_id == person.pk and task.assigned_to_id != person.pk:
+            return task  # double press: this person already handed the task on
         _own_task(person, task)
         if task.status == TS.DECLINED:
-            return task  # double press
+            return task
         now = timezone.now()
         _set_task_status(
             task,

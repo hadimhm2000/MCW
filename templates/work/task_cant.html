@@ -1,0 +1,19 @@
+{% extends "base.html" %}{% load fa %}
+{% block title %}نمی‌توانم{% endblock %}
+{% block header %}{% include "work/_header.html" %}{% endblock %}
+{% block content %}
+<form method="post" class="kh-card kh-stack" aria-labelledby="h-cant" data-offline="task_cant">{% csrf_token %}
+  <input type="hidden" name="next" value="{{ request.GET.next|default:'/' }}">
+  <h1 class="kh-section-title" id="h-cant">نمی‌توانم انجام دهم: {{ task.title }}</h1>
+  <fieldset class="kh-stack kh-fieldset"><legend>دلیل</legend>
+    {% for value, label in reasons %}<label class="kh-check"><input type="radio" name="reason" value="{{ value }}" required{% if forloop.first %} checked{% endif %}> {{ label }}</label>{% endfor %}
+  </fieldset>
+  <div class="kh-field"><label for="note">توضیح (برای «دلیل دیگر» لازم است)</label><input id="note" name="note" maxlength="500"></div>
+  <fieldset class="kh-stack kh-fieldset"><legend>واگذاری به</legend>
+    {% if cap_reached %}<p class="kh-alert kh-alert--error" role="alert">این کار به سقف واگذاری رسیده و به سرپرست برمی‌گردد.</p>{% endif %}
+    <label class="kh-check"><input type="radio" name="to" value="supervisor" checked> {% icon "undo" 18 %} بازگرداندن به سرپرست</label>
+    {% if not cap_reached %}{% for s in suggestions %}<label class="kh-check"><input type="radio" name="to" value="{{ s.person.pk }}"> {{ s.person.full_name }} <span class="kh-muted">· {{ s.post_title }}</span></label>{% endfor %}{% endif %}
+  </fieldset>
+  <div class="kh-row"><button class="kh-btn kh-btn--primary kh-btn--main" type="submit">ثبت</button><a class="kh-btn kh-btn--secondary" href="{{ request.GET.next|default:'/' }}">انصراف</a></div>
+</form>
+{% endblock %}

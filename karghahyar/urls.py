@@ -9,7 +9,7 @@ from identity import people_views as people
 from org import role_views
 from org import views as org_views
 from work import admin_views as work_admin
-from work import request_views
+from work import request_views, task_views
 from work import views as work_views
 
 urlpatterns = [
@@ -42,6 +42,11 @@ urlpatterns = [
     path("requests/<int:request_id>/act/", request_views.request_action, name="request_action"),
     path("requests/<int:request_id>/approve/", request_views.quick_approve, name="request_quick_approve"),
     path("approvals/", request_views.approvals, name="approvals"),
+    path("tasks/", task_views.my_tasks, name="my_tasks"),
+    path("tasks/<int:task_id>/", task_views.task_detail, name="task_detail"),
+    path("tasks/<int:task_id>/seen/", task_views.task_seen, name="task_seen"),
+    path("tasks/<int:task_id>/done/", task_views.task_done, name="task_done"),
+    path("tasks/<int:task_id>/cant/", task_views.task_cant, name="task_cant"),
     path("forms/", work_views.forms_library, name="forms_library"),
     path("org/", org_views.org_tree, name="org_tree"),
     path("org/export/", org_views.tree_export, name="org_tree_export"),

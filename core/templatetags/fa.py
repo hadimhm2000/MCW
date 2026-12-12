@@ -92,6 +92,49 @@ def num(value: Any) -> str:
 
 
 @register.filter
+def jwhen(value: datetime | None) -> str:
+    """'امروز ۱۶:۰۰' / 'دیروز ۱۸:۰۰' / 'فردا ۰۸:۰۰', otherwise the Jalali date and time."""
+    if value is None:
+        return ""
+    local = timezone.localtime(value)
+    days = (local.date() - timezone.localdate()).days
+    names = {0: "امروز", -1: "دیروز", 1: "فردا"}
+    if days in names:
+        return f"{names[days]} {format_jtime(value)}"
+    return format_jdatetime(value)
+
+
+@register.filter
+def overdue(value: datetime | None) -> str:
+    """'۲ ساعت تأخیر' / '۴۰ دقیقه تأخیر' / '۳ روز تأخیر' for a past due time (empty if not late)."""
+    if value is None:
+        return ""
+    minutes = int((timezone.now() - value).total_seconds() // 60)
+    if minutes <= 0:
+        return ""
+    if minutes < 60:
+        return f"{to_fa_digits(minutes)} دقیقه تأخیر"
+    if minutes < 48 * 60:
+        return f"{to_fa_digits(minutes // 60)} ساعت تأخیر"
+    return f"{to_fa_digits(minutes // 1440)} روز تأخیر"
+
+
+@register.filter
+def ago(value: datetime | None) -> str:
+    """'۱۵ دقیقه پیش' / '۱ ساعت پیش' / Jalali date for older times."""
+    if value is None:
+        return ""
+    minutes = int((timezone.now() - value).total_seconds() // 60)
+    if minutes < 1:
+        return "همین الان"
+    if minutes < 60:
+        return f"{to_fa_digits(minutes)} دقیقه پیش"
+    if minutes < 24 * 60:
+        return f"{to_fa_digits(minutes // 60)} ساعت پیش"
+    return format_jdatetime(value)
+
+
+@register.filter
 def jdate(value: date | datetime | None) -> str:
     return format_jdate(value)
 

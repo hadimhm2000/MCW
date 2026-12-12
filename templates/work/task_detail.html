@@ -1,0 +1,34 @@
+{% extends "base.html" %}{% load fa %}
+{% block title %}{{ task.title }}{% endblock %}
+{% block header %}{% include "work/_header.html" %}{% endblock %}
+{% block content %}
+<section class="kh-card kh-stack" aria-labelledby="h-task">
+  <h1 class="kh-task__title" id="h-task">{{ task.title }}</h1>
+  <div class="kh-task__meta">ارجاع از {{ task.from_label }} · {{ task.get_role_label_display }}{% if task.due_at %} · موعد {{ task.due_at|jwhen }}{% endif %} · {{ task.get_status_display }}</div>
+  {% if task.description %}<p>{{ task.description }}</p>{% endif %}
+  {% if request_attachments %}<div class="kh-row">{% for a in request_attachments %}<a class="kh-btn kh-btn--secondary" href="{% url 'file_download' a.file_id %}">{% icon "camera" 18 %}پیوست درخواست {{ forloop.counter|fa_digits }}</a>{% endfor %}</div>{% endif %}
+  <ul class="kh-timeline">
+    <li>ارجاع: {{ task.assigned_at|jdatetime }}</li>
+    {% if task.seen_at %}<li>مشاهده کردم: {{ task.seen_at|jdatetime }}</li>{% endif %}
+    {% if task.declined_at %}<li>نمی‌توانم: {{ task.declined_at|jdatetime }} ({{ task.get_decline_reason_display }}{% if task.decline_note %}: {{ task.decline_note }}{% endif %})</li>{% endif %}
+    {% if task.done_at %}<li>انجام و تکمیل شد: {{ task.done_at|jdatetime }}{% if task.done_note %} · {{ task.done_note }}{% endif %}</li>{% endif %}
+  </ul>
+  {% if task.request_id %}<a class="kh-btn kh-btn--ghost" href="/requests/{{ task.request_id }}/">مشاهده درخواست</a>{% endif %}
+</section>
+{% if mine and task.status != "done" and task.status != "closed" and task.status != "declined" %}
+<form method="post" action="/tasks/{{ task.pk }}/done/" enctype="multipart/form-data" class="kh-card kh-stack" aria-labelledby="h-done">{% csrf_token %}
+  <input type="hidden" name="next" value="/tasks/{{ task.pk }}/">
+  <h2 class="kh-section-title" id="h-done">انجام و تکمیل شد</h2>
+  <div class="kh-field"><label for="note">توضیح (اختیاری)</label><input id="note" name="note" maxlength="500"></div>
+  <label class="kh-media__btn">{% icon "camera" 22 %}<span>عکس (اختیاری)</span><input type="file" name="photo" accept="image/*" capture="environment"></label>
+  <button class="kh-act kh-act--done" type="submit">{% icon "check" 20 %}انجام و تکمیل شد</button>
+</form>
+{% endif %}
+{% if transfers %}
+<section class="kh-stack" aria-labelledby="h-chain">
+  <h2 class="kh-section-title" id="h-chain">زنجیره واگذاری</h2>
+  <ol class="kh-timeline">{% for t in transfers %}<li>{{ t.from_person.full_name }} ← {{ t.to_person.full_name }}{% if t.by_supervisor_return %} (برگشت به سرپرست){% endif %}{% if t.reason %} · {{ t.get_reason_display }}{% endif %}{% if t.note %}: {{ t.note }}{% endif %} · <span class="kh-muted">{{ t.at|jdatetime }}</span></li>{% endfor %}</ol>
+</section>
+{% endif %}
+{% for a in attachments %}<a class="kh-btn kh-btn--secondary" href="{% url 'file_download' a.file_id %}">{% icon "camera" 18 %}عکس انجام کار</a>{% endfor %}
+{% endblock %}

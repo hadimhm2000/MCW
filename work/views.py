@@ -73,6 +73,21 @@ def my_open_tasks(person: Any) -> list[Task]:
     )
 
 
+def decorate(tasks: list[Task]) -> list[Task]:
+    """Card helpers: `from_label` (the referrer's post title, else name) and `late`."""
+    from django.utils import timezone
+
+    now = timezone.now()
+    cache: dict[int, str] = {}
+    for task in tasks:
+        if task.assigned_by_id not in cache:
+            post = routing.primary_position(task.assigned_by)
+            cache[task.assigned_by_id] = post.title if post else task.assigned_by.full_name
+        task.from_label = cache[task.assigned_by_id]  # type: ignore[attr-defined]
+        task.late = task.is_delayed or bool(task.due_at and task.due_at < now)  # type: ignore[attr-defined]
+    return tasks
+
+
 def my_requests(person: Any, limit: int = 5) -> list[Request]:
     rows = (
         Request.objects.filter(requester=person)
@@ -104,7 +119,7 @@ def home(request: HttpRequest) -> HttpResponse:
         "nav": "home",
         **header_context(person),
         "buttons": buttons_for(position) if can(person, "request.create") else [],
-        "tasks": my_open_tasks(person),
+        "tasks": decorate(my_open_tasks(person)),
         "requests": my_requests(person),
         "status_badge": STATUS_BADGE,
         "pending_count": len(flow.pending_approvals(person)),

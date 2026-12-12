@@ -166,3 +166,8 @@ a { color: var(--kh-link); }
 .kh-pick { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; justify-content: space-between; }
 .kh-pick select { min-block-size: var(--kh-touch); border: 2px solid var(--kh-field-border); border-radius: 10px; background: var(--kh-card); color: var(--kh-text); font: inherit; padding-inline: 8px; }
 .kh-timeline { margin: 0; padding-inline-start: 20px; display: flex; flex-direction: column; gap: 6px; }
+.kh-badge--late { background: var(--kh-card); color: var(--kh-danger-text); }
+.kh-task__link { color: inherit; text-decoration: none; }
+.kh-fieldset { border: 0; padding: 0; margin: 0; }
+.kh-fieldset legend { font-weight: 700; margin-block-end: 4px; }
+[x-cloak] { display: none !important; }

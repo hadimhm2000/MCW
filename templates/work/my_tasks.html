@@ -1,0 +1,15 @@
+{% extends "base.html" %}{% load fa %}
+{% block title %}کارهای من{% endblock %}
+{% block header %}{% include "work/_header.html" %}{% endblock %}
+{% block content %}
+<section class="kh-stack" aria-labelledby="h-open">
+  <h1 class="kh-section-title" id="h-open">کارهای واگذارشده به من{% if tasks %} <span class="kh-count">{{ tasks|length|fa_digits }}</span>{% endif %}</h1>
+  {% for task in tasks %}{% include "work/_task_card.html" %}{% empty %}<p class="kh-muted">فعلاً کاری به شما واگذار نشده است.</p>{% endfor %}
+</section>
+{% if recent %}
+<section class="kh-stack" aria-labelledby="h-recent">
+  <h2 class="kh-section-title" id="h-recent">انجام‌شده‌های اخیر</h2>
+  {% for t in recent %}<a class="kh-req" href="/tasks/{{ t.pk }}/"><span class="kh-req__body"><span class="kh-req__title">{{ t.title }}</span><span class="kh-muted">{{ t.done_at|jdatetime }}</span></span><span class="kh-badge kh-badge--ok">{% icon "check" 14 %}{{ t.get_status_display }}</span></a>{% endfor %}
+</section>
+{% endif %}
+{% endblock %}
