@@ -103,7 +103,7 @@ def test_excel_and_pdf_exports(lw: dict[str, Any], login_as: Any) -> None:  # no
     client = login_as(w["mgr"])
     resp = client.get("/reports/requests/?format=xlsx")
     assert resp.status_code == 200 and "spreadsheet" in resp["Content-Type"]
-    ws = load_workbook(io.BytesIO(resp.content)).active
+    ws = load_workbook(io.BytesIO(resp.content)).worksheets[0]
     values = [c for row in ws.iter_rows(values_only=True) for c in row if c is not None]
     assert "وضعیت درخواست‌ها" in values and "درخواست تعمیر" in values and 1 in values
     html = __import__("reports.export", fromlist=["to_html"]).to_html(
