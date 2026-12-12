@@ -1,0 +1,97 @@
+# Karghahyar: web (ASGI/Daphne), worker (Celery), beat (Celery beat), postgres, redis, minio.
+# Usage: cp .env.example .env  (edit the secrets)  then  docker compose up --build
+# Set INSTALL_DEV=false in .env to build a production image without test tools.
+
+x-app: &app
+  build:
+    context: .
+    args:
+      INSTALL_DEV: ${INSTALL_DEV:-true}
+  image: karghahyar:latest
+  env_file: .env
+  environment:
+    DJANGO_SETTINGS_MODULE: ${DJANGO_SETTINGS_MODULE:-karghahyar.settings.dev}
+  depends_on:
+    postgres:
+      condition: service_healthy
+    redis:
+      condition: service_healthy
+    minio:
+      condition: service_healthy
+  restart: unless-stopped
+
+services:
+  web:
+    <<: *app
+    command: >
+      sh -c "python manage.py migrate --noinput &&
+             python manage.py ensure_storage_bucket &&
+             daphne -b 0.0.0.0 -p 8000 karghahyar.asgi:application"
+    ports:
+      - "8000:8000"
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://localhost:8000/health"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+
+  worker:
+    <<: *app
+    command: celery -A karghahyar worker --loglevel=info
+
+  beat:
+    <<: *app
+    command: celery -A karghahyar beat --loglevel=info --schedule /tmp/celerybeat-schedule
+
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-karghahyar}
+      POSTGRES_USER: ${POSTGRES_USER:-karghahyar}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    restart: unless-stopped
+    # Not published to the host: the database is reachable only inside the compose network.
+
+  redis:
+    image: redis:7-alpine
+    command: redis-server --appendonly yes
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    restart: unless-stopped
+
+  minio:
+    # Built from MinIO's own source (docker/minio/Dockerfile): MinIO no longer publishes
+    # community images on Docker Hub. The bucket is created by `ensure_storage_bucket`.
+    build:
+      context: docker/minio
+    image: karghahyar-minio:latest
+    environment:
+      MINIO_ROOT_USER: ${MINIO_ACCESS_KEY:?set MINIO_ACCESS_KEY in .env}
+      MINIO_ROOT_PASSWORD: ${MINIO_SECRET_KEY:?set MINIO_SECRET_KEY in .env}
+    volumes:
+      - minio_data:/data
+    healthcheck:
+      test: ["CMD", "wget", "-q", "--spider", "http://localhost:9000/minio/health/live"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    restart: unless-stopped
+    # The console (9001) is not published; open it through an SSH tunnel if needed.
+
+volumes:
+  postgres_data:
+  redis_data:
+  minio_data:

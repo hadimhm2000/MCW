@@ -16,3 +16,4 @@ celerybeat-schedule*
 .DS_Store
 .idea/
 .vscode/
+.test_media/
