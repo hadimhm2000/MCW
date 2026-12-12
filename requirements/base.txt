@@ -15,10 +15,11 @@ pyotp>=2.9,<3.0
 jdatetime>=5.0,<7.0
 openpyxl>=3.1,<4.0
 qrcode>=7.4,<9.0
-Pillow>=10.4,<13.0
+Pillow>=13.0,<14.0
 httpx>=0.27,<1.0
-cryptography>=43.0,<47.0
+cryptography>=50.0,<52.0
 filetype>=1.2,<2.0
 pdfplumber>=0.11,<0.12  # text PDF → draft form (runs in a sandboxed subprocess)
 playwright>=1.49,<2  # official PDF (headless Chromium); run `playwright install chromium` once
-pywebpush>=2.0,<2.4  # Web Push (VAPID); 2.4+ needs cryptography>=47
+pywebpush>=2.5,<3  # Web Push (VAPID)
+autobahn>=26.10.1  # transitive (daphne); pinned for security fixes found by pip-audit

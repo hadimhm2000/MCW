@@ -122,13 +122,18 @@ def _tool(name: str) -> str:
 def _run(cmd: list[str], db: dict[str, Any]) -> None:
     result = subprocess.run(cmd, env=_pg_env(db), capture_output=True, text=True, check=False)  # noqa: S603
     if result.returncode != 0:
-        # pg tools print object names, never row data; keep only the last line
-        tail = (result.stderr or "").strip().splitlines()[-1:] or [""]
-        raise BackupError(f"{Path(cmd[0]).name} failed: {tail[0][:300]}")
+        # pg tools print object names, never row data; keep the first error line (or the last line)
+        lines = (result.stderr or "").strip().splitlines()
+        errors = [line for line in lines if "error" in line.lower() and "errors ignored" not in line]
+        detail = (errors or lines[-1:] or [""])[0]
+        raise BackupError(f"{Path(cmd[0]).name} failed: {detail[:300]}")
 
 
 def owner_db() -> dict[str, Any]:
-    return dict(settings.DATABASE_OWNER)
+    """Owner credentials for the database the app is connected to right now."""
+    from django.db import connection
+
+    return {**settings.DATABASE_OWNER, "NAME": connection.settings_dict["NAME"]}
 
 
 def run_backup(now: datetime | None = None) -> Path:

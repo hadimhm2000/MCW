@@ -33,6 +33,7 @@ jobs:
       DATABASE_OWNER_URL: postgres://karghahyar:ci-only-password@localhost:5432/karghahyar
       REDIS_URL: redis://localhost:6379/0
       FILE_STORAGE: local
+      PG_BIN_DIR: /usr/lib/postgresql/16/bin
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -41,7 +42,8 @@ jobs:
           cache: pip
           cache-dependency-path: requirements/*.txt
       - name: System packages
-        run: sudo apt-get update && sudo apt-get install -y ffmpeg postgresql-client
+        # pg_dump/pg_restore must match the server major version (16) for the restore test
+        run: sudo apt-get update && sudo apt-get install -y ffmpeg postgresql-client-16
       - name: Python packages
         run: |
           pip install -r requirements/dev.txt
