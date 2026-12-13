@@ -219,6 +219,15 @@ CELERY_BEAT_SCHEDULE = {
         "task": "reports.tasks.send_scheduled_reports",
         "schedule": crontab(minute=10, hour=6),
     },
+    # Operations (step 3.12): /health reads the heartbeat; the off-server copy runs at 03:00.
+    "worker-heartbeat": {"task": "core.tasks.heartbeat", "schedule": crontab(minute="*/5")},
+    "watch-health": {"task": "core.tasks.watch_health", "schedule": crontab(minute="*/15")},
+    "nightly-backup": {"task": "core.tasks.nightly_backup", "schedule": crontab(minute=0, hour=2)},
+    "verify-audit-chain": {"task": "core.tasks.verify_audit_chain", "schedule": crontab(minute=30, hour=2)},
+    "weekly-restore-test": {
+        "task": "core.tasks.restore_test",
+        "schedule": crontab(minute=0, hour=4, day_of_week="friday"),
+    },
 }
 
 # Encrypted backups (core/backup.py). Keep a copy of the key OFF this server.
