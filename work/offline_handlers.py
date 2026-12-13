@@ -125,3 +125,7 @@ def register_all() -> None:
     register("task_done", task_done)
     register("task_cant", task_cant)
     register("handover_submit", handover_submit)
+
+    from work.todos import offline_add
+
+    register("todo_add", offline_add)

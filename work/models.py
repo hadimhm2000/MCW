@@ -304,3 +304,17 @@ class CollabItem(TimeStampedModel):
 
     class Meta:
         db_table = "collab_items"
+
+
+class PersonalTodo(SoftDeleteModel):
+    """A private note-to-self item. Only its owner can read or change it (RLS, no system bypass);
+    the text is never logged."""
+
+    owner = models.ForeignKey("identity.Person", on_delete=models.PROTECT, related_name="+")
+    text = models.CharField(max_length=500)
+    done_at = models.DateTimeField(null=True, blank=True)
+    client_uuid = models.UUIDField(unique=True)
+
+    class Meta:
+        db_table = "personal_todos"
+        indexes = [models.Index(fields=["owner", "done_at"], name="personal_todos_owner_idx")]

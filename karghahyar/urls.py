@@ -14,7 +14,7 @@ from identity import people_views as people
 from org import role_views
 from org import views as org_views
 from work import admin_views as work_admin
-from work import collab_views, duty_views, request_views, task_views
+from work import collab_views, duty_views, request_views, task_views, todo_views
 from work import views as work_views
 
 urlpatterns = [
@@ -126,6 +126,8 @@ urlpatterns = [
     path("invites/<int:link_id>/revoke/", invite_views.revoke_invite, name="revoke_invite"),
     path("i/<str:token>/", invite_views.use_invite, name="use_invite"),
     path("me/", people.profile_me, name="profile_me"),
+    path("me/todo/", todo_views.todo_list, name="todo_list"),
+    path("me/todo/<int:item_id>/<str:action>/", todo_views.todo_act, name="todo_act"),
     path("people/search/", people.people_search, name="people_search"),
     path("people/<int:person_id>/", people.person_profile, name="person_profile"),
     path("people/import/", people.people_import, name="people_import"),

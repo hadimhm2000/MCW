@@ -1,0 +1,35 @@
+{% extends "base.html" %}{% load fa %}
+{% block title %}کارهای من · کارگاه‌یار{% endblock %}
+{% block header_title %}کارهای من (یادداشت شخصی){% endblock %}
+{% block content %}
+<p class="kh-muted kh-row">{% icon "lock" 18 %}<span>این فهرست فقط برای خود شماست؛ هیچ‌کس دیگر، حتی مدیر سیستم، آن را نمی‌بیند.</span></p>
+<form method="post" class="kh-card kh-row" x-data>{% csrf_token %}
+  <input type="hidden" name="client_uuid" :value="crypto.randomUUID ? crypto.randomUUID() : ''">
+  <label for="todo-text" class="kh-sr-only">کار تازه</label>
+  <input id="todo-text" name="text" maxlength="{{ max_text }}" required placeholder="کار تازه…" style="flex:1">
+  <button class="kh-btn kh-btn--primary" type="submit">{% icon "plus" 18 %}افزودن</button>
+</form>
+<section class="kh-stack" aria-labelledby="todo-open">
+  <h2 class="kh-section-title" id="todo-open">انجام‌نشده ({{ open_items|length|fa_digits }})</h2>
+  {% for t in open_items %}
+  <div class="kh-card kh-row">
+    <form method="post" action="{% url 'todo_act' t.pk 'toggle' %}">{% csrf_token %}<button class="kh-btn kh-btn--secondary" type="submit" aria-label="انجام شد">{% icon "check" 18 %}انجام شد</button></form>
+    <span style="flex:1">{{ t.text }}</span>
+    <form method="post" action="{% url 'todo_act' t.pk 'remove' %}">{% csrf_token %}<button class="kh-btn kh-btn--ghost" type="submit">{% icon "x" 18 %}حذف</button></form>
+  </div>
+  {% empty %}<p class="kh-muted">کاری در فهرست نیست.</p>{% endfor %}
+</section>
+{% if done %}
+<section class="kh-stack" aria-labelledby="todo-done">
+  <h2 class="kh-section-title" id="todo-done">انجام‌شده ({{ done|length|fa_digits }})</h2>
+  {% for t in done %}
+  <div class="kh-card kh-row">
+    {% status_badge "ok" "انجام شد" %}
+    <s style="flex:1" class="kh-muted">{{ t.text }}</s>
+    <form method="post" action="{% url 'todo_act' t.pk 'toggle' %}">{% csrf_token %}<button class="kh-btn kh-btn--ghost" type="submit">{% icon "undo" 18 %}برگرداندن</button></form>
+    <form method="post" action="{% url 'todo_act' t.pk 'remove' %}">{% csrf_token %}<button class="kh-btn kh-btn--ghost" type="submit">{% icon "x" 18 %}حذف</button></form>
+  </div>
+  {% endfor %}
+</section>
+{% endif %}
+{% endblock %}
