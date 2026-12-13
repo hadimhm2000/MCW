@@ -1,20 +1,20 @@
 {% extends "base.html" %}{% load fa %}
 {% block title %}داشبورد من{% endblock %}
-{% block header %}<header class="kh-header">
-  <div class="kh-header__title">
-    <div>داشبورد من</div>
-    <div class="kh-header__sub">{% if post_title %}{{ post_title }} · {% endif %}{{ kh.today_date }}</div>
+{% block header %}<section class="kh-hero" aria-labelledby="h-dash">
+  <div class="kh-hero__top">
+    <div class="kh-grow"><h1 class="kh-hero__title" id="h-dash">داشبورد من</h1>
+    <div class="kh-hero__sub">{% if post_title %}{{ post_title }} · {% endif %}{{ kh.today_date }}</div></div>
+    <a class="kh-bell" href="/people/search/" aria-label="جستجوی افراد">{% icon "search" 22 %}</a>
+    <a class="kh-bell" href="/notifications/" aria-label="اعلان‌ها{% if unread %}، {{ unread|fa_digits }} مورد جدید{% endif %}">{% icon "bell" 22 %}{% if unread %}<span class="kh-bell__count" aria-hidden="true">{{ unread|fa_digits }}</span>{% endif %}</a>
   </div>
-  <a class="kh-bell" href="/people/search/" aria-label="جستجوی افراد">{% icon "search" 24 %}</a>
-  <a class="kh-bell" href="/notifications/" aria-label="اعلان‌ها{% if unread %}، {{ unread|fa_digits }} مورد جدید{% endif %}">{% icon "bell" 24 %}{% if unread %}<span class="kh-bell__count" aria-hidden="true">{{ unread|fa_digits }}</span>{% endif %}</a>
-</header>{% endblock %}
+  <div class="kh-tiles" role="list">
+    <a class="kh-tile" role="listitem" href="#today"><span class="kh-tile__label">کارهای امروز</span><span class="kh-tile__num">{{ counts.today|fa_digits }}</span></a>
+    <a class="kh-tile{% if counts.late %} kh-tile--late{% endif %}" role="listitem" href="#late"><span class="kh-tile__label">دارای تأخیر</span><span class="kh-tile__num">{{ counts.late|fa_digits }}{% icon "clock" 18 %}</span></a>
+    <a class="kh-tile" role="listitem" href="#follow"><span class="kh-tile__label">قابل پیگیری</span><span class="kh-tile__num">{{ counts.follow|fa_digits }}</span></a>
+  </div>
+</section>{% endblock %}
 {% block content %}
 <div class="kh-dash">
-<div class="kh-tiles" role="list">
-  <a class="kh-tile" role="listitem" href="#today"><span class="kh-tile__label">کارهای امروز</span><span class="kh-tile__num kh-tile__num--blue">{% icon "tasks" 22 %}{{ counts.today|fa_digits }}</span></a>
-  <a class="kh-tile" role="listitem" href="#late"><span class="kh-tile__label">دارای تأخیر</span><span class="kh-tile__num kh-tile__num--red">{% icon "clock" 22 %}{{ counts.late|fa_digits }}</span></a>
-  <a class="kh-tile" role="listitem" href="#follow"><span class="kh-tile__label">قابل پیگیری</span><span class="kh-tile__num kh-tile__num--amber">{% icon "eye" 22 %}{{ counts.follow|fa_digits }}</span></a>
-</div>
 
 {% if board.is_supervisor or board.approvals or board.returned %}
 <section class="kh-stack" aria-labelledby="h-appr" id="approvals">
@@ -61,19 +61,19 @@
 {% with feed=board.feeds.messages %}
 <section class="kh-stack" aria-labelledby="h-msg" id="messages">
   <h2 class="kh-section-title" id="h-msg">پیام‌های شخصی من{% if feed.unread %} <span class="kh-count">{{ feed.unread|fa_digits }}</span>{% endif %}</h2>
-  {% for m in feed.items %}<a class="kh-req" href="{{ m.url }}"><span class="kh-req__body"><span class="kh-req__title">{{ m.title }}</span><span class="kh-muted">{{ m.subtitle }}</span></span>{% if m.unread %}<span class="kh-count">{{ m.unread|fa_digits }}</span>{% endif %}</a>
-  {% empty %}<p class="kh-muted">{% if feed.available %}پیام تازه‌ای ندارید.{% else %}پیام‌رسان به‌زودی فعال می‌شود.{% endif %}</p>{% endfor %}
+  {% if feed.items %}<div class="kh-list">{% endif %}{% for m in feed.items %}<a class="kh-req" href="{{ m.url }}"><span class="kh-req__body"><span class="kh-req__title">{{ m.title }}</span><span class="kh-muted">{{ m.subtitle }}</span></span>{% if m.unread %}<span class="kh-count kh-count--accent">{{ m.unread|fa_digits }}</span>{% endif %}</a>
+  {% if forloop.last %}</div>{% endif %}{% empty %}<p class="kh-muted">{% if feed.available %}پیام تازه‌ای ندارید.{% else %}پیام‌رسان به‌زودی فعال می‌شود.{% endif %}</p>{% endfor %}
 </section>
 {% endwith %}
 
 {% with feed=board.feeds.announcements %}
 <section class="kh-stack" aria-labelledby="h-ann">
   <h2 class="kh-section-title" id="h-ann">اعلان عمومی</h2>
-  {% for a in feed.items %}<div class="kh-card kh-stack">
-    <div class="kh-row">{% if a.extra.level == "urgent" %}{% status_badge "urgent" "فوری" %}{% elif a.extra.level == "important" %}{% status_badge "warn" "مهم" %}{% endif %}<span class="kh-muted">{{ a.subtitle }}</span></div>
-    <div class="kh-appr__title">{{ a.title }}</div>
+  {% for a in feed.items %}<div class="kh-ann">
+    <div class="kh-row">{% if a.extra.level == "urgent" %}{% status_badge "urgent" "فوری" %}{% elif a.extra.level == "important" %}<span class="kh-badge kh-badge--ink">{% icon "alert" 14 %}مهم</span>{% endif %}<span>{{ a.subtitle }}</span></div>
+    <div class="kh-ann__title">{{ a.title }}</div>
     {% if a.extra.ack %}<div>جزئیات در اطلاعیه کامل آمده است. لطفاً پس از مطالعه، گزینه «خواندم» را بزنید.</div>{% endif %}
-    <div class="kh-row">{% if a.extra.ack %}<form method="post" action="/announcements/{{ a.extra.id }}/read/" class="kh-grow">{% csrf_token %}<input type="hidden" name="next" value="/dashboard/"><button class="kh-btn kh-btn--secondary kh-btn--block" type="submit">خواندم</button></form>{% endif %}{% if a.url %}<a class="kh-btn kh-btn--ghost" href="{{ a.url }}">اطلاعیه کامل</a>{% endif %}</div>
+    <div class="kh-row">{% if a.extra.ack %}<form method="post" action="/announcements/{{ a.extra.id }}/read/" class="kh-grow">{% csrf_token %}<input type="hidden" name="next" value="/dashboard/"><button class="kh-btn kh-btn--primary kh-btn--block" type="submit">خواندم</button></form>{% endif %}{% if a.url %}<a class="kh-btn kh-btn--secondary kh-grow" href="{{ a.url }}">اطلاعیه کامل</a>{% endif %}</div>
   </div>
   {% empty %}<p class="kh-muted">{% if feed.available %}اعلان تازه‌ای نیست.{% else %}اعلان‌های عمومی به‌زودی فعال می‌شود.{% endif %}</p>{% endfor %}
 </section>
@@ -86,7 +86,7 @@
 </section>
 {% endif %}{% endwith %}
 
-<section class="kh-stack" aria-labelledby="h-col" id="colleagues">
+<section class="kh-stack kh-card" aria-labelledby="h-col" id="colleagues">
   <h2 class="kh-section-title" id="h-col">همکاران من</h2>
   <div class="kh-colleagues">
     {% for p in board.colleagues %}<a class="kh-colleague" href="/people/{{ p.pk }}/">{% include "components/avatar.html" with person=p %}<span>{{ p.first_name }}</span></a>{% endfor %}
