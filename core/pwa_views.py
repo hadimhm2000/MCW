@@ -78,6 +78,7 @@ HOME_LINKS: tuple[tuple[str | None, str, str, str], ...] = (
     ("people.view", "people_search", "search", "جستجوی همکاران"),
     (None, "profile_me", "user", "پروفایل من"),
     (None, "my_duties", "tasks", "وظایف من"),
+    (None, "todo_list", "check", "کارهای من (یادداشت شخصی)"),
     (None, "colleagues", "users", "همکاران من"),
     ("duty.assign", "team_duties", "users", "وظایف زیرمجموعه"),
     (None, "notifications", "bell", "اعلان‌ها"),
