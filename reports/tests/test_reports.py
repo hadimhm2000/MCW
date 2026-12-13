@@ -46,6 +46,12 @@ def keys(person: Any) -> set[str]:
 def test_reports_follow_the_permission_templates(lw: dict[str, Any], admin_person: Any) -> None:  # noqa: F811
     w = lw
     assert keys(w["worker"]) == {"person"}  # executive: only their own history
+    assert keys(w["sup"]) == {
+        "person",
+        "requests",
+        "response",
+        "handover",
+    }  # supervisor: unit reports (owner's decision)
     assert keys(w["mhead"]) == {"person", "requests", "response", "handover"}  # head: «دیدن گزارش واحد»
     assert keys(w["mgr"]) >= {"requests", "forms_letters"} and "activity" not in keys(w["mgr"])
     assert keys(w["sec"]) == {"person", "forms_letters"}  # secretariat: letter archive

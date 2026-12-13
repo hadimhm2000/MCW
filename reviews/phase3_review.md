@@ -72,9 +72,9 @@ version mismatch on the runner (runner pinned to Ubuntu 24.04 with the PostgreSQ
 
 ## Decisions taken where the spec was silent or self-contradictory
 
-- **Reports for supervisors.** The report table says «سرپرست به بالا», but the access-template table gives «دیدن گزارش واحد»
-  only from «رئیس» up. Reports follow the permissions (`report.unit`, `report.management`, `report.summary`); the admin can grant
-  `report.unit` to a supervisor post. **Please confirm.**
+- **Reports for supervisors.** The report table says «سرپرست به بالا», but the access-template table gave «دیدن گزارش واحد»
+  only from «رئیس» up. The owner decided (2026-12-13) that supervisors see unit reports by default: `report.unit` was added to
+  the supervisor template (migration `org/0006_supervisor_unit_reports`), always limited to the supervisor's own scope.
 - **«سابقه فرد».** Visible to the person; others need the sensitive permission «دیدن سابقه افراد» (off in every template, as the map says)
   *and* the person inside their scope. Every such view is written to `record_views` and shown on «چه کسی سابقه مرا دید».
 - **System activity report** needs «گزارش ممیزی» (`audit.view`), which the admin has; the CEO gets it only if the admin grants it.

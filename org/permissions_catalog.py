@@ -59,8 +59,9 @@ _SUPERVISOR = (
     "duty.assign",
     "channel.create",
     "shift.handover.approve",
+    "report.unit",  # owner's decision 2026-12-13: supervisors see unit reports by default (in their scope)
 )
-_HEAD = (*_SUPERVISOR, "print.official", "letter.send", "report.unit")
+_HEAD = (*_SUPERVISOR, "print.official", "letter.send")
 _MANAGER = (*_HEAD, "approval.senior", "report.management", "space.create", "announce.management")
 _SECRETARIAT = (*_EXECUTIVE, "letter.number", "letter.send", "letter.archive", "print.official")
 _UPSTREAM = (*_BASE, "report.summary", "report.management", "report.unit", "message.send")
