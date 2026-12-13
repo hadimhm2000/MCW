@@ -24,7 +24,7 @@
 <section class="kh-card kh-stack" aria-label="چه کسانی ببینند">
   <h2 class="kh-section-title">چه نقش‌ها و چه واحدهایی ببینند</h2>
   {% for v in visibility %}<form method="post" class="kh-row">{% csrf_token %}<input type="hidden" name="section" value="visibility"><input type="hidden" name="target_type" value="{{ v.row.target_type }}"><input type="hidden" name="target_id" value="{{ v.row.target_id }}"><input type="hidden" name="on" value="0"><span class="kh-grow">{{ v.type }}: {{ v.label }}</span><button class="kh-icon-btn" aria-label="حذف">{% icon "x" 16 %}</button></form>
-  {% empty %}<p class="kh-muted">هنوز برای هیچ‌کس فعال نشده است؛ فرم در «ثبت درخواست» دیده نمی‌شود.</p>{% endfor %}
+  {% empty %}<p class="kh-muted kh-empty-row">هنوز برای هیچ‌کس فعال نشده است؛ فرم در «ثبت درخواست» دیده نمی‌شود.</p>{% endfor %}
   <form method="post" class="kh-stack" x-data="{ t: 'unit' }">{% csrf_token %}<input type="hidden" name="section" value="visibility">
     <select class="kh-input" name="target_type" x-model="t" aria-label="نوع">{% for v, l in targets %}<option value="{{ v }}">{{ l }}</option>{% endfor %}</select>
     <select class="kh-input" name="target_id" x-show="t === 'unit'" :disabled="t !== 'unit'" aria-label="واحد">{% for u in units %}<option value="{{ u.pk }}">{{ u.name }}</option>{% endfor %}</select>

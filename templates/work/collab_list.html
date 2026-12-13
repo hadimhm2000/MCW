@@ -9,6 +9,6 @@
     <div class="kh-row"><strong>{{ p.title }}</strong>{% if p.status == "pending" %}{% status_badge "warn" "در انتظار تأیید" %}{% elif p.status == "active" %}{% status_badge "progress" "فعال" %}{% else %}{% status_badge "ok" "تمام‌شده" %}{% endif %}</div>
     <progress max="100" value="{{ p.percent }}" aria-label="پیشرفت">{{ p.percent|fa_digits }}٪</progress>
   </a>
-{% empty %}<p class="kh-muted">هنوز کار مشترکی ندارید.</p>{% endfor %}
+{% empty %}<p class="kh-muted kh-empty-row">هنوز کار مشترکی ندارید.</p>{% endfor %}
 </div>
 {% endblock %}

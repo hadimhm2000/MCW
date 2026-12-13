@@ -245,3 +245,18 @@ def test_config_export_and_import_via_ui(client, login_as, admin_person):
     assert Position.objects.count() == before  # preview writes nothing
     client.post("/admin/config/", {"action": "confirm"})
     assert Position.objects.count() > before
+
+
+def test_setup_admin_step_has_live_password_meter_and_field_errors(client):
+    client.post("/setup/", {"factory_name": "کارخانه نمونه"})
+    client.post("/setup/", {"pack": "empty"})
+    page = client.get("/setup/?step=admin").content.decode()
+    assert "data-kh-password" in page and 'data-kh-password-repeat="id_pin"' in page
+    assert 'aria-current="step"' in page and "data-done" in page  # steps are pills, done ones marked
+    base = {"employee_code": "9001", "first_name": "مدیر", "last_name": "سیستم", "phone": "09120000000"}
+    weak = client.post("/setup/", {**base, "pin": "abc", "pin2": "abc"})
+    assert weak.status_code == 200
+    form = weak.context["form"]
+    assert form.errors.get("pin") and not form.non_field_errors()  # shown under the field, not on top
+    mismatch = client.post("/setup/", {**base, "pin": "Setup#2580x", "pin2": "Setup#2580y"})
+    assert mismatch.context["form"].errors.get("pin2")

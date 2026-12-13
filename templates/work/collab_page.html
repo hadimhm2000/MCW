@@ -27,7 +27,7 @@
           {% if i.status != "done" %}<button class="kh-btn kh-btn--ghost" name="to" value="done">انجام شد</button>{% endif %}
         </form>{% endif %}
       </div>
-    {% empty %}<p class="kh-muted">هنوز کاری ثبت نشده است.</p>{% endfor %}
+    {% empty %}<p class="kh-muted kh-empty-row">هنوز کاری ثبت نشده است.</p>{% endfor %}
     {% if level == "member" and m.person_id == request.person.pk and p.status == "active" %}
     <form method="post" action="{% url 'collab_action' p.pk 'item' %}" class="kh-row">{% csrf_token %}<input class="kh-input kh-grow" name="title" maxlength="200" required aria-label="کار من در این پروژه" placeholder="کار من در این پروژه"><button class="kh-btn kh-btn--secondary">{% icon "plus" 18 %}افزودن</button></form>
     {% endif %}

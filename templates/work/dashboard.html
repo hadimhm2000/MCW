@@ -34,13 +34,13 @@
   </div>
   {% endfor %}
   {% for t in board.returned %}<a class="kh-req" href="{% if t.request_id %}/requests/{{ t.request_id }}/{% else %}/tasks/{{ t.pk }}/{% endif %}"><span class="kh-req__body"><span class="kh-req__title">{{ t.title }}</span><span class="kh-muted">{{ t.get_decline_reason_display }}</span></span><span class="kh-badge kh-badge--warn">{% icon "undo" 14 %}برگشتی</span></a>{% endfor %}
-  {% if not board.approvals and not board.returned %}<p class="kh-muted">چیزی منتظر تأیید شما نیست.</p>{% endif %}
+  {% if not board.approvals and not board.returned %}<p class="kh-muted kh-empty-row">چیزی منتظر تأیید شما نیست.</p>{% endif %}
 </section>
 {% endif %}
 
 <section class="kh-stack" aria-labelledby="h-late" id="late">
   <h2 class="kh-section-title" id="h-late">کارهای دارای تأخیر</h2>
-  {% for task in board.late %}{% include "work/_task_card.html" %}{% empty %}<p class="kh-muted">کار دارای تأخیر ندارید.</p>{% endfor %}
+  {% for task in board.late %}{% include "work/_task_card.html" %}{% empty %}<p class="kh-muted kh-empty-row">کار دارای تأخیر ندارید.</p>{% endfor %}
 </section>
 
 <section class="kh-stack" aria-labelledby="h-today" id="today">
@@ -63,7 +63,7 @@
 <section class="kh-stack" aria-labelledby="h-msg" id="messages">
   <h2 class="kh-section-title" id="h-msg">پیام‌های شخصی من{% if feed.unread %} <span class="kh-count">{{ feed.unread|fa_digits }}</span>{% endif %}</h2>
   {% if feed.items %}<div class="kh-list">{% endif %}{% for m in feed.items %}<a class="kh-req" href="{{ m.url }}"><span class="kh-req__body"><span class="kh-req__title">{{ m.title }}</span><span class="kh-muted">{{ m.subtitle }}</span></span>{% if m.unread %}<span class="kh-count kh-count--accent">{{ m.unread|fa_digits }}</span>{% endif %}</a>
-  {% if forloop.last %}</div>{% endif %}{% empty %}<p class="kh-muted">{% if feed.available %}پیام تازه‌ای ندارید.{% else %}پیام‌رسان به‌زودی فعال می‌شود.{% endif %}</p>{% endfor %}
+  {% if forloop.last %}</div>{% endif %}{% empty %}<p class="kh-muted kh-empty-row">{% if feed.available %}پیام تازه‌ای ندارید.{% else %}پیام‌رسان به‌زودی فعال می‌شود.{% endif %}</p>{% endfor %}
 </section>
 {% endwith %}
 
@@ -76,14 +76,14 @@
     {% if a.extra.ack %}<div>جزئیات در اطلاعیه کامل آمده است. لطفاً پس از مطالعه، گزینه «خواندم» را بزنید.</div>{% endif %}
     <div class="kh-row">{% if a.extra.ack %}<form method="post" action="/announcements/{{ a.extra.id }}/read/" class="kh-grow">{% csrf_token %}<input type="hidden" name="next" value="/dashboard/"><button class="kh-btn kh-btn--primary kh-btn--block" type="submit">خواندم</button></form>{% endif %}{% if a.url %}<a class="kh-btn kh-btn--secondary kh-grow" href="{{ a.url }}">اطلاعیه کامل</a>{% endif %}</div>
   </div>
-  {% empty %}<p class="kh-muted">{% if feed.available %}اعلان تازه‌ای نیست.{% else %}اعلان‌های عمومی به‌زودی فعال می‌شود.{% endif %}</p>{% endfor %}
+  {% empty %}<p class="kh-muted kh-empty-row">{% if feed.available %}اعلان تازه‌ای نیست.{% else %}اعلان‌های عمومی به‌زودی فعال می‌شود.{% endif %}</p>{% endfor %}
 </section>
 {% endwith %}
 
 {% with feed=board.feeds.letters %}{% if feed.available %}
 <section class="kh-stack" aria-labelledby="h-let">
   <h2 class="kh-section-title" id="h-let">نامه‌های جدید{% if feed.unread %} <span class="kh-count">{{ feed.unread|fa_digits }}</span>{% endif %}</h2>
-  {% for l in feed.items %}<a class="kh-req" href="{{ l.url }}"><span class="kh-req__body"><span class="kh-req__title">{{ l.title }}</span><span class="kh-muted">{{ l.subtitle }}</span></span></a>{% empty %}<p class="kh-muted">نامه تازه‌ای ندارید.</p>{% endfor %}
+  {% for l in feed.items %}<a class="kh-req" href="{{ l.url }}"><span class="kh-req__body"><span class="kh-req__title">{{ l.title }}</span><span class="kh-muted">{{ l.subtitle }}</span></span></a>{% empty %}<p class="kh-muted kh-empty-row">نامه تازه‌ای ندارید.</p>{% endfor %}
 </section>
 {% endif %}{% endwith %}
 

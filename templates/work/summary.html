@@ -57,14 +57,14 @@
   <section class="kh-sum__tasks" aria-labelledby="h-tasks">
     <div class="kh-sum__row"><h2 class="kh-section-title" id="h-tasks">کارهای واگذارشده به من ({{ task_count|fa_digits }})</h2><a class="kh-link" href="/tasks/">همه کارها</a></div>
     <div class="kh-sum__grid">
-      {% for task in tasks %}{% include "work/_task_card.html" with next="/dashboard/summary/" %}{% empty %}<p class="kh-muted">فعلاً کاری به شما واگذار نشده است.</p>{% endfor %}
+      {% for task in tasks %}{% include "work/_task_card.html" with next="/dashboard/summary/" %}{% empty %}<p class="kh-muted kh-empty-row">فعلاً کاری به شما واگذار نشده است.</p>{% endfor %}
       {% if can_request %}<a class="kh-sum__new" href="/">{% icon "plus" 22 %}ثبت درخواست دیگر</a>{% endif %}
     </div>
   </section>
 
   <section class="kh-sum__reqs" aria-labelledby="h-reqs">
     <h2 class="kh-section-title" id="h-reqs">درخواست‌های اخیر من</h2>
-    <div class="kh-sum__grid kh-sum__grid--3">{% for r in requests %}{% include "work/_request_row.html" %}{% empty %}<p class="kh-muted">درخواست بازی ندارید.</p>{% endfor %}</div>
+    <div class="kh-sum__grid kh-sum__grid--3">{% for r in requests %}{% include "work/_request_row.html" %}{% empty %}<p class="kh-muted kh-empty-row">درخواست بازی ندارید.</p>{% endfor %}</div>
   </section>
 </div>
 {% endblock %}

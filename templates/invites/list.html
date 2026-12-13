@@ -22,6 +22,6 @@
 <section class="kh-stack" aria-labelledby="a-h"><h2 class="kh-section-title" id="a-h">لینک‌های فعال من</h2>
 {% for l in links %}<div class="kh-card kh-row"><span style="flex:1">{{ l.get_purpose_display }} · تا {{ l.expires_at|jdatetime }}{% if l.needs_approval %} · {% status_badge "warn" "با تأیید" %}{% endif %}</span>
   <form method="post" action="{% url 'revoke_invite' l.pk %}">{% csrf_token %}<button class="kh-btn kh-btn--secondary" type="submit">ابطال</button></form></div>
-{% empty %}<p class="kh-muted">لینک فعالی ندارید.</p>{% endfor %}
+{% empty %}<p class="kh-muted kh-empty-row">لینک فعالی ندارید.</p>{% endfor %}
 </section>
 {% endblock %}

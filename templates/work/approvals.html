@@ -14,7 +14,7 @@
       <a class="kh-act kh-act--cant" href="/requests/{{ r.pk }}/">جزئیات و رد</a>
     </div>
   </div>
-  {% empty %}<p class="kh-muted">درخواستی منتظر تأیید شما نیست.</p>{% endfor %}
+  {% empty %}<p class="kh-muted kh-empty-row">درخواستی منتظر تأیید شما نیست.</p>{% endfor %}
 </section>
 {% if returned %}
 <section class="kh-stack" aria-labelledby="h-ret">

@@ -3,5 +3,5 @@
 {% block content %}
 <div class="kh-row"><a class="kh-btn kh-btn--ghost" href="{% url 'report_page' report.key %}?{{ back }}">بازگشت به گزارش</a></div>
 {% if error %}{% status_badge "urgent" error %}{% endif %}
-<div class="kh-stack">{% for r in records %}{% if r.url %}<a class="kh-req" href="{{ r.url }}">{% else %}<div class="kh-req">{% endif %}<span class="kh-req__body"><span class="kh-req__title">{{ r.title }}</span><span class="kh-muted">{% if r.status %}{{ r.status }} · {% endif %}{{ r.at|jdatetime }}</span></span>{% if r.url %}</a>{% else %}</div>{% endif %}{% empty %}<p class="kh-muted">موردی نیست.</p>{% endfor %}</div>
+<div class="kh-stack">{% for r in records %}{% if r.url %}<a class="kh-req" href="{{ r.url }}">{% else %}<div class="kh-req">{% endif %}<span class="kh-req__body"><span class="kh-req__title">{{ r.title }}</span><span class="kh-muted">{% if r.status %}{{ r.status }} · {% endif %}{{ r.at|jdatetime }}</span></span>{% if r.url %}</a>{% else %}</div>{% endif %}{% empty %}<p class="kh-muted kh-empty-row">موردی نیست.</p>{% endfor %}</div>
 {% endblock %}

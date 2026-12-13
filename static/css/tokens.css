@@ -1,5 +1,5 @@
 /* Design tokens (docs/common/map_03_visual_identity.md, AGENTS.md section 5).
-   Light theme by default; dark via prefers-color-scheme or [data-theme="dark"].
+   Always light, as in the approved design; dark only when the person picks it ([data-theme="dark"]).
    Status colors are for status only and always come with an icon and a word. */
 @font-face { font-family: "Vazirmatn"; src: url("../fonts/Vazirmatn-Regular.woff2") format("woff2"); font-weight: 400; font-display: swap; }
 @font-face { font-family: "Vazirmatn"; src: url("../fonts/Vazirmatn-Medium.woff2") format("woff2"); font-weight: 500; font-display: swap; }
@@ -37,30 +37,6 @@
   --kh-touch-quick: 88px;
   --kh-font: "Vazirmatn", system-ui, sans-serif;
   --kh-font-size: 16px;
-}
-
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) {
-    color-scheme: dark;
-    --kh-primary: #2563EB;
-    --kh-navy: #0B1220;
-    --kh-soft: #1E3A5F;
-    --kh-on-soft: #DBEAFE;
-    --kh-bg: #0F172A;
-    --kh-card: #1E293B;
-    --kh-sidebar: #1E293B;
-    --kh-line: #334155;
-    --kh-text: #F1F5F9;
-    --kh-muted: #94A3B8;
-    --kh-muted-on-sidebar: #94A3B8;
-    --kh-field-border: #94A3B8;
-    --kh-link: #60A5FA;
-    --kh-focus: #60A5FA;
-    --kh-ok: #4ADE80;     --kh-ok-text: #4ADE80;     --kh-ok-bg: #14532D;
-    --kh-warn: #FBBF24;   --kh-warn-text: #FBBF24;   --kh-warn-bg: #451A03;
-    --kh-danger: #F87171; --kh-on-danger: #0F172A;   --kh-danger-text: #F87171; --kh-danger-bg: #450A0A; --kh-danger-border: #7F1D1D;
-    --kh-progress: #2563EB; --kh-progress-text: #60A5FA; --kh-progress-bg: #1E3A5F;
-  }
 }
 
 :root[data-theme="dark"] {

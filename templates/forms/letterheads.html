@@ -4,6 +4,6 @@
 <a class="kh-btn kh-btn--primary" href="{% url 'letterhead_new' %}">{% icon "plus" 18 %}سربرگ تازه</a>
 <div class="kh-stack">
 {% for lh in rows %}<a class="kh-card kh-row" href="{% url 'letterhead_edit' lh.pk %}"><span class="kh-grow"><strong>{{ lh.name }}</strong>{% if lh.unit %} <span class="kh-muted">· {{ lh.unit.name }}</span>{% endif %}</span>{% if lh.is_default %}{% status_badge "ok" "پیش‌فرض" %}{% endif %}</a>
-{% empty %}<p class="kh-muted">هنوز سربرگی تعریف نشده است. برای چاپ رسمی دست‌کم یک سربرگ لازم است.</p>{% endfor %}
+{% empty %}<p class="kh-muted kh-empty-row">هنوز سربرگی تعریف نشده است. برای چاپ رسمی دست‌کم یک سربرگ لازم است.</p>{% endfor %}
 </div>
 {% endblock %}

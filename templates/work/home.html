@@ -16,11 +16,11 @@
 {% endif %}
 <section class="kh-stack" id="tasks" aria-labelledby="h-tasks">
   <h2 class="kh-section-title" id="h-tasks">کارهای واگذارشده به من{% if tasks %} <span class="kh-count">{{ tasks|length|fa_digits }}</span>{% endif %}</h2>
-  {% for task in tasks %}{% include "work/_task_card.html" %}{% empty %}<p class="kh-muted">فعلاً کاری به شما واگذار نشده است.</p>{% endfor %}
+  {% for task in tasks %}{% include "work/_task_card.html" %}{% empty %}<p class="kh-muted kh-empty-row">فعلاً کاری به شما واگذار نشده است.</p>{% endfor %}
 </section>
 <section class="kh-stack" aria-labelledby="h-reqs">
   <h2 class="kh-section-title" id="h-reqs">وضعیت درخواست‌های من</h2>
-  {% for r in requests %}{% include "work/_request_row.html" %}{% empty %}<p class="kh-muted">درخواست بازی ندارید.</p>{% endfor %}
+  {% for r in requests %}{% include "work/_request_row.html" %}{% empty %}<p class="kh-muted kh-empty-row">درخواست بازی ندارید.</p>{% endfor %}
   <a class="kh-btn kh-btn--ghost" href="{% url 'my_requests' %}">همه درخواست‌های من</a>
 </section>
 {% if links %}

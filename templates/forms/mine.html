@@ -9,7 +9,7 @@
 {% endif %}
 <section class="kh-card kh-stack" aria-label="فرم‌های من">
   {% for s in mine %}<a class="kh-row" href="{% url 'submission_page' s.pk %}"><span class="kh-grow"><strong>{{ s.form_version.form.title }}</strong> <span class="kh-muted">· {{ s.updated_at|jdatetime }}</span></span>{% if s.status == "approved" %}{% status_badge "ok" "تأییدشده" %}{% elif s.status == "rejected" %}{% status_badge "urgent" "رد شده" %}{% elif s.status == "in_review" %}{% status_badge "progress" "در حال بررسی" %}{% else %}{% status_badge "warn" "پیش‌نویس" %}{% endif %}</a>
-  {% empty %}<p class="kh-muted">هنوز فرمی پر نکرده‌اید.</p>{% endfor %}
+  {% empty %}<p class="kh-muted kh-empty-row">هنوز فرمی پر نکرده‌اید.</p>{% endfor %}
 </section>
 <a class="kh-btn kh-btn--primary" href="{% url 'forms_library' %}">ثبت درخواست</a>
 {% endblock %}
