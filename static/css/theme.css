@@ -40,7 +40,7 @@ body { background: var(--kh-bg); }
 /* floating dark navigation (phone), side rail (wide screens) */
 .kh-bottom-nav {
   inset-inline: 12px; inset-block-end: calc(14px + env(safe-area-inset-bottom)); block-size: 68px; padding: 8px; gap: 4px;
-  border: 0; border-radius: 34px; background: var(--kh-ink); box-shadow: var(--kh-shadow-lg);
+  border: 1.5px solid rgb(255 255 255 / .9); border-radius: 34px; background: var(--kh-ink); box-shadow: var(--kh-shadow-lg);
   grid-template-columns: repeat(var(--kh-nav-count, 4), minmax(0, 1fr));
 }
 .kh-bottom-nav a { border-radius: 26px; color: var(--kh-ink-muted); font-size: .75rem; }
