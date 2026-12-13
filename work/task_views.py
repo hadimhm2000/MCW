@@ -17,7 +17,6 @@ from core.files import FileRejectedError, store_upload
 from core.models import FileKind
 from core.permissions import require_login, require_permission
 from identity.linked import attach_people
-from identity.models import Person
 from work import flow
 from work.models import Attachment, DeclineReason, Task, TaskStatus
 from work.request_views import visible
@@ -88,11 +87,11 @@ def task_cant(request: HttpRequest, task_id: int) -> HttpResponse:
         target_id = request.POST.get("to", "")
         to_person = None
         if target_id.isdigit():
-            allowed = {s.person.pk for s in flow.reassign_suggestions(task)}
+            allowed = {s.person.pk: s.person for s in flow.reassign_suggestions(task)}
             if int(target_id) not in allowed:
                 messages.error(request, "این فرد در فهرست پیشنهادی نیست.")
                 return redirect("task_cant", task_id=task.pk)
-            to_person = Person.objects.get(pk=int(target_id))
+            to_person = allowed[int(target_id)]
         try:
             flow.decline(
                 person,
@@ -105,6 +104,7 @@ def task_cant(request: HttpRequest, task_id: int) -> HttpResponse:
             messages.error(request, str(exc))
             return redirect("task_cant", task_id=task.pk)
         task.refresh_from_db()
+        attach_people([task], "assigned_to")
         if task.status == TaskStatus.DECLINED:
             messages.success(request, "کار به سرپرست برگشت تا دوباره ارجاع دهد.")
         else:

@@ -13,6 +13,7 @@ from typing import TYPE_CHECKING
 from django.db.models import Q
 from django.utils import timezone
 
+from core.rls import trusted_read
 from identity.models import Person, PersonStatus
 from org.access import acting_positions
 from org.models import Delegation, PersonPosition, Position
@@ -26,6 +27,7 @@ def _open_rows() -> Q:
     return Q(starts_on__lte=today) & (Q(ends_on__isnull=True) | Q(ends_on__gte=today))
 
 
+@trusted_read
 def primary_row(person: Person) -> PersonPosition | None:
     return (
         PersonPosition.objects.filter(_open_rows(), person=person, position__status="active")
@@ -40,6 +42,7 @@ def primary_position(person: Person) -> Position | None:
     return row.position if row else None
 
 
+@trusted_read
 def people_for_position(position: Position, at: datetime | None = None) -> list[Person]:
     """Active delegates and holders of one post now (both may act for it)."""
     at = at or timezone.now()
@@ -57,6 +60,7 @@ def people_for_position(position: Position, at: datetime | None = None) -> list[
     )
 
 
+@trusted_read
 def responsible_position(position: Position | None) -> Position | None:
     """The first post from `position` upward that has someone to act for it now."""
     node = position
@@ -81,6 +85,7 @@ class Approver:
         return people_for_position(self.position) if self.position else []
 
 
+@trusted_read
 def supervisor_of(person: Person) -> Approver:
     """Direct upstream of `person` (also when `person` is a supervisor: then it is his/her own upstream)."""
     row = primary_row(person)
@@ -104,6 +109,7 @@ def acts_for(person: Person, approver: Approver) -> bool:
     return any(p.pk == approver.position.pk for p in acting_positions(person))
 
 
+@trusted_read
 def next_superior(person: Person) -> Person | None:
     """The upstream of someone's supervisor (one rung up the ladder)."""
     sup = first_person(supervisor_of(person))
@@ -113,6 +119,7 @@ def next_superior(person: Person) -> Person | None:
     return above if above and above.pk != person.pk else None
 
 
+@trusted_read
 def unit_head(person: Person) -> Person | None:
     """The head of the person's unit: highest active post of the same unit with someone in it."""
     row = primary_row(person)
@@ -130,6 +137,7 @@ def unit_head(person: Person) -> Person | None:
     return best or next_superior(person)
 
 
+@trusted_read
 def unit_members(unit_id: int) -> list[tuple[Person, Position]]:
     """Active people with an open assignment in a unit (or its sub-units), with their post."""
     from org.models import Unit

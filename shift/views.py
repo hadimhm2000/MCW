@@ -16,6 +16,7 @@ from core.activity import log_event, snapshot
 from core.files import FileRejectedError, store_upload
 from core.models import FileKind
 from core.permissions import require_login, require_permission
+from identity.linked import attach_people
 from org.models import Shift
 from shift import escalation, handover
 from shift.models import DelayRecord, Handover, HandoverItem, HandoverReceipt, HandoverSection
@@ -120,11 +121,12 @@ def received(request: HttpRequest) -> HttpResponse:
     unread = handover.unread_receipts(person)
     for r in unread:
         r.sections = _grouped(r.handover)  # type: ignore[attr-defined]
-    recent = (
+    recent = list(
         HandoverReceipt.objects.filter(to_person=person, read_at__isnull=False)
-        .select_related("handover", "handover__from_person", "handover__shift")
+        .select_related("handover", "handover__shift")
         .order_by("-read_at")[:5]
     )
+    attach_people([r.handover for r in recent], "from_person")
     return render(request, "shift/received.html", _ctx(request, unread=unread, recent=recent))
 
 
@@ -143,10 +145,11 @@ def mark_read(request: HttpRequest, receipt_id: int) -> HttpResponse:
 @require_login
 @require_GET
 def detail(request: HttpRequest, handover_id: int) -> HttpResponse:
-    h = get_object_or_404(Handover.objects.select_related("from_person", "shift", "position"), pk=handover_id)
+    h = get_object_or_404(Handover.objects.select_related("shift", "position"), pk=handover_id)
     if not handover.can_see(request.person, h):  # type: ignore[attr-defined]
         raise Http404
-    receipts = h.receipts.select_related("to_person")
+    attach_people([h], "from_person")
+    receipts = attach_people(h.receipts.all(), "to_person")
     return render(request, "shift/detail.html", _ctx(request, h=h, sections=_grouped(h), receipts=receipts))
 
 
@@ -157,7 +160,7 @@ def review(request: HttpRequest) -> HttpResponse:
     groups = handover.review_groups(person)
     delays = [
         d
-        for d in DelayRecord.objects.filter(status="open").select_related("person").order_by("-due_at")[:200]
+        for d in attach_people(DelayRecord.objects.filter(status="open").order_by("-due_at")[:200], "person")
         if escalation.can_excuse(person, d)
     ]
     return render(request, "shift/review.html", _ctx(request, groups=groups, delays=delays))

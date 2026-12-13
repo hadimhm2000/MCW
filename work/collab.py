@@ -18,6 +18,7 @@ from django.utils import timezone
 
 from core.activity import log_event, snapshot
 from core.notifications import notify
+from identity.linked import attach_people
 from identity.models import Person
 from org.access import can
 from work import routing
@@ -105,6 +106,7 @@ def suggest(actor: Person, project: CollabProject, person: Person, role: str = "
 
 
 def can_decide(approver: Person, row: CollabMember) -> bool:
+    attach_people([row], "person")
     return (
         row.status == ColleagueStatus.PENDING
         and can(approver, "colleague.approve")
@@ -116,7 +118,7 @@ def pending_for(approver: Person) -> list[CollabMember]:
     rows = CollabMember.objects.filter(
         status=ColleagueStatus.PENDING, project__status__in=["pending", "active"]
     )
-    return [r for r in rows.select_related("project", "person") if can_decide(approver, r)]
+    return [r for r in attach_people(rows.select_related("project"), "person") if can_decide(approver, r)]
 
 
 def decide(approver: Person, row: CollabMember, approve: bool) -> CollabMember:
@@ -186,7 +188,7 @@ def is_member(person: Person, project: CollabProject) -> bool:
 
 def is_supervisor_viewer(person: Person, project: CollabProject) -> bool:
     """Supervisors of approved members (or of suggested ones, to decide) see the page read-only."""
-    for row in project.members.exclude(status=ColleagueStatus.REJECTED):
+    for row in attach_people(project.members.exclude(status=ColleagueStatus.REJECTED), "person"):
         if routing.acts_for(person, routing.supervisor_of(row.person)):
             return True
     return False

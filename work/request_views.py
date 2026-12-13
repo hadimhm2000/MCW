@@ -12,7 +12,7 @@ from django.utils.http import url_has_allowed_host_and_scheme
 from django.views.decorators.http import require_GET, require_POST
 
 from core.permissions import require_login
-from identity.linked import attach_people
+from identity.linked import active_people, attach_people
 from identity.models import Person
 from reports import timeline as report_timeline
 from work import flow
@@ -76,7 +76,7 @@ def _picks(request: HttpRequest, req: WorkRequest) -> list[tuple[Person, str]]:
         ids = list(suggested)
     else:
         ids = [int(x) for x in request.POST.getlist("people") if x.isdigit()]
-    people = {p.pk: p for p in Person.objects.filter(pk__in=ids, status="active")}
+    people = active_people(ids)
     picks = []
     for pid in ids:
         if pid not in people:
@@ -125,7 +125,10 @@ def request_action(request: HttpRequest, request_id: int) -> HttpResponse:
             messages.success(request, "درخواست دوباره برای سرپرست فرستاده شد.")
         elif action == "re_refer":
             task = Task.objects.get(pk=int(request.POST.get("task_id", "0")), request=req)
-            target = Person.objects.get(pk=int(request.POST.get("person_id", "0")), status="active")
+            pid = int(request.POST.get("person_id", "0"))
+            target = active_people([pid]).get(pid)
+            if target is None:
+                raise Person.DoesNotExist
             flow.supervisor_reassign(person, task, target, request.POST.get("role"))
             messages.success(request, "کار دوباره ارجاع شد.")
         else:

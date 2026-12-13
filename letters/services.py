@@ -185,15 +185,22 @@ def _clean(d: Draft) -> Draft:
 
 
 def _set_recipients(letter: Letter, to: list[int], cc: list[int], actor: Person) -> None:
+    """Make the draft's To/Cc list match the form; rows that stay are kept as they are."""
     with system_context():
-        letter.recipients.filter(kind__in=(RecipientKind.TO, RecipientKind.CC)).delete()
-        seen: set[int] = set()
-        for kind, ids in ((RecipientKind.TO, to), (RecipientKind.CC, cc)):
+        wanted: dict[int, str] = {}
+        pairs: tuple[tuple[str, list[int]], ...] = ((RecipientKind.TO, to), (RecipientKind.CC, cc))
+        for kind, ids in pairs:
             for person in _people(ids):
-                if person.pk in seen or person.pk == letter.sender_id:
-                    continue
-                seen.add(person.pk)
-                LetterRecipient.objects.create(letter=letter, person=person, kind=kind, added_by=actor)
+                if person.pk != letter.sender_id:
+                    wanted.setdefault(person.pk, kind)
+        current = letter.recipients.filter(kind__in=(RecipientKind.TO, RecipientKind.CC))
+        dropped = [r.pk for r in current if wanted.get(r.person_id) != r.kind]
+        if dropped:  # only a draft's list is edited (migration letters 0003 allows this one delete)
+            LetterRecipient.objects.filter(pk__in=dropped).delete()
+        kept = set(current.exclude(pk__in=dropped).values_list("person_id", flat=True))
+        for pid, kind in wanted.items():
+            if pid not in kept:
+                LetterRecipient.objects.create(letter=letter, person_id=pid, kind=kind, added_by=actor)
 
 
 def save_draft(person: Person, d: Draft, *, letter: Letter | None = None) -> Letter:

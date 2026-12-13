@@ -86,10 +86,10 @@ def task_cant(person: Person, payload: dict[str, Any], client_uuid: uuid.UUID) -
     to_person = None
     raw = str(payload.get("to", ""))
     if raw.isdigit():
-        allowed = {s.person.pk for s in flow.reassign_suggestions(task)}
+        allowed = {s.person.pk: s.person for s in flow.reassign_suggestions(task)}
         if int(raw) not in allowed:
             raise Rejected("این فرد در فهرست پیشنهادی نیست.")
-        to_person = Person.objects.get(pk=int(raw))
+        to_person = allowed[int(raw)]
     try:
         flow.decline(
             person,

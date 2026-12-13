@@ -21,6 +21,7 @@ from core.config import get_dict
 from core.models import StoredFile
 from core.notifications import notify, notify_many
 from core.rls import system_context
+from identity.linked import attach_people
 from identity.models import Person
 from org.models import PersonPosition, Position, Shift
 from shift import schedule
@@ -92,7 +93,8 @@ def _shift_workers() -> list[tuple[Person, Position]]:
         person__status="active",
         person__shift__isnull=False,
     ).select_related("person", "person__shift", "position", "position__unit")
-    return [(r.person, r.position) for r in rows]
+    with system_context():
+        return [(r.person, r.position) for r in rows]
 
 
 # --- open handovers -------------------------------------------------------------------------------
@@ -256,7 +258,8 @@ def next_shift(h: Handover) -> tuple[list[Person], datetime | None]:
         rows = PersonPosition.objects.filter(
             routing._open_rows(), person__status="active", person__shift__isnull=False
         ).filter(qs)
-        return [(r.person, r.person.shift) for r in rows.select_related("person", "person__shift")]
+        with system_context():  # the next shift is usually outside the sender's own scope
+            return [(r.person, r.person.shift) for r in rows.select_related("person", "person__shift")]
 
     for scope in (Q(position=h.position), Q(position__unit=h.unit, position__is_shift_position=True)):
         best: datetime | None = None
@@ -314,11 +317,13 @@ def submit(
 
 
 def unread_receipts(person: Person) -> list[HandoverReceipt]:
-    return list(
+    rows = list(
         HandoverReceipt.objects.filter(to_person=person, read_at__isnull=True)
-        .select_related("handover", "handover__from_person", "handover__shift", "handover__position")
+        .select_related("handover", "handover__shift", "handover__position")
         .order_by("handover__due_at")
     )
+    attach_people([r.handover for r in rows], "from_person")
+    return rows
 
 
 def read(person: Person, receipt: HandoverReceipt, now: datetime | None = None) -> HandoverReceipt:
@@ -379,11 +384,14 @@ def review_groups(person: Person, days: int = 3, now: datetime | None = None) ->
     now = now or timezone.now()
     since = timezone.localtime(now).date() - timedelta(days=days)
     groups: dict[tuple[int, int, date], ShiftGroup] = {}
-    rows = (
+    rows = attach_people(
         Handover.objects.filter(shift_date__gte=since)
-        .select_related("from_person", "shift", "unit", "position", "supervisor_confirmed_by")
-        .order_by("-shift_date", "shift_id", "from_person__last_name")
+        .select_related("shift", "unit", "position")
+        .order_by("-shift_date", "shift_id"),
+        "from_person",
+        "supervisor_confirmed_by",
     )
+    rows.sort(key=lambda h: (-h.shift_date.toordinal(), h.shift_id, h.from_person.last_name))
     for h in rows:
         if not supervises(person, h):
             continue

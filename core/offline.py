@@ -77,8 +77,10 @@ def apply(
                 result = OpResult("rejected", str(exc))
             op.status, op.result = result.status, result.as_dict()
             op.save(update_fields=["status", "result"])
-    except IntegrityError:  # the same uuid arrived twice at the same moment
-        old = ClientOperation.objects.get(client_uuid=client_uuid)
+    except IntegrityError:  # the same uuid arrived twice at the same moment, or is someone else's
+        old = ClientOperation.objects.filter(client_uuid=client_uuid).first()
+        if old is None:  # RLS hides another person's operation
+            return OpResult("rejected", "این شناسه متعلق به شخص دیگری است."), True
         return _stored(old, person), True
     return result, False
 
