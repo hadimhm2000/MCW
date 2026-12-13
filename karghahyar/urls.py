@@ -20,6 +20,7 @@ from work import views as work_views
 urlpatterns = [
     path("", work_views.home, name="home"),
     path("dashboard/", work_views.dashboard, name="dashboard"),
+    path("dashboard/summary/", work_views.my_summary, name="my_summary"),
     path("duties/", duty_views.my_duties, name="my_duties"),
     path("duties/<int:duty_id>/ack/", duty_views.duty_ack, name="duty_ack"),
     path("duties/team/", duty_views.team_duties, name="team_duties"),
@@ -110,6 +111,7 @@ urlpatterns = [
     path("notifications/push/subscribe/", notification_views.push_subscribe, name="push_subscribe"),
     path("notifications/push/unsubscribe/", notification_views.push_unsubscribe, name="push_unsubscribe"),
     path("org/", org_views.org_tree, name="org_tree"),
+    path("org/branches/", org_views.branch_chart, name="org_branches"),
     path("org/export/", org_views.tree_export, name="org_tree_export"),
     path("org/positions/new/", role_views.new_role, name="org_role_new"),
     path("org/positions/<int:position_id>/edit/", role_views.edit_role, name="org_role_edit"),

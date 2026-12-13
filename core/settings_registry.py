@@ -109,6 +109,16 @@ DEFINITIONS: tuple[SettingDef, ...] = (
     ),
     SettingDef("invite.ttl_hours", "int", 24, "login", "اعتبار لینک دعوت (ساعت)", min_value=1, max_value=24),
     SettingDef(
+        "account.password_min_length",
+        "int",
+        8,
+        "login",
+        "کمترین طول رمز عبور",
+        "رمز عبور می‌تواند حروف انگلیسی، عدد و نماد داشته باشد.",
+        min_value=6,
+        max_value=32,
+    ),
+    SettingDef(
         "account.activation_sms",
         "bool",
         False,

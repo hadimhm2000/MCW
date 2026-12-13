@@ -18,7 +18,7 @@ from identity.pins import hash_pin
 from identity.sms import MockSmsProvider
 
 pytestmark = pytest.mark.django_db
-PIN = "4826"
+PIN = "Kargah#2026"
 
 
 def _links(admin: Person, login_as: Any) -> dict[str, str]:

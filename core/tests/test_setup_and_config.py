@@ -61,8 +61,8 @@ def run_wizard(client: Any, pack: str = "empty") -> Any:
             "first_name": "مدیر",
             "last_name": "سیستم",
             "phone": "09120000000",
-            "pin": "2580",
-            "pin2": "2580",
+            "pin": "Setup#2580x",
+            "pin2": "Setup#2580x",
         },
     )
     page = client.get("/setup/")
@@ -123,8 +123,8 @@ def test_wrong_totp_is_rejected(client):
             "first_name": "a",
             "last_name": "b",
             "phone": "0912",
-            "pin": "2580",
-            "pin2": "2580",
+            "pin": "Setup#2580x",
+            "pin2": "Setup#2580x",
         },
     )
     r = client.post("/setup/", {"code": "000000"})

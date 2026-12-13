@@ -4,14 +4,15 @@
 {% block header_sub %}{{ stats.posts|fa_digits }} پست{% if stats.empty %} · {{ stats.empty|fa_digits }} خالی{% endif %}{% if stats.incomplete %} · {{ stats.incomplete|fa_digits }} ناقص{% endif %}{% endblock %}
 {% block content %}
 <p class="kh-muted" style="margin:0">روی هر بخش بزنید تا زیرمجموعه‌هایش باز یا بسته شود.{% if can_edit %} در حالت ویرایش می‌توانید نقش و زیرشاخه اضافه کنید.{% endif %}</p>
-<form class="kh-tree-bar" method="get" action="{% url 'org_tree' %}" role="search">
+<form class="kh-tree-bar kh-toolbar" method="get" action="{% url 'org_tree' %}" role="search">
   {% if edit_mode %}<input type="hidden" name="edit" value="1">{% endif %}
   <input type="search" name="q" value="{{ query }}" aria-label="جستجوی پست یا فرد" placeholder="جستجوی پست، نام یا کد پرسنلی"
          hx-get="{% url 'org_tree' %}" hx-trigger="input changed delay:300ms, search" hx-target="#kh-tree" hx-swap="outerHTML" hx-include="closest form">
   <button type="button" class="kh-btn kh-btn--secondary" @click="$dispatch('kh-tree-all', true)">باز کردن همه</button>
   <button type="button" class="kh-btn kh-btn--secondary" @click="$dispatch('kh-tree-all', false)">بستن همه</button>
+  <a class="kh-btn kh-btn--secondary" href="{% url 'org_branches' %}">{% icon "network" 18 %} نمودار شاخه‌ها</a>
   {% if can_edit %}
-    <a class="kh-btn {% if edit_mode %}kh-btn--primary{% else %}kh-btn--secondary{% endif %}" aria-pressed="{{ edit_mode|yesno:'true,false' }}" href="?{% if not edit_mode %}edit=1{% endif %}{% if query %}{% if not edit_mode %}&amp;{% endif %}q={{ query|urlencode }}{% endif %}">{% if edit_mode %}{% icon "check" 18 %}{% endif %} حالت ویرایش</a>
+    <a class="kh-btn {% if edit_mode %}kh-btn--primary{% else %}kh-btn--secondary{% endif %}" aria-pressed="{{ edit_mode|yesno:'true,false' }}" data-kh-toggle href="?{% if not edit_mode %}edit=1{% endif %}{% if query %}{% if not edit_mode %}&amp;{% endif %}q={{ query|urlencode }}{% endif %}">{% if edit_mode %}{% icon "check" 18 %}{% endif %} حالت ویرایش</a>
   {% endif %}
 </form>
 {% if edit_mode %}

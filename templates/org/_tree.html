@@ -1,4 +1,4 @@
-{% load fa %}<div id="kh-tree" class="kh-stack" style="gap:0">
+{% load fa %}<div id="kh-tree" class="kh-stack kh-tree{% if edit_mode %} kh-tree--edit{% endif %}" style="gap:0">
 {% if roots %}
   {% for node in roots %}{% include "org/_node.html" with node=node first=forloop.first %}{% endfor %}
 {% elif searching %}

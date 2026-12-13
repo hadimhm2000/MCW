@@ -1,0 +1,42 @@
+{% extends "base.html" %}{% load fa %}
+{% block title %}نمودار شاخه‌ها{% endblock %}
+{% block header_title %}نمودار شاخه‌ها{% endblock %}
+{% block header_sub %}برای هر بالادست: زیرمجموعه‌ها و شاخه‌هایش در یک نگاه{% endblock %}
+{% block content %}
+<nav class="kh-toolbar kh-flow-tabs" aria-label="بالادست‌ها">
+  {% for t in tabs %}<a class="kh-chip" href="?p={{ t.position_id }}"{% if t.position_id == selected %} aria-current="page"{% endif %}>{{ t.title }}</a>{% endfor %}
+  <details class="kh-flow-all">
+    <summary class="kh-chip kh-chip--dashed">همه بالادست‌ها</summary>
+    <div class="kh-flow-all__list">{% for s in all_superiors %}<a href="?p={{ s.position_id }}"{% if s.position_id == selected %} aria-current="page"{% endif %}>{{ s.title }}</a>{% endfor %}</div>
+  </details>
+</nav>
+{% if chart %}{% with n=chart.node %}
+<section class="kh-flow" aria-label="نمودار {{ n.title }}">
+  {% if chart.parent %}<a class="kh-flow__up" href="?p={{ chart.parent.position_id }}">بالادست: <b>{{ chart.parent.title }}</b></a>{% endif %}
+  <div class="kh-flow__root">{% icon "users" 30 %}<div><div class="kh-flow__title">{{ n.title }}</div><div class="kh-flow__meta">{{ chart.heads|fa_digits }} رئیس · {{ chart.posts|fa_digits }} پست زیرمجموعه</div></div></div>
+  <ol class="kh-flow__branches">
+    {% for b in chart.branches %}<li class="kh-flow__branch">
+      <span class="kh-flow__dot" aria-hidden="true">{% icon "network" 18 %}</span>
+      {% if b.is_role %}
+      <div class="kh-flow__card kh-flow__card--role">{% icon "user" 22 %}<div><div class="kh-flow__name">{{ b.node.title }}</div><div class="kh-flow__meta">نقش در این شاخه{% if b.node.is_shift %} · شیفتی{% endif %}{% if b.node.is_empty %} · بدون فرد{% endif %}</div></div></div>
+      {% else %}
+      <a class="kh-flow__card" href="?p={{ b.node.position_id }}">{% icon "users" 24 %}<div><div class="kh-flow__name">{{ b.node.title }}</div><div class="kh-flow__meta">{{ b.posts|length|fa_digits }} پست زیرمجموعه{% if b.shift_count %} · {{ b.shift_count|fa_digits }} شیفتی{% endif %}</div></div></a>
+      <ul class="kh-flow__posts">
+        {% for p in b.posts %}<li>{% if p.children %}<a class="kh-flow__post" href="?p={{ p.position_id }}">{% else %}<span class="kh-flow__post">{% endif %}<span class="kh-flow__avatar" aria-hidden="true">{% icon "user" 18 %}</span><span class="kh-flow__pname">{{ p.title }}</span>{% if p.children %}<span class="kh-flow__tag">{{ p.leaf_count|fa_digits }} پست</span>{% elif p.is_shift %}<span class="kh-flow__tag">شیفتی</span>{% endif %}{% if p.is_empty %}<span class="kh-flow__tag kh-flow__tag--warn">بدون فرد</span>{% endif %}{% if p.children %}</a>{% else %}</span>{% endif %}</li>{% endfor %}
+      </ul>
+      {% endif %}
+    </li>{% endfor %}
+  </ol>
+</section>
+<div class="kh-flow__sum" role="group" aria-label="خلاصه شاخه">
+  <b>خلاصه شاخه</b>
+  <span class="kh-flow__stat"><b>{{ chart.heads|fa_digits }}</b> رئیس</span>
+  <span class="kh-flow__stat"><b>{{ chart.posts|fa_digits }}</b> پست زیرمجموعه</span>
+  <span class="kh-flow__stat"><b>{{ chart.shift_posts|fa_digits }}</b> پست شیفتی</span>
+  {% if chart.empty_posts %}<span class="kh-flow__stat kh-flow__stat--warn">{% icon "alert" 16 %}{{ chart.empty_posts|fa_digits }} پست بدون فرد</span>{% endif %}
+  <a class="kh-btn kh-btn--pill kh-flow__open" href="{% url 'org_tree' %}?q={{ n.title|urlencode }}">باز کردن در درخت سازمانی</a>
+</div>
+{% endwith %}{% else %}
+{% include "components/empty_state.html" with title="بالادستی انتخاب نشده است" text="یکی از بالادست‌های بالا را انتخاب کنید." icon="network" %}
+{% endif %}
+{% endblock %}

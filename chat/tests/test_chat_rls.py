@@ -46,3 +46,18 @@ def test_dm_is_private_to_its_two_people(chat):
     assert _count(chat["repairer"].pk, "messages") == 1
     assert _count(chat["sup"].pk, "messages") == 0
     assert _count(chat["sup"].pk, "conversations") == 0
+
+
+def test_direct_chat_names_a_partner_outside_the_persons_scope(chat):
+    """A worker (scope "self") still sees who a direct chat is with, and pinned messages keep their sender."""
+    worker, repairer = chat["worker"], chat["repairer"]
+    conv = services.open_dm(repairer, worker)
+    msg, _ = services.send(repairer, f"v{conv.pk}", "سلام", uuid.uuid4())
+    with as_app(worker.pk) as cur:
+        cur.execute("SELECT count(*) FROM persons WHERE id = %s", [repairer.pk])
+        assert cur.fetchone()[0] == 0
+        direct = services.sidebar(worker)["direct"]
+        assert [d["name"] for d in direct] == [repairer.full_name]
+        services.pin(worker, msg.pk)
+        room = services.get_room(worker, f"v{conv.pk}")
+        assert [m.sender.pk for m in services.pinned(room)] == [repairer.pk]

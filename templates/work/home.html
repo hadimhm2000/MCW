@@ -6,7 +6,7 @@
 <section class="kh-stack" aria-labelledby="h-quick">
   <h2 class="kh-section-title" id="h-quick">گزارش سریع</h2>
   <div class="kh-quick">
-    {% for t in buttons %}<a class="kh-quick__btn{% if t.button_style == 'danger' %} kh-quick__btn--danger{% elif t.action == 'forms' %} kh-quick__btn--outline{% endif %}" href="{% url 'request_new' t.code %}">{% icon t.icon 30 %}<span>{{ t.name }}</span></a>{% endfor %}
+    {% for t in buttons %}<a class="kh-quick__btn{% if t.button_style == 'danger' %} kh-quick__btn--danger{% elif t.action == 'forms' %} kh-quick__btn--outline{% endif %}" href="{% url 'request_new' t.code %}"><span class="kh-quick__icon">{% if t.action == 'forms' %}{% icon "plus" 22 %}{% else %}{% icon t.icon 24 %}{% endif %}</span><span>{{ t.name }}</span></a>{% endfor %}
   </div>
 </section>
 {% endif %}
@@ -26,7 +26,7 @@
 {% if links %}
 <section class="kh-stack" aria-labelledby="h-links">
   <h2 class="kh-section-title" id="h-links">دسترسی سریع</h2>
-  <div class="kh-grid-2">{% for link in links %}<a class="kh-btn kh-btn--secondary" href="{{ link.href }}">{% icon link.icon 22 %}<span>{{ link.label }}</span></a>{% endfor %}</div>
+  <div class="kh-grid-2 kh-links">{% for link in links %}<a class="kh-btn kh-btn--secondary" href="{{ link.href }}">{% icon link.icon 22 %}<span>{{ link.label }}</span></a>{% endfor %}</div>
 </section>
 {% endif %}
 {% endblock %}

@@ -24,7 +24,7 @@ from core.templatetags.fa import format_jdatetime
 from identity import invites
 from identity.hr_import import clean_phone
 from identity.models import Credential, InviteLink, InvitePurpose, Person, PersonStatus
-from identity.pins import hash_pin
+from identity.pins import hash_new_pin
 from org.models import PersonPosition
 
 WRONG_CODE = "کد پرسنلی با این لینک یکی نیست."
@@ -129,7 +129,7 @@ def check_form(target: Person, employee_code: str, phone: str, pin: str, pin2: s
         raise ActivationError("شماره موبایل را وارد کنید.")
     if pin != pin2:
         raise ActivationError(PIN_MISMATCH)
-    return clean, hash_pin(pin)  # PinError (a ValueError) explains a weak PIN
+    return clean, hash_new_pin(pin)  # PinError (a ValueError) explains a weak password
 
 
 def finish(*, token: str, target: Person, phone: str, pin_hash: str) -> None:

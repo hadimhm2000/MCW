@@ -22,7 +22,7 @@ from core.rls import system_context
 from identity import auth, mfa
 from identity.hr_import import clean_phone
 from identity.models import Credential, LoginSession, MfaMethod, MfaSetting, Person
-from identity.pins import PinError, hash_pin, verify_pin
+from identity.pins import PinError, hash_new_pin, verify_pin
 from identity.sessions import DEVICE_COOKIE, end_session, hash_key, start_session
 from identity.sms import queue_sms
 
@@ -285,7 +285,7 @@ def security_settings(request: HttpRequest) -> HttpResponse:
                 messages.error(request, "رمز تازه و تکرار آن یکی نیستند.")
             else:
                 try:
-                    credential.pin_hash = hash_pin(request.POST.get("new_pin", ""))
+                    credential.pin_hash = hash_new_pin(request.POST.get("new_pin", ""))
                 except PinError as exc:
                     messages.error(request, str(exc))
                 else:

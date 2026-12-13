@@ -14,7 +14,7 @@
   {% if not unlocked %}
     <form method="post" class="kh-stack" novalidate>{% csrf_token %}<input type="hidden" name="action" value="unlock">
       <p class="kh-muted">برای تغییر یا خاموش‌کردن، رمز{% if setting.method != "none" %} و کد مرحله دوم فعلی{% endif %} را وارد کنید.</p>
-      <div class="kh-field"><label for="u-pin">رمز (PIN)</label><input id="u-pin" name="pin" type="password" inputmode="numeric" autocomplete="current-password" required></div>
+      <div class="kh-field"><label for="u-pin">رمز عبور</label><input id="u-pin" name="pin" type="password" dir="ltr" autocomplete="current-password" required></div>
       {% if setting.method != "none" %}<div class="kh-field"><label for="u-code">کد مرحله دوم فعلی</label><input id="u-code" name="code" inputmode="numeric" autocomplete="one-time-code"></div>{% endif %}
       <div class="kh-row"><button class="kh-btn kh-btn--primary" type="submit">ادامه</button>
       {% if setting.method == "sms" %}<button class="kh-btn kh-btn--secondary" type="submit" name="action" value="send_code" formnovalidate>ارسال کد پیامکی</button>{% endif %}</div>
@@ -43,12 +43,12 @@
 </section>
 
 <section class="kh-card kh-stack" aria-labelledby="p-h">
-  <h2 class="kh-section-title" id="p-h">تغییر رمز (PIN)</h2>
+  <h2 class="kh-section-title" id="p-h">تغییر رمز عبور</h2>
   <form method="post" class="kh-stack" novalidate>{% csrf_token %}<input type="hidden" name="action" value="change_pin">
-    <div class="kh-field"><label for="op">رمز فعلی</label><input id="op" name="old_pin" type="password" inputmode="numeric" autocomplete="current-password" required></div>
-    <div class="kh-grid-2">
-      <div class="kh-field"><label for="np">رمز تازه</label><input id="np" name="new_pin" type="password" inputmode="numeric" autocomplete="new-password" required></div>
-      <div class="kh-field"><label for="np2">تکرار رمز تازه</label><input id="np2" name="new_pin2" type="password" inputmode="numeric" autocomplete="new-password" required></div>
+    <div class="kh-field"><label for="op">رمز فعلی</label><input id="op" name="old_pin" type="password" dir="ltr" autocomplete="current-password" required></div>
+    <div class="kh-stack">
+      {% include "components/password_new.html" with id="np" name="new_pin" label="رمز تازه" %}
+      {% include "components/password_repeat.html" with id="np2" name="new_pin2" label="تکرار رمز تازه" first="np" %}
     </div>
     <button class="kh-btn kh-btn--secondary" type="submit">تغییر رمز</button>
   </form>

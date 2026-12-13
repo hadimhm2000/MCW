@@ -34,6 +34,7 @@ class TreeNode:
     children: list[TreeNode] = field(default_factory=list)
     search_text: str = ""
     match: bool = False
+    is_shift: bool = False
 
     @property
     def is_leaf(self) -> bool:
@@ -94,6 +95,7 @@ def build_tree() -> list[TreeNode]:
             position_id=p.pk,
             unit_id=p.unit_id,
             is_complete=p.is_complete,
+            is_shift=p.is_shift_position,
             is_new=p.created_by_id is not None and p.created_at >= new_since,
             people=len(people),
             names=[name for name, _ in people],

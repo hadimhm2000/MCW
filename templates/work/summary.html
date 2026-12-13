@@ -1,0 +1,70 @@
+{% extends "base.html" %}{% load fa %}
+{% block title %}خلاصه کار من{% endblock %}
+{% block header %}<header class="kh-sum-head">
+  <div class="kh-grow"><h1 class="kh-sum-head__title">سلام، {{ request.person.full_name }}!</h1>
+  <div class="kh-muted">{% if post_title %}{{ post_title }} · {% endif %}{% if shift_name %}{{ shift_name }} · {% endif %}{{ kh.today_date }}</div></div>
+  {% if can_request %}<a class="kh-btn kh-btn--ink kh-btn--pill kh-sum-head__new" href="/">{% icon "plus" 20 %}ثبت درخواست دیگر</a>{% endif %}
+  <a class="kh-round" href="/people/search/" aria-label="جستجوی افراد">{% icon "search" 22 %}</a>
+  <a class="kh-round" href="/notifications/" aria-label="اعلان‌ها{% if unread %}، {{ unread|fa_digits }} مورد جدید{% endif %}">{% icon "bell" 22 %}{% if unread %}<span class="kh-bell__count" aria-hidden="true">{{ unread|fa_digits }}</span>{% endif %}</a>
+</header>{% endblock %}
+{% block content %}
+<div class="kh-sum">
+  <section class="kh-sum__card kh-sum__card--navy kh-sum__total" aria-labelledby="h-total">
+    <h2 id="h-total">خلاصه کار من</h2>
+    <div class="kh-sum__big">
+      <div><b>{{ s.done_month|fa_digits }}</b><span>کار انجام‌شده از ابتدای ماه</span></div>
+      <div><b>{{ s.declined_month|fa_digits }}</b><span>کار با «نمی‌توانم» برگشته</span></div>
+    </div>
+    <div class="kh-sum__tiles">
+      <div class="kh-sum__tile"><b>{{ s.assigned|fa_digits }}</b><span>ارجاع‌شده</span></div>
+      <div class="kh-sum__tile"><b>{{ s.in_progress|fa_digits }}<i class="kh-sum__dot" aria-hidden="true"></i></b><span>در حال انجام</span></div>
+      <div class="kh-sum__tile kh-sum__tile--accent"><b>{{ s.done_week|fa_digits }}{% icon "check" 22 %}</b><span>تکمیل این هفته</span></div>
+    </div>
+  </section>
+
+  <section class="kh-sum__card kh-sum__week" aria-labelledby="h-week">
+    <div class="kh-sum__row"><h2 id="h-week">روند این هفته</h2><span class="kh-badge kh-badge--ink">{{ s.week_total|fa_digits }} کار</span></div>
+    <div class="kh-sum__legend"><span class="kh-sum__l kh-sum__l--done">کارهای تکمیل‌شده</span><span class="kh-sum__l kh-sum__l--asked">درخواست‌های ثبت‌شده</span></div>
+    <svg class="kh-sum__chart" viewBox="0 0 480 160" role="img" aria-label="روند این هفته: {% for p in s.week %}{{ p.label }} {{ p.done|fa_digits }} کار تکمیل‌شده و {{ p.asked|fa_digits }} درخواست{% if not forloop.last %}، {% endif %}{% endfor %}">
+      <line x1="0" x2="480" y1="40" y2="40"/><line x1="0" x2="480" y1="94" y2="94"/><line x1="0" x2="480" y1="148" y2="148"/>
+      <polyline class="kh-sum__asked" points="{{ paths.asked }}"/>
+      <polyline class="kh-sum__done" points="{{ paths.done }}"/>
+    </svg>
+    <ol class="kh-sum__days" aria-hidden="true">{% for p in s.week %}<li{% if p.is_today %} class="is-today"{% endif %}>{{ p.label }}</li>{% endfor %}</ol>
+  </section>
+
+  <section class="kh-sum__card kh-sum__ontime" aria-labelledby="h-ontime">
+    <h2 id="h-ontime">انجام به‌موقع در {{ s.month_name }}</h2>
+    {% if s.on_time.change is not None %}<p class="kh-sum__trend{% if s.on_time.change < 0 %} is-down{% endif %}">{% icon "chart" 16 %}{% if s.on_time.change >= 0 %}{{ s.on_time.change|fa_digits }}٪ بهتر از ماه قبل{% else %}{{ s.on_time.change|stringformat:"d"|slice:"1:"|fa_digits }}٪ کمتر از ماه قبل{% endif %}</p>{% endif %}
+    <div class="kh-sum__ring-row">
+      <div class="kh-sum__ring" style="--p: {{ s.on_time.percent|default:0 }}"><b>{% if s.on_time.percent is not None %}{{ s.on_time.percent|fa_digits }}٪{% else %}—{% endif %}</b><span>به‌موقع</span></div>
+      <ul class="kh-sum__keys">
+        <li>{% icon "check" 18 %}به‌موقع: {{ s.on_time.on_time|fa_digits }}</li>
+        <li class="is-warn">{% icon "alert" 18 %}نزدیک موعد: {{ s.on_time.near_due|fa_digits }}</li>
+        <li class="is-late">{% icon "x" 18 %}با تأخیر: {{ s.on_time.late|fa_digits }}</li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="kh-sum__card kh-sum__todo" aria-labelledby="h-todo">
+    <div class="kh-sum__row"><h2 id="h-todo">کارهای من (یادداشت شخصی)</h2><a class="kh-round kh-round--soft" href="{% url 'todo_list' %}" aria-label="همه کارهای من">{% icon "chevron" 20 %}</a></div>
+    <ul class="kh-sum__todos">
+      {% for t in todos %}<li><form method="post" action="{% url 'todo_act' t.pk 'toggle' %}">{% csrf_token %}<button class="kh-sum__box{% if t.done_at %} is-done{% endif %}" type="submit" aria-label="{% if t.done_at %}برگرداندن{% else %}انجام شد{% endif %}: {{ t.text }}">{% if t.done_at %}{% icon "check" 16 %}{% endif %}</button></form>{% if t.done_at %}<s>{{ t.text }}</s>{% else %}<span>{{ t.text }}</span>{% endif %}</li>
+      {% empty %}<li class="kh-muted">کاری در فهرست نیست.</li>{% endfor %}
+    </ul>
+  </section>
+
+  <section class="kh-sum__tasks" aria-labelledby="h-tasks">
+    <div class="kh-sum__row"><h2 class="kh-section-title" id="h-tasks">کارهای واگذارشده به من ({{ task_count|fa_digits }})</h2><a class="kh-link" href="/tasks/">همه کارها</a></div>
+    <div class="kh-sum__grid">
+      {% for task in tasks %}{% include "work/_task_card.html" with next="/dashboard/summary/" %}{% empty %}<p class="kh-muted">فعلاً کاری به شما واگذار نشده است.</p>{% endfor %}
+      {% if can_request %}<a class="kh-sum__new" href="/">{% icon "plus" 22 %}ثبت درخواست دیگر</a>{% endif %}
+    </div>
+  </section>
+
+  <section class="kh-sum__reqs" aria-labelledby="h-reqs">
+    <h2 class="kh-section-title" id="h-reqs">درخواست‌های اخیر من</h2>
+    <div class="kh-sum__grid kh-sum__grid--3">{% for r in requests %}{% include "work/_request_row.html" %}{% empty %}<p class="kh-muted">درخواست بازی ندارید.</p>{% endfor %}</div>
+  </section>
+</div>
+{% endblock %}

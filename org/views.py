@@ -38,7 +38,7 @@ def org_tree(request: HttpRequest) -> HttpResponse:
     if query:
         roots = filter_tree(roots, query)
     context = {
-        "nav": "home",
+        "nav": "org",
         "roots": roots,
         "stats": stats,
         "query": query,
@@ -102,3 +102,29 @@ def tree_import(request: HttpRequest) -> HttpResponse:
         if plan.ok:
             request.session[IMPORT_KEY] = data
     return render(request, "org/import.html", context)
+
+
+@require_permission("org.view")
+def branch_chart(request: HttpRequest) -> HttpResponse:
+    """«نمودار شاخه‌ها»: one superior post, its branches and their posts."""
+    from org.branches import chart_for, default_tabs, superiors
+    from work.routing import primary_position
+
+    person = request.person  # type: ignore[attr-defined]
+    roots = build_tree()
+    own = primary_position(person)
+    own_ids = {own.pk} if own else set()
+    tabs = default_tabs(roots, own_ids)
+    all_superiors = superiors(roots)
+    try:
+        selected = int(request.GET.get("p", ""))
+    except ValueError:
+        selected = (tabs[0].position_id or 0) if tabs else 0
+    chart = chart_for(roots, selected) if selected else None
+    if chart is not None and all(t.position_id != selected for t in tabs):
+        tabs = [*tabs, chart.node]
+    return render(
+        request,
+        "org/branches.html",
+        {"nav": "org", "tabs": tabs, "all_superiors": all_superiors, "chart": chart, "selected": selected},
+    )

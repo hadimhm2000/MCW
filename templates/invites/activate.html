@@ -9,11 +9,11 @@
   {% if error %}<div class="kh-alert kh-alert--error" role="alert">{% icon "x" 18 %}{{ error }}</div>{% endif %}
   {% if step == "form" %}
     <input type="hidden" name="action" value="form">
-    <p class="kh-muted">این لینک فقط یک بار کار می‌کند. شماره موبایل و رمز (PIN) خود را وارد کنید.</p>
+    <p class="kh-muted">این لینک فقط یک بار کار می‌کند. شماره موبایل خود را وارد کنید و یک رمز عبور بسازید.</p>
     <div class="kh-field"><label for="c">کد پرسنلی</label><input id="c" name="employee_code" inputmode="numeric" required autofocus></div>
     <div class="kh-field"><label for="m">شماره موبایل</label><input id="m" name="phone" type="tel" inputmode="numeric" autocomplete="tel" dir="ltr" placeholder="09xxxxxxxxx" required></div>
-    <div class="kh-field"><label for="p">رمز (PIN) تازه</label><input id="p" name="pin" type="password" inputmode="numeric" autocomplete="new-password" required></div>
-    <div class="kh-field"><label for="p2">تکرار رمز</label><input id="p2" name="pin2" type="password" inputmode="numeric" autocomplete="new-password" required></div>
+    {% include "components/password_new.html" with id="p" name="pin" label="رمز عبور تازه" %}
+    {% include "components/password_repeat.html" with id="p2" name="pin2" label="تکرار رمز عبور" first="p" %}
     <button class="kh-btn kh-btn--primary kh-btn--main" type="submit">{% if sms %}ارسال کد پیامکی{% else %}فعال‌سازی{% endif %}</button>
   {% else %}
     <input type="hidden" name="action" value="sms">

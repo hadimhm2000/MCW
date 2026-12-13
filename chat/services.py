@@ -590,7 +590,7 @@ def sidebar(person: Person) -> dict[str, Any]:
     unread = unread_by_room(person)
     memberships = (
         ChannelMember.objects.filter(person=person, left_at__isnull=True)
-        .select_related("channel", "channel__space", "channel__owner")
+        .select_related("channel", "channel__space")
         .order_by("channel__name")
     )
     spaces: dict[int, dict[str, Any]] = {}
@@ -616,21 +616,24 @@ def sidebar(person: Person) -> dict[str, Any]:
     for space in Space.objects.filter(owner=person, deleted_at__isnull=True):
         spaces.setdefault(space.pk, {"space": space, "channels": [], "unread": 0})
     direct = []
-    convs = (
+    convs = list(
         ConversationMember.objects.filter(person=person, left_at__isnull=True)
         .select_related("conversation")
         .order_by("-conversation__updated_at")
     )
+    dm_ids = [cm.conversation_id for cm in convs if cm.conversation.kind == ConversationKind.DM]
+    partner_of = dict(
+        ConversationMember.objects.filter(conversation_id__in=dm_ids)
+        .exclude(person=person)
+        .values_list("conversation_id", "person_id")
+    )
+    partners = directory(partner_of.values())  # the partner may be outside the persons RLS scope
     for cm in convs:
         conv = cm.conversation
         title = conv.title
         other = None
         if conv.kind == ConversationKind.DM:
-            other = Person.objects.filter(
-                pk__in=ConversationMember.objects.filter(conversation=conv)
-                .exclude(person=person)
-                .values("person_id")
-            ).first()
+            other = partners.get(partner_of.get(conv.pk, 0))
             title = other.full_name if other else "گفتگو"
         direct.append(
             {"key": f"v{conv.pk}", "name": title, "other": other, "unread": unread.get(f"v{conv.pk}", 0)}
@@ -727,9 +730,7 @@ def pinned(room: Room) -> list[Message]:
     ids = MessagePin.objects.filter(unpinned_at__isnull=True, message__deleted_at__isnull=True).values(
         "message_id"
     )
-    return list(
-        Message.objects.filter(room.filter(), pk__in=ids).select_related("sender").order_by("-id")[:5]
-    )
+    return with_senders(list(Message.objects.filter(room.filter(), pk__in=ids).order_by("-id")[:5]))
 
 
 # --- transparent supervisor and membership management (step 3.2) ---------------------------------
