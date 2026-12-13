@@ -18,3 +18,17 @@ celerybeat-schedule*
 .vscode/
 .test_media/
 backups/
+
+# Server-only files and folders (never commit)
+.env.*
+!.env.example
+!.env.*.example
+pgpass.conf
+SECRETS.txt
+*.pem
+*.key
+ms-playwright/
+pgdata/
+data/media/
+data/backups/
+logs/
