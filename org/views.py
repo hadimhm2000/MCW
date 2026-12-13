@@ -106,25 +106,17 @@ def tree_import(request: HttpRequest) -> HttpResponse:
 
 @require_permission("org.view")
 def branch_chart(request: HttpRequest) -> HttpResponse:
-    """«نمودار شاخه‌ها»: one superior post, its branches and their posts."""
-    from org.branches import chart_for, default_tabs, superiors
-    from work.routing import primary_position
+    """«نمودار شاخه‌ها»: the whole tree as one chart; a click on a branch opens it in place."""
+    from org.branches import mark_open
 
-    person = request.person  # type: ignore[attr-defined]
     roots = build_tree()
-    own = primary_position(person)
-    own_ids = {own.pk} if own else set()
-    tabs = default_tabs(roots, own_ids)
-    all_superiors = superiors(roots)
     try:
-        selected = int(request.GET.get("p", ""))
+        focus = int(request.GET.get("p", "")) or None
     except ValueError:
-        selected = (tabs[0].position_id or 0) if tabs else 0
-    chart = chart_for(roots, selected) if selected else None
-    if chart is not None and all(t.position_id != selected for t in tabs):
-        tabs = [*tabs, chart.node]
+        focus = None
+    mark_open(roots, focus)
     return render(
         request,
         "org/branches.html",
-        {"nav": "org", "tabs": tabs, "all_superiors": all_superiors, "chart": chart, "selected": selected},
+        {"nav": "org", "roots": roots, "focus": focus},
     )

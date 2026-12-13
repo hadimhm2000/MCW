@@ -35,10 +35,17 @@ class TreeNode:
     search_text: str = ""
     match: bool = False
     is_shift: bool = False
+    start_open: bool = False  # branch chart: shown opened on first load
+    is_focus: bool = False  # branch chart: the post asked for with ?p=
 
     @property
     def is_leaf(self) -> bool:
         return not self.children
+
+    @property
+    def has_branches(self) -> bool:
+        """Some child has children of its own (then children sit side by side, else in one column)."""
+        return any(child.children for child in self.children)
 
     @property
     def leaf_count(self) -> int:

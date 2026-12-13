@@ -1,0 +1,13 @@
+{% load fa %}{% if node.children %}<li class="kh-oc__node" role="treeitem" aria-expanded="{{ node.start_open|yesno:'true,false' }}" x-data="{ o: {{ node.start_open|yesno:'true,false' }} }" :aria-expanded="o.toString()" :class="o &amp;&amp; 'is-open'"{% if node.start_open %} class="is-open"{% endif %}>
+  <button type="button" class="kh-oc__card{% if node.depth == 0 %} kh-oc__card--top{% elif node.is_group %} kh-oc__card--group{% endif %}{% if node.is_focus %} is-focus{% endif %}" @click="o = !o; if (o) $nextTick(() => $dispatch('kh-oc-opened'))"{% if node.is_focus %} data-kh-flow-focus{% endif %}>
+    <span class="kh-oc__ic" aria-hidden="true">{% icon "users" 22 %}</span>
+    <span class="kh-oc__text"><span class="kh-oc__title">{{ node.title }}</span>
+      <span class="kh-oc__meta">{{ node.leaf_count|fa_digits }} پست{% if node.people %} · {{ node.people|fa_digits }} نفر{% elif not node.is_group %} · بدون فرد{% endif %}</span></span>
+    <span class="kh-oc__toggle" aria-hidden="true" x-text="o ? '−' : '+'">{% if node.start_open %}−{% else %}+{% endif %}</span>
+  </button>
+  <ul class="kh-oc__kids{% if not node.has_branches %} kh-oc__kids--stack{% endif %}" role="group" x-show="o" x-transition.opacity{% if not node.start_open %} style="display:none"{% endif %}>
+    {% for node in node.children %}{% include "org/_chart_node.html" %}{% endfor %}
+  </ul>
+</li>{% else %}<li class="kh-oc__leaf" role="treeitem">
+  <span class="kh-oc__pill{% if node.is_focus %} is-focus{% endif %}"{% if node.is_focus %} data-kh-flow-focus{% endif %}><span class="kh-oc__avatar" aria-hidden="true">{% icon "user" 18 %}</span><span class="kh-oc__pname">{{ node.title }}</span>{% if node.people %}<span class="kh-oc__tag">{{ node.people|fa_digits }} نفر</span>{% else %}<span class="kh-oc__tag kh-oc__tag--warn">! بدون فرد</span>{% endif %}{% if node.is_shift %}<span class="kh-oc__tag">شیفتی</span>{% endif %}</span>
+</li>{% endif %}
