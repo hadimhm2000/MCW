@@ -46,7 +46,7 @@
   <h2 class="kh-section-title" id="p-h">تغییر رمز عبور</h2>
   <form method="post" class="kh-stack" novalidate>{% csrf_token %}<input type="hidden" name="action" value="change_pin">
     <div class="kh-field"><label for="op">رمز فعلی</label><input id="op" name="old_pin" type="password" dir="ltr" autocomplete="current-password" required></div>
-    <div class="kh-grid-2">
+    <div class="kh-stack">
       {% include "components/password_new.html" with id="np" name="new_pin" label="رمز تازه" %}
       {% include "components/password_repeat.html" with id="np2" name="new_pin2" label="تکرار رمز تازه" first="np" %}
     </div>

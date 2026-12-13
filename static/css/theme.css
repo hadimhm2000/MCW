@@ -166,6 +166,7 @@ body { background: var(--kh-bg); }
 .kh-pw__hints { margin: 0; padding: 0; list-style: none; display: flex; flex-wrap: wrap; gap: 6px; }
 .kh-pw__hints li { padding: 2px 10px; border-radius: 999px; background: var(--kh-sidebar); color: var(--kh-muted-on-sidebar); font-size: .75rem; }
 .kh-pw input { direction: ltr; text-align: start; }
+.kh-pw__box input[dir="ltr"] { padding-inline: 56px 14px; } /* the eye sits at the end of the RTL box = the start of the LTR input */
 .kh-pw__match { margin: 0; min-block-size: 20px; font-size: .8125rem; font-weight: 700; }
 [data-match="yes"] .kh-pw__match { color: var(--kh-ok-text); }
 [data-match="yes"] .kh-pw__match::before { content: "✓ "; }
