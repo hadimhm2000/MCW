@@ -25,7 +25,7 @@ def tile_tree() -> list[Any]:
 def test_maintenance_chart_counts(tile_tree: list[Any]) -> None:
     node = _find(tile_tree, MAINT)
     chart = chart_for(tile_tree, node.position_id)
-    assert chart is not None and chart.parent.title == "مدیرعامل"
+    assert chart is not None and chart.parent is not None and chart.parent.title == "مدیرعامل"
     titles = [b.node.title for b in chart.branches]
     assert titles[:3] == ["رئیس مکانیک", "رئیس برق و ابزار دقیق", "رئیس تأسیسات"]
     assert chart.branches[-1].is_role  # the die maker hangs directly under the manager

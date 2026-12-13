@@ -4,6 +4,7 @@
   <div class="kh-hero__top">
     <div class="kh-grow"><h1 class="kh-hero__title" id="h-dash">داشبورد من</h1>
     <div class="kh-hero__sub">{% if post_title %}{{ post_title }} · {% endif %}{{ kh.today_date }}</div></div>
+    <a class="kh-bell" href="{% url 'my_summary' %}" aria-label="خلاصه کار من">{% icon "chart" 22 %}</a>
     <a class="kh-bell" href="/people/search/" aria-label="جستجوی افراد">{% icon "search" 22 %}</a>
     <a class="kh-bell" href="/notifications/" aria-label="اعلان‌ها{% if unread %}، {{ unread|fa_digits }} مورد جدید{% endif %}">{% icon "bell" 22 %}{% if unread %}<span class="kh-bell__count" aria-hidden="true">{{ unread|fa_digits }}</span>{% endif %}</a>
   </div>

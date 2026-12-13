@@ -261,3 +261,31 @@ def dashboard(request: HttpRequest) -> HttpResponse:
             **header_context(person),
         },
     )
+
+
+@require_login
+@require_GET
+def my_summary(request: HttpRequest) -> HttpResponse:
+    """«خلاصه کار من»: the person's own monthly and weekly numbers, tasks, to-dos and requests."""
+    from work import stats, todos
+
+    person = request.person  # type: ignore[attr-defined]
+    summary = stats.for_person(person)
+    open_todos, done_todos = todos.mine(person)
+    tasks = decorate(my_open_tasks(person))
+    return render(
+        request,
+        "work/summary.html",
+        {
+            "nav": "tasks",
+            "s": summary,
+            "paths": stats.chart_paths(summary.week),
+            "tasks": tasks[:2],
+            "task_count": len(tasks),
+            "todos": (done_todos[:1] + open_todos)[:4],
+            "requests": my_requests(person, limit=3),
+            "status_badge": STATUS_BADGE,
+            "can_request": can(person, "request.create"),
+            **header_context(person),
+        },
+    )
