@@ -124,6 +124,7 @@ urlpatterns = [
     path("security/logins/", auth_views.recent_logins, name="recent_logins"),
     path("invites/", invite_views.my_invites, name="my_invites"),
     path("invites/<int:link_id>/revoke/", invite_views.revoke_invite, name="revoke_invite"),
+    path("people/activation-links/", invite_views.activation_links, name="activation_links"),
     path("i/<str:token>/", invite_views.use_invite, name="use_invite"),
     path("me/", people.profile_me, name="profile_me"),
     path("people/search/", people.people_search, name="people_search"),

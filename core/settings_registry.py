@@ -108,6 +108,14 @@ DEFINITIONS: tuple[SettingDef, ...] = (
         "اجازه‌هایی که مرحله دوم را اجباری می‌کنند",
     ),
     SettingDef("invite.ttl_hours", "int", 24, "login", "اعتبار لینک دعوت (ساعت)", min_value=1, max_value=24),
+    SettingDef(
+        "account.activation_sms",
+        "bool",
+        False,
+        "login",
+        "تأیید شماره موبایل با پیامک هنگام فعال‌سازی حساب",
+        "وقتی درگاه پیامک وصل شد روشن کنید؛ خاموش: شماره واردشده بدون پیامک ذخیره می‌شود.",
+    ),
     # sms
     SettingDef(
         "sms.login_mode",

@@ -6,6 +6,7 @@
   <a class="kh-btn kh-btn--secondary" href="{% url 'people_add' %}">{% icon "plus" 18 %} افزودن یک نفر</a>
   <a class="kh-btn kh-btn--secondary" href="{% url 'people_import_template' %}">دریافت فایل Excel خام</a>
   <a class="kh-btn kh-btn--secondary" href="{% url 'hr_api_source_new' %}">اتصال API منابع انسانی</a>
+  {% if perms_people_manage %}<a class="kh-btn kh-btn--secondary" href="{% url 'activation_links' %}">لینک‌های فعال‌سازی</a>{% endif %}
 </div>
 <section class="kh-card kh-stack" aria-labelledby="f-h">
   <h2 class="kh-section-title" id="f-h">بارگذاری فایل (Excel یا CSV)</h2>

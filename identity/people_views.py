@@ -72,6 +72,7 @@ def people_import(request: HttpRequest) -> HttpResponse:
             "jobs": jobs,
             "without_post": without_post,
             "sources": HrApiSource.objects.order_by("name"),
+            "perms_people_manage": can(request.person, "people.manage"),  # type: ignore[attr-defined]
             "nav": "home",
         },
     )

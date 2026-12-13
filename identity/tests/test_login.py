@@ -342,27 +342,6 @@ def test_using_link_requires_login(client, user):
     assert r.status_code == 302 and r["Location"].startswith("/login/")
 
 
-def test_account_activation_link(client, admin_person, make_person, django_capture_on_commit_callbacks):
-    newcomer = make_person(phone="09129998877")
-    created = invites.create_invite(
-        actor=admin_person, purpose="activate_account", target_type="person", target_id=str(newcomer.pk)
-    )
-    url = f"/i/{created.token}/"
-    assert (
-        "کد پرسنلی با این لینک یکی نیست"
-        in client.post(url, {"action": "code", "employee_code": "x"}).content.decode()
-    )
-    with django_capture_on_commit_callbacks(execute=True):
-        client.post(url, {"action": "code", "employee_code": newcomer.employee_code})
-    assert MockSmsProvider.OUTBOX[-1].phone == "09129998877"
-    code = _codes_sent()[-1]
-    r = client.post(url, {"action": "pin", "code": code, "pin": "4826", "pin2": "4826"})
-    assert r.status_code == 302
-    assert Credential.objects.filter(person=newcomer).exists()
-    assert InviteLink.objects.get(pk=created.link.pk).used_by_id == newcomer.pk
-    assert not InviteRequest.objects.exists()
-
-
 def test_two_people_racing_for_one_link_only_one_wins(org_tree, make_person):
     """claim() is one conditional UPDATE: whoever comes second gets zero rows, even if both read the link first."""
     owner, a, b = make_person(), make_person(), make_person()

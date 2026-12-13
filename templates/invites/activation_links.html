@@ -1,0 +1,15 @@
+{% extends "base.html" %}{% load fa %}
+{% block title %}لینک‌های فعال‌سازی{% endblock %}
+{% block header_title %}لینک‌های فعال‌سازی{% endblock %}
+{% block content %}
+<section class="kh-card kh-stack" aria-labelledby="a-h">
+  <h2 class="kh-section-title" id="a-h">افرادی که هنوز رمز ندارند: {{ people|length|fa_digits }} نفر</h2>
+  <p class="kh-muted">برای هر نفر یک لینک یک‌بار مصرف ساخته می‌شود که {{ hours|fa_digits }} ساعت اعتبار دارد. فرد با لینک، کد پرسنلی، شماره موبایل و رمز خود را وارد می‌کند. لینک‌ها فقط در فایل Excel همین دانلود هستند؛ با ساخت دوباره، لینک‌های قبلیِ استفاده‌نشده باطل می‌شوند.</p>
+  {% if people %}
+  <form method="post">{% csrf_token %}<button class="kh-btn kh-btn--primary kh-btn--main" type="submit">{% icon "download" 18 %}ساخت لینک‌ها و دریافت Excel</button></form>
+  <table class="kh-table"><thead><tr><th>کد پرسنلی</th><th>نام</th></tr></thead><tbody>
+  {% for p in people %}<tr><td dir="ltr">{{ p.employee_code }}</td><td>{{ p.full_name }}</td></tr>{% endfor %}
+  </tbody></table>
+  {% endif %}
+</section>
+{% endblock %}
