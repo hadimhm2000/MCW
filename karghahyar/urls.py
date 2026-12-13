@@ -110,6 +110,7 @@ urlpatterns = [
     path("notifications/push/subscribe/", notification_views.push_subscribe, name="push_subscribe"),
     path("notifications/push/unsubscribe/", notification_views.push_unsubscribe, name="push_unsubscribe"),
     path("org/", org_views.org_tree, name="org_tree"),
+    path("org/branches/", org_views.branch_chart, name="org_branches"),
     path("org/export/", org_views.tree_export, name="org_tree_export"),
     path("org/positions/new/", role_views.new_role, name="org_role_new"),
     path("org/positions/<int:position_id>/edit/", role_views.edit_role, name="org_role_edit"),

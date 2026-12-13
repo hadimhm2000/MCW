@@ -2,6 +2,7 @@
   <span class="kh-bottom-nav__wide kh-bottom-nav__logo" aria-hidden="true">ک</span>
   <a href="{% url 'home' %}"{% if nav == "home" %} aria-current="page"{% endif %}>{% icon "home" 24 %}خانه</a>
   <a href="{% url 'dashboard' %}"{% if nav == "tasks" %} aria-current="page"{% endif %}>{% icon "tasks" 24 %}کارها</a>
+  <a class="kh-bottom-nav__wide" href="{% url 'org_tree' %}"{% if nav == "org" %} aria-current="page"{% endif %}>{% icon "network" 24 %}درخت سازمانی</a>
   <a href="/chat/"{% if nav == "messages" %} aria-current="page"{% endif %}>{% icon "chat" 24 %}پیام‌ها</a>
   <a href="/me/"{% if nav == "me" %} aria-current="page"{% endif %}>{% icon "user" 24 %}من</a>
 </nav>

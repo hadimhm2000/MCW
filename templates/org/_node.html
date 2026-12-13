@@ -10,7 +10,7 @@
   {% endif %}
 </div>
 {% else %}
-<div class="kh-tn" x-data="{ o: {% if searching or node.depth < 2 %}true{% else %}false{% endif %} }" @kh-tree-all.window="o = $event.detail || {{ first|yesno:'true,false' }}">
+<div class="kh-tn" x-data="{ o: {% if searching or node.depth < 2 %}true{% else %}false{% endif %} }" :class="o &amp;&amp; 'is-open'" @kh-tree-all.window="o = $event.detail || {{ first|yesno:'true,false' }}">
   <div class="kh-tn__row">
     <button type="button" class="kh-tn__head d{{ node.css_depth }}{% if node.match %} is-match{% endif %}" aria-expanded="{% if searching or node.depth < 2 %}true{% else %}false{% endif %}" :aria-expanded="o.toString()" @click="o = !o">
       <span class="kh-tn__sign" aria-hidden="true" x-text="o ? '−' : '+'">{% if searching or node.depth < 2 %}−{% else %}+{% endif %}</span>
@@ -25,7 +25,7 @@
       <a class="kh-tn__btn kh-tn__btn--icon" href="/org/positions/{{ node.position_id }}/edit/" aria-label="ویرایش {{ node.title }}">{% icon "pencil" 18 %}</a>
     {% endif %}
   </div>
-  <div class="kh-tn__kids" x-show="o"{% if not searching and node.depth >= 2 %} style="display:none"{% endif %}>
+  <div class="kh-tn__kids kh-tn__kids--d{{ node.css_depth }}" x-show="o"{% if not searching and node.depth >= 2 %} style="display:none"{% endif %}>
     {% for child in node.children %}{% include "org/_node.html" with node=child first=False %}{% endfor %}
   </div>
 </div>
