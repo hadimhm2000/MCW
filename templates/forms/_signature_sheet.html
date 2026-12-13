@@ -1,6 +1,6 @@
 {% load fa %}{# Bottom sheet copied from docs/ui/signature_popup.html. `post_url`: where the drawing + PIN go. #}
 <div class="kh-modal-backdrop" x-show="stage === 'sign'" x-cloak @keydown.escape.window="stage = 'idle'">
-  <form class="kh-modal kh-sheet" method="post" action="{{ post_url|default:'' }}{% if not post_url %}{% url 'submission_sign' action %}{% endif %}" x-data="khSignSheet()" @submit="return fill($event)" role="dialog" aria-modal="true" aria-labelledby="kh-sign-title">{% csrf_token %}
+  <form class="kh-modal kh-sheet" method="post" action="{{ post_url|default:'' }}{% if not post_url %}{% url 'submission_sign' action %}{% endif %}" x-data="khSignSheet()" @submit="fill($event)" role="dialog" aria-modal="true" aria-labelledby="kh-sign-title">{% csrf_token %}
     <input type="hidden" name="recipient" :value="to"><input type="hidden" name="page" value="{{ page|default:1 }}"><input type="hidden" name="signature" x-ref="data">{% if extra_body %}<input type="hidden" name="body" :value="replyBody">{% endif %}
     <div class="kh-sheet__grip" aria-hidden="true"></div>
     <div><div id="kh-sign-title" class="kh-sheet__title">امضا کنید</div><div class="kh-muted">{{ sheet_title|default:form.title }}</div></div>
