@@ -7,7 +7,7 @@
 {{ sub.data|json_script:"kh-answers" }}
 <form id="kh-fill" class="kh-card kh-stack" method="post" action="{% url 'submission_save' sub.pk %}" hx-post="{% url 'submission_save' sub.pk %}" hx-trigger="change delay:400ms, kh-save" hx-target="#kh-saved" data-form="{{ form.pk }}" data-sub-uuid="{{ sub.client_uuid }}">{% csrf_token %}
   <input type="hidden" name="page" value="{{ page }}">
-  {% for item in fields %}{% include "forms/_field.html" %}{% empty %}<p class="kh-muted">این مرحله فیلدی ندارد.</p>{% endfor %}
+  {% for item in fields %}{% include "forms/_field.html" %}{% empty %}<p class="kh-muted kh-empty-row">این مرحله فیلدی ندارد.</p>{% endfor %}
   <div id="kh-saved" aria-live="polite"></div>
   <div class="kh-row">
     {% if page > 1 %}<button class="kh-btn kh-btn--secondary" name="go" value="{{ page|add:'-1' }}">قبلی</button>{% endif %}
@@ -29,7 +29,7 @@
   <div class="kh-stack" x-show="stage === 'list'{% if not direct %} || stage === 'ask'{% endif %}">
     <input class="kh-input" type="search" x-model="q" placeholder="جستجوی گیرنده" aria-label="جستجوی گیرنده">
     {% for r in allowed %}<button type="button" class="kh-place" x-show="!q || '{{ r.label|escapejs }}'.includes(q)" @click="to = '{{ r.key }}'; toLabel = '{{ r.label|escapejs }}'; stage = 'sign'">{{ r.label }}</button>
-    {% empty %}<p class="kh-muted">گیرنده دیگری برای این فرم تعریف نشده است.</p>{% endfor %}
+    {% empty %}<p class="kh-muted kh-empty-row">گیرنده دیگری برای این فرم تعریف نشده است.</p>{% endfor %}
   </div>
   {% include "forms/_signature_sheet.html" with action=sub.pk %}
 </section>

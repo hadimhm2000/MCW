@@ -6,7 +6,7 @@
   <h1 class="kh-section-title" id="h-miss">وظایف بدون «دیدم»{% if missing %} <span class="kh-count">{{ missing|length|fa_digits }}</span>{% endif %}</h1>
   {% for m in missing %}
   <div class="kh-req"><span class="kh-req__body"><span class="kh-req__title">{{ m.person.full_name }}</span><span class="kh-muted">{{ m.duty.title }} · {{ m.duty.position.title }} · از {{ m.since|ago }}</span></span><span class="kh-badge kh-badge--warn">{% icon "eye" 14 %}دیده نشده</span></div>
-  {% empty %}<p class="kh-muted">همه وظایف زیرمجموعه دیده شده‌اند.</p>{% endfor %}
+  {% empty %}<p class="kh-muted kh-empty-row">همه وظایف زیرمجموعه دیده شده‌اند.</p>{% endfor %}
 </section>
 <section class="kh-stack" aria-labelledby="h-team">
   <h2 class="kh-section-title" id="h-team">وظایف پست‌های زیرمجموعه</h2>
@@ -21,7 +21,7 @@
         <form method="post" action="/duties/{{ d.pk }}/toggle/">{% csrf_token %}<input type="hidden" name="active" value="{% if d.status == 'active' %}0{% else %}1{% endif %}"><button class="kh-btn kh-btn--ghost" type="submit">{% if d.status == "active" %}غیرفعال موقت{% else %}فعال کردن{% endif %}</button></form>
       </span>
     </div>
-    {% empty %}<p class="kh-muted">وظیفه‌ای ندارد.</p>{% endfor %}
+    {% empty %}<p class="kh-muted kh-empty-row">وظیفه‌ای ندارد.</p>{% endfor %}
     <a class="kh-btn kh-btn--secondary" href="/duties/new/?position={{ p.pk }}">{% icon "plus" 18 %}وظیفه تازه</a>
   </div>
   {% empty %}

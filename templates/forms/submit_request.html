@@ -15,7 +15,7 @@
   {% for f in recent %}{% include "forms/_form_row.html" with f=f %}{% endfor %}
 </section>{% endif %}
 <section class="kh-stack" aria-labelledby="h-fav"><h2 class="kh-section-title" id="h-fav">علاقه‌مندی‌ها</h2>
-  {% for f in favorites %}{% include "forms/_form_row.html" with f=f %}{% empty %}<p class="kh-muted">با زدن ستاره کنار هر فرم، آن را اینجا نگه دارید.</p>{% endfor %}
+  {% for f in favorites %}{% include "forms/_form_row.html" with f=f %}{% empty %}<p class="kh-muted kh-empty-row">با زدن ستاره کنار هر فرم، آن را اینجا نگه دارید.</p>{% endfor %}
 </section>
 <a class="kh-btn kh-btn--ghost" href="/requests/mine/">درخواست‌های من</a>
 {% endblock %}

@@ -1,9 +1,13 @@
 {% extends "base.html" %}{% load fa %}
 {% block title %}درخت سازمانی{% endblock %}
-{% block header_title %}درخت سازمانی{% endblock %}
-{% block header_sub %}{{ stats.posts|fa_digits }} پست{% if stats.empty %} · {{ stats.empty|fa_digits }} خالی{% endif %}{% if stats.incomplete %} · {{ stats.incomplete|fa_digits }} ناقص{% endif %}{% endblock %}
+{% block header %}{% endblock %}
 {% block content %}
-<p class="kh-muted" style="margin:0">روی هر بخش بزنید تا زیرمجموعه‌هایش باز یا بسته شود.{% if can_edit %} در حالت ویرایش می‌توانید نقش و زیرشاخه اضافه کنید.{% endif %}</p>
+<section class="kh-pagehead" aria-labelledby="h-org">
+  <div class="kh-pagehead__text">
+    <h1 id="h-org">درخت سازمانی</h1>
+    <p class="kh-pagehead__stats">{{ stats.posts|fa_digits }} پست{% if stats.empty %} · {{ stats.empty|fa_digits }} خالی{% endif %}{% if stats.incomplete %} · {{ stats.incomplete|fa_digits }} ناقص{% endif %}</p>
+    <p>روی هر بخش بزنید تا زیرمجموعه‌هایش باز یا بسته شود.{% if can_edit %} در حالت ویرایش می‌توانید نقش و زیرشاخه اضافه کنید.{% endif %}</p>
+  </div>
 <form class="kh-tree-bar kh-toolbar" method="get" action="{% url 'org_tree' %}" role="search">
   {% if edit_mode %}<input type="hidden" name="edit" value="1">{% endif %}
   <input type="search" name="q" value="{{ query }}" aria-label="جستجوی پست یا فرد" placeholder="جستجوی پست، نام یا کد پرسنلی"
@@ -16,12 +20,13 @@
   {% endif %}
 </form>
 {% if edit_mode %}
-<div class="kh-row">
+<div class="kh-row kh-pagehead__actions">
   <a class="kh-btn kh-btn--primary" href="/org/positions/new/">{% icon "plus" 18 %} نقش جدید</a>
   <a class="kh-btn kh-btn--secondary" href="{% url 'org_tree_export' %}">خروجی JSON</a>
   <a class="kh-btn kh-btn--secondary" href="{% url 'org_tree_export' %}?format=xlsx">خروجی Excel</a>
   <a class="kh-btn kh-btn--secondary" href="{% url 'org_tree_import' %}">ورود درخت از فایل</a>
 </div>
 {% endif %}
+</section>
 {% include "org/_tree.html" %}
 {% endblock %}

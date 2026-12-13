@@ -71,7 +71,7 @@
   <input type="search" x-model="f" placeholder="جستجوی نام یا کد پرسنلی" aria-label="جستجوی افراد">
   <div class="kh-stack" style="max-block-size:360px;overflow:auto">
   {% for p in people %}<label class="kh-check" x-show="!f || $el.textContent.includes(f)"><input type="checkbox" name="people" value="{{ p.id }}"{% if p.id in state.person_ids %} checked{% endif %}> {{ p.first_name }} {{ p.last_name }} <span class="kh-muted" dir="ltr">{{ p.employee_code }}</span></label>
-  {% empty %}<p class="kh-muted">هنوز فردی ثبت نشده است.</p>{% endfor %}
+  {% empty %}<p class="kh-muted kh-empty-row">هنوز فردی ثبت نشده است.</p>{% endfor %}
   </div>
   <div class="kh-row"><button class="kh-btn kh-btn--primary kh-btn--main" type="submit" style="flex:1">ادامه</button>
   <button class="kh-btn kh-btn--secondary kh-btn--main" type="submit" name="later" value="1">بعداً</button></div>

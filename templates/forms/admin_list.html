@@ -11,6 +11,6 @@
     <a class="kh-btn kh-btn--ghost" href="/admin/forms/{{ f.pk }}/build/">فرم‌ساز</a>
     <a class="kh-btn kh-btn--ghost" href="{% url 'form_settings' f.pk %}">تنظیمات</a>
   </div>
-{% empty %}<p class="kh-muted">هنوز فرمی ساخته نشده است.</p>{% endfor %}
+{% empty %}<p class="kh-muted kh-empty-row">هنوز فرمی ساخته نشده است.</p>{% endfor %}
 </div>
 {% endblock %}

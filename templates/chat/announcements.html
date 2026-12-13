@@ -26,6 +26,6 @@
     <div class="kh-row">{% include "chat/_ann_badge.html" with a=a %}<span class="kh-muted">از {{ a.author_card.full_name }} · {{ a.published_at|jdatetime|fa_digits }}</span>{% if not a.is_read %}<span class="kh-badge kh-badge--progress">{% icon "dot" 12 %}تازه</span>{% endif %}</div>
     <div class="kh-appr__title">{{ a.title }}</div>
   </a>
-{% empty %}<p class="kh-muted">اعلان تازه‌ای نیست.</p>{% endfor %}
+{% empty %}<p class="kh-muted kh-empty-row">اعلان تازه‌ای نیست.</p>{% endfor %}
 </div>
 {% endblock %}

@@ -18,7 +18,7 @@
 
 {% if a.allow_comments %}
 <section class="kh-card kh-stack" aria-label="نظرها">
-  {% for c in comments %}<div><strong>{{ c.author_card.full_name }}</strong> <span class="kh-muted">{{ c.created_at|jtime|fa_digits }}</span><div>{{ c.body|linebreaksbr }}</div></div>{% empty %}<p class="kh-muted">هنوز نظری نیست.</p>{% endfor %}
+  {% for c in comments %}<div><strong>{{ c.author_card.full_name }}</strong> <span class="kh-muted">{{ c.created_at|jtime|fa_digits }}</span><div>{{ c.body|linebreaksbr }}</div></div>{% empty %}<p class="kh-muted kh-empty-row">هنوز نظری نیست.</p>{% endfor %}
   <form method="post" action="{% url 'announcement_comment' a.pk %}" class="kh-stack">{% csrf_token %}
     <input class="kh-input" name="body" maxlength="1000" required aria-label="نظر شما">
     <button class="kh-btn kh-btn--secondary" type="submit">ثبت نظر</button>
@@ -29,9 +29,9 @@
 {% if report %}
 <section class="kh-card kh-stack" aria-label="وضعیت خواندن">
   <h2 class="kh-section-title">چه کسی خوانده — {{ report.0|length|fa_digits }}</h2>
-  {% for p, at in report.0 %}<div class="kh-row"><span>{{ p.full_name }}</span><span class="kh-muted">{{ at|jdatetime|fa_digits }}</span></div>{% empty %}<p class="kh-muted">هنوز کسی نخوانده است.</p>{% endfor %}
+  {% for p, at in report.0 %}<div class="kh-row"><span>{{ p.full_name }}</span><span class="kh-muted">{{ at|jdatetime|fa_digits }}</span></div>{% empty %}<p class="kh-muted kh-empty-row">هنوز کسی نخوانده است.</p>{% endfor %}
   <h2 class="kh-section-title">چه کسی نخوانده — {{ report.1|length|fa_digits }}</h2>
-  {% for p in report.1 %}<div>{{ p.full_name }}</div>{% empty %}<p class="kh-muted">همه خوانده‌اند.</p>{% endfor %}
+  {% for p in report.1 %}<div>{{ p.full_name }}</div>{% empty %}<p class="kh-muted kh-empty-row">همه خوانده‌اند.</p>{% endfor %}
 </section>
 {% endif %}
 <a class="kh-btn kh-btn--ghost" href="{% url 'announcements' %}">همه اعلان‌ها</a>

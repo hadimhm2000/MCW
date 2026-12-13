@@ -5,7 +5,7 @@
 {% block bottom_nav %}{% endblock %}
 {% block content %}
 <ol class="kh-steps" aria-label="مراحل">
-  {% for key, label in steps %}<li{% if key == step %} aria-current="step"{% endif %}>{{ forloop.counter|fa_digits }}. {{ label }}</li>{% endfor %}
+  {% for key, label, done in steps %}<li{% if key == step %} aria-current="step"{% elif done %} data-done{% endif %}><span class="kh-steps__n" aria-hidden="true">{% if done %}{% icon "check" 14 %}{% else %}{{ forloop.counter|fa_digits }}{% endif %}</span>{{ label }}{% if done %}<span class="kh-sr-only"> (انجام شد)</span>{% endif %}</li>{% endfor %}
 </ol>
 <form method="post" enctype="multipart/form-data" class="kh-stack" novalidate>
   {% csrf_token %}
@@ -13,7 +13,7 @@
     <h1 class="kh-section-title">داده اولیه را انتخاب کنید</h1>
     <p class="kh-muted">بعداً همه‌چیز در صفحه‌های مدیریت قابل تغییر است.</p>
     {% for radio in form.pack %}
-      <label class="kh-card" style="cursor:pointer">
+      <label class="kh-choice">
         <span class="kh-row">{{ radio.tag }} <strong>{{ radio.choice_label }}</strong></span>
         {% with p=previews|get_item:radio.data.value %}{% if p %}<span class="kh-muted">{{ p.create|fa_digits }} مورد ساخته می‌شود</span>{% endif %}{% endwith %}
       </label>
@@ -28,6 +28,11 @@
     <h1 class="kh-section-title">پست مدیرعامل</h1>
     {% if candidates %}<p class="kh-muted">این پست از داده اولیه ساخته می‌شود؛ می‌توانید عنوانش را تغییر دهید.</p>{% else %}<p class="kh-muted">هیئت مدیره و پست مدیرعامل ساخته می‌شوند. پست «ادمین سیستم» زیر مدیرعامل ساخته می‌شود.</p>{% endif %}
     {% include "components/form_fields.html" %}
+  {% elif step == "admin" %}
+    {% for error in form.non_field_errors %}<div class="kh-alert kh-alert--error" role="alert">{{ error }}</div>{% endfor %}
+    {% for field in form.visible_fields %}{% if field.name != "pin" and field.name != "pin2" %}{% include "components/field.html" with field=field %}{% endif %}{% endfor %}
+    {% include "components/password_new.html" with id="id_pin" name="pin" label="رمز عبور" error=form.pin.errors.0 %}
+    {% include "components/password_repeat.html" with id="id_pin2" name="pin2" label="تکرار رمز عبور" first="id_pin" error=form.pin2.errors.0 %}
   {% else %}
     {% include "components/form_fields.html" %}
   {% endif %}

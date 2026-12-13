@@ -98,3 +98,28 @@ def chart_for(roots: list[TreeNode], position_id: int) -> Chart | None:
                 empty_posts=sum(1 for leaf in leaves if leaf.is_empty),
             )
     return None
+
+
+def path_to(roots: list[TreeNode], position_id: int) -> list[TreeNode]:
+    """The nodes from a root down to the post (groups included), or [] when it is not in the tree."""
+
+    def walk(nodes: list[TreeNode], trail: list[TreeNode]) -> list[TreeNode]:
+        for node in nodes:
+            here = [*trail, node]
+            if node.position_id == position_id:
+                return here
+            found = walk(node.children, here)
+            if found:
+                return found
+        return []
+
+    return walk(roots, [])
+
+
+def mark_open(roots: list[TreeNode], position_id: int | None, depth: int = 2) -> None:
+    """Open the first `depth` levels and the path down to a chosen post (that post is the focus)."""
+    for node, _ in _walk(roots):
+        node.start_open = node.depth < depth
+    for node in path_to(roots, position_id) if position_id else []:
+        node.start_open = True
+        node.is_focus = node.position_id == position_id

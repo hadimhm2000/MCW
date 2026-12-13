@@ -49,12 +49,17 @@ def test_own_post_comes_first(tile_tree: list[Any]) -> None:
     assert tabs[0].title == MAINT and tabs[1].title == "رئیس مکانیک"
 
 
-def test_page_renders_and_unknown_post_shows_empty_state(client, login_as, tile_tree) -> None:
+def test_page_is_one_tree_that_opens_in_place(client, login_as, tile_tree) -> None:
     login_as(_viewer())
+    body = client.get("/org/branches/").content.decode()
+    assert (
+        "نمودار شاخه‌ها" in body and "مدیرعامل" in body and "رئیس برق و ابزار دقیق" in body
+    )  # all of it, closed
+    assert "data-kh-flow-focus" not in body and 'class="kh-oc__card kh-oc__card--top' in body
     pk = Position.objects.get(title=MAINT).pk
-    body = client.get(f"/org/branches/?p={pk}").content.decode()
-    assert "نمودار شاخه‌ها" in body and "رئیس برق و ابزار دقیق" in body and "خلاصه شاخه" in body
-    assert "بالادستی انتخاب نشده است" in client.get("/org/branches/?p=999999").content.decode()
+    focused = client.get(f"/org/branches/?p={pk}").content.decode()
+    assert focused.count("data-kh-flow-focus") == 1  # the asked-for post is opened and marked
+    assert client.get("/org/branches/?p=999999").status_code == 200
     assert client.get("/org/branches/?p=x").status_code == 200
 
 

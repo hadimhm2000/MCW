@@ -17,6 +17,6 @@
     <span><strong>{{ r.person_card.full_name }}</strong> <span class="kh-muted">· از {{ r.from_at|jdate|fa_digits }} {% if r.to_at %}تا {{ r.to_at|jdate|fa_digits }}{% else %}دائمی{% endif %} · داده‌شده توسط {{ r.granter_card.full_name }}</span></span>
     {% if r.active %}{% status_badge "ok" "فعال" %}<form method="post">{% csrf_token %}<button class="kh-btn kh-btn--ghost" name="revoke" value="{{ r.pk }}">لغو</button></form>{% else %}{% status_badge "neutral" "غیرفعال" %}{% endif %}
   </div>
-{% empty %}<p class="kh-muted">هنوز اجازه‌ای داده نشده است.</p>{% endfor %}
+{% empty %}<p class="kh-muted kh-empty-row">هنوز اجازه‌ای داده نشده است.</p>{% endfor %}
 </div>
 {% endblock %}

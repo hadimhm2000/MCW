@@ -4,7 +4,7 @@
 {% block content %}
 <section class="kh-stack" aria-labelledby="h-open">
   <h1 class="kh-section-title" id="h-open">کارهای واگذارشده به من{% if tasks %} <span class="kh-count">{{ tasks|length|fa_digits }}</span>{% endif %}</h1>
-  {% for task in tasks %}{% include "work/_task_card.html" %}{% empty %}<p class="kh-muted">فعلاً کاری به شما واگذار نشده است.</p>{% endfor %}
+  {% for task in tasks %}{% include "work/_task_card.html" %}{% empty %}<p class="kh-muted kh-empty-row">فعلاً کاری به شما واگذار نشده است.</p>{% endfor %}
 </section>
 {% if recent %}
 <section class="kh-stack" aria-labelledby="h-recent">

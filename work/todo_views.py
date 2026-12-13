@@ -27,7 +27,7 @@ def todo_list(request: HttpRequest) -> HttpResponse:
     return render(
         request,
         "work/todo.html",
-        {"open_items": open_items, "done": done, "max_text": todos.MAX_TEXT, "nav": "home"},
+        {"open_items": open_items, "done": done, "max_text": todos.MAX_TEXT, "nav": "tasks"},
     )
 
 

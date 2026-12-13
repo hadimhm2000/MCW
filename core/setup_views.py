@@ -70,12 +70,14 @@ class AdminForm(forms.Form):
 
     def clean(self) -> dict[str, Any]:
         data = super().clean() or {}
-        if data.get("pin") != data.get("pin2"):
-            raise forms.ValidationError("رمز و تکرار آن یکی نیستند.")
+        # Errors go under the password fields themselves, next to the live meter.
         try:
             data["pin_hash"] = hash_new_pin(data.get("pin", ""))
         except PinError as exc:
-            raise forms.ValidationError(str(exc)) from None
+            self.add_error("pin", str(exc))
+            return data
+        if data.get("pin") != data.get("pin2"):
+            self.add_error("pin2", "رمز و تکرار آن یکی نیستند.")
         return data
 
 
@@ -102,7 +104,10 @@ def _save(request: HttpRequest, **values: Any) -> None:
 
 
 def _render(request: HttpRequest, step: str, form: forms.Form, **extra: Any) -> HttpResponse:
-    context = {"steps": STEPS, "step": step, "form": form, **extra}
+    keys = [key for key, _ in STEPS]
+    current = keys.index(step) if step in keys else 0
+    steps = [(key, label, i < current) for i, (key, label) in enumerate(STEPS)]
+    context = {"steps": steps, "step": step, "form": form, **extra}
     return render(request, "setup/wizard.html", context)
 
 

@@ -20,7 +20,7 @@
       <span style="flex:1">{{ d.name }} · از {{ d.from_at|jdate }} تا {{ d.to_at|jdate }}</span>
       <button class="kh-btn kh-btn--secondary" type="submit">لغو</button>
     </form>
-  {% empty %}<p class="kh-muted">جانشینی تعیین نشده است؛ کارها در نبود دارنده پست به بالادست بعدی می‌رسد.</p>{% endfor %}
+  {% empty %}<p class="kh-muted kh-empty-row">جانشینی تعیین نشده است؛ کارها در نبود دارنده پست به بالادست بعدی می‌رسد.</p>{% endfor %}
   <form method="post" class="kh-stack">{% csrf_token %}<input type="hidden" name="action" value="delegate">
     <div class="kh-field"><label for="dl-code">کد پرسنلی جانشین</label><input id="dl-code" name="employee_code" required></div>
     <div class="kh-grid-2">
