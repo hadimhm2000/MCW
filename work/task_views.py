@@ -16,6 +16,7 @@ from django.views.decorators.http import require_GET, require_POST
 from core.files import FileRejectedError, store_upload
 from core.models import FileKind
 from core.permissions import require_login, require_permission
+from identity.linked import attach_people
 from identity.models import Person
 from work import flow
 from work.models import Attachment, DeclineReason, Task, TaskStatus
@@ -31,13 +32,10 @@ def _back(request: HttpRequest, task: Task) -> HttpResponse:
 
 
 def get_task_for(person: Any, task_id: int) -> Task:
-    task = (
-        Task.objects.select_related("request", "request__type", "assigned_to", "assigned_by", "supervisor")
-        .filter(pk=task_id)
-        .first()
-    )
+    task = Task.objects.select_related("request", "request__type").filter(pk=task_id).first()
     if task is None or not visible(person, "kh_can_see_task", task.pk):
         raise Http404
+    attach_people([task], "assigned_to", "assigned_by", "supervisor")
     return task
 
 
@@ -139,7 +137,7 @@ def task_detail(request: HttpRequest, task_id: int) -> HttpResponse:
         {
             "task": task,
             "mine": task.assigned_to_id == person.pk,
-            "transfers": task.transfers.select_related("from_person", "to_person"),
+            "transfers": attach_people(task.transfers.all(), "from_person", "to_person"),
             "attachments": Attachment.objects.filter(owner_type="work.task", owner_id=task.pk),
             "request_attachments": Attachment.objects.filter(
                 owner_type="work.request", owner_id=task.request_id
@@ -157,10 +155,11 @@ def my_tasks(request: HttpRequest) -> HttpResponse:
     from work.views import my_open_tasks
 
     person = request.person  # type: ignore[attr-defined]
-    recent = (
+    recent = attach_people(
         Task.objects.filter(assigned_to=person, status__in=(TaskStatus.DONE, TaskStatus.CLOSED))
-        .select_related("request", "request__type", "assigned_by")
-        .order_by("-done_at")[:20]
+        .select_related("request", "request__type")
+        .order_by("-done_at")[:20],
+        "assigned_by",
     )
     return render(
         request,

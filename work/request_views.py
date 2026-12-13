@@ -12,6 +12,7 @@ from django.utils.http import url_has_allowed_host_and_scheme
 from django.views.decorators.http import require_GET, require_POST
 
 from core.permissions import require_login
+from identity.linked import attach_people
 from identity.models import Person
 from reports import timeline as report_timeline
 from work import flow
@@ -28,13 +29,10 @@ def visible(person: Any, function: str, pk: int) -> bool:
 
 
 def get_request_for(person: Any, request_id: int) -> WorkRequest:
-    req = (
-        WorkRequest.objects.select_related("type", "requester", "approver", "type__responder_unit")
-        .filter(pk=request_id)
-        .first()
-    )
+    req = WorkRequest.objects.select_related("type", "type__responder_unit").filter(pk=request_id).first()
     if req is None or not visible(person, "kh_can_see_request", req.pk):
         raise Http404
+    attach_people([req], "requester", "approver")
     return req
 
 
@@ -43,7 +41,7 @@ def get_request_for(person: Any, request_id: int) -> WorkRequest:
 def request_detail(request: HttpRequest, request_id: int) -> HttpResponse:
     person = request.person  # type: ignore[attr-defined]
     req = get_request_for(person, request_id)
-    tasks = list(req.tasks.select_related("assigned_to", "assigned_by").order_by("id"))
+    tasks = attach_people(req.tasks.order_by("id"), "assigned_to", "assigned_by")
     is_requester = req.requester_id == person.pk
     can_decide = req.status == RequestStatus.SUBMITTED and flow.can_decide(person, req)
     can_refer = req.status in (

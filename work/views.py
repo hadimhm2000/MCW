@@ -20,6 +20,7 @@ from core.models import FileKind
 from core.notifications import unread_count
 from core.permissions import require_login, require_permission
 from core.pwa_views import HOME_LINKS
+from identity.linked import attach_people, post_titles
 from org.access import can
 from work import flow, routing
 from work.models import (
@@ -66,8 +67,9 @@ def my_open_tasks(person: Any) -> list[Task]:
     tasks = list(
         Task.objects.filter(assigned_to=person, status__in=OPEN_TASK_STATUSES)
         .exclude(status="declined")
-        .select_related("request", "request__type", "assigned_by")
+        .select_related("request", "request__type")
     )
+    attach_people(tasks, "assigned_by")
     return sorted(
         tasks,
         key=lambda t: (
@@ -82,12 +84,9 @@ def decorate(tasks: list[Task]) -> list[Task]:
     from django.utils import timezone
 
     now = timezone.now()
-    cache: dict[int, str] = {}
+    labels = post_titles([task.assigned_by for task in attach_people(tasks, "assigned_by")])
     for task in tasks:
-        if task.assigned_by_id not in cache:
-            post = routing.primary_position(task.assigned_by)
-            cache[task.assigned_by_id] = post.title if post else task.assigned_by.full_name
-        task.from_label = cache[task.assigned_by_id]  # type: ignore[attr-defined]
+        task.from_label = labels[task.assigned_by_id]  # type: ignore[attr-defined]
         task.late = task.is_delayed or bool(task.due_at and task.due_at < now)  # type: ignore[attr-defined]
     return tasks
 

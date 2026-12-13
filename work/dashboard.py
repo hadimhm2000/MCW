@@ -12,6 +12,7 @@ from django.db.models import Q
 from django.utils import timezone
 
 from core import feeds
+from identity.linked import attach_people
 from identity.models import Person
 from org.models import DutyFrequency, PositionDuty
 from work import flow
@@ -52,11 +53,12 @@ def duties_today(person: Person) -> list[PositionDuty]:
 
 def follow_ups(person: Person) -> tuple[list[Task], list[Request]]:
     """Work I gave out or asked for that is not closed yet."""
-    tasks = list(
+    tasks = attach_people(
         Task.objects.filter(assigned_by=person, status__in=OPEN_TASK_STATUSES)
         .exclude(assigned_to=person)
-        .select_related("assigned_to", "request")
-        .order_by("due_at")
+        .select_related("request")
+        .order_by("due_at"),
+        "assigned_to",
     )
     requests = list(
         Request.objects.filter(requester=person, status__in=OPEN_REQUEST)
