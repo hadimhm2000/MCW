@@ -373,3 +373,18 @@ def test_manual_add(client, login_as, admin_person, org_tree):
     assert PersonPosition.objects.get(person__employee_code="8001").position == org_tree["worker_a"]
     r = client.post("/people/add/", {"employee_code": "8001", "first_name": "x", "last_name": "y"})
     assert "قبلاً ثبت شده" in r.content.decode()
+
+
+def test_search_ranks_partial_and_near_matches(org_tree, make_person):
+    ali = make_person(first_name="علی", last_name="احمدی", employee_code="7001")
+    alireza = make_person(first_name="علیرضا", last_name="نوری", employee_code="7002")
+    hosein = make_person(first_name="حسین", last_name="بوعلی", employee_code="7003")
+    gholam = make_person(first_name="غلامرضا", last_name="رستمی", employee_code="7004")
+    make_person(first_name="مینا", last_name="شریفی", employee_code="7005")
+    for p in (ali, alireza, hosein, gholam):
+        PersonPosition.objects.create(person=p, position=org_tree["worker_a"])
+    with system_context():
+        found = search_people("عل")
+        assert [c.id for c in found] == [ali.pk, alireza.pk, hosein.pk, gholam.pk]
+        assert [c.rank for c in found] == [1, 1, 3, 5]
+        assert [c.id for c in search_people("علی")][:1] == [ali.pk]  # the exact name comes first

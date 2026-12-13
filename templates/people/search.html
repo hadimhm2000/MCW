@@ -1,12 +1,17 @@
 {% extends "base.html" %}{% load fa %}
 {% block title %}جستجوی همکاران{% endblock %}
-{% block header_title %}جستجوی همکاران{% endblock %}
+{% block header %}{% endblock %}
 {% block content %}
-<form method="get" role="search" class="kh-row">
-  <label class="kh-sr-only" for="q">جستجو</label>
-  <input id="q" type="search" name="q" value="{{ query }}" placeholder="نام، کد پرسنلی، پست یا واحد" style="flex:1" autofocus
-         hx-get="{% url 'people_search' %}" hx-trigger="input changed delay:300ms, search" hx-target="#kh-results" hx-swap="outerHTML">
-  <button class="kh-btn kh-btn--primary" type="submit">{% icon "search" 18 %} جستجو</button>
-</form>
+<section class="kh-find">
+  <h1 class="kh-find__title">جستجوی همکاران</h1>
+  <p class="kh-find__sub">چند حرف از نام، نام خانوادگی، کد پرسنلی، پست یا واحد بنویسید.</p>
+  <form method="get" role="search" class="kh-find__form">
+    <label class="kh-sr-only" for="q">جستجو</label>
+    <span class="kh-find__icon">{% icon "search" 22 %}</span>
+    <input id="q" class="kh-find__input" type="search" name="q" value="{{ query }}" placeholder="نام، کد پرسنلی، پست یا واحد" autocomplete="off" autofocus
+           hx-get="{% url 'people_search' %}" hx-trigger="input changed delay:250ms, search" hx-target="#kh-results" hx-swap="outerHTML">
+    <button class="kh-btn kh-btn--primary kh-find__go" type="submit">جستجو</button>
+  </form>
+</section>
 {% include "people/_results.html" %}
 {% endblock %}

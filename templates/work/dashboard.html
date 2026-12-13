@@ -49,14 +49,14 @@
   <a class="kh-req" href="/duties/"><span class="kh-req__body"><span class="kh-req__title">{{ d.title }}</span><span class="kh-muted">وظیفه دائمی · {{ d.get_frequency_display }}</span></span><span class="kh-badge kh-badge--neutral">{% icon "repeat" 14 %}دائمی</span></a>
   {% endfor %}
   {% for task in board.today %}{% include "work/_task_card.html" %}{% endfor %}
-  {% if not board.today and not board.duties %}{% include "components/empty_state.html" with title="کاری برای امروز ندارید" icon="tasks" %}{% endif %}
+  {% if not board.today and not board.duties %}<p class="kh-muted kh-empty-row">کاری برای امروز ندارید</p>{% endif %}
 </section>
 
 <section class="kh-stack" aria-labelledby="h-follow" id="follow">
   <h2 class="kh-section-title" id="h-follow">کارهای قابل پیگیری</h2>
   {% for t in board.follow_tasks %}<a class="kh-req" href="/tasks/{{ t.pk }}/"><span class="kh-req__body"><span class="kh-req__title">{{ t.title }}</span><span class="kh-muted">به {{ t.assigned_to.full_name }}{% if t.due_at %} · موعد {{ t.due_at|jwhen }}{% endif %}</span></span>{% if t.is_delayed %}<span class="kh-badge kh-badge--late">{% icon "clock" 14 %}دارای تأخیر</span>{% else %}<span class="kh-badge kh-badge--progress">{% icon "dot" 14 %}{{ t.get_status_display }}</span>{% endif %}</a>{% endfor %}
   {% for r in board.follow_requests %}<a class="kh-req" href="/requests/{{ r.pk }}/"><span class="kh-req__body"><span class="kh-req__title">{{ r.type.name }}{% if r.place_text %} · {{ r.place_text }}{% endif %}</span><span class="kh-muted">درخواست من · {{ r.created_at|ago }}</span></span><span class="kh-badge kh-badge--neutral">{% icon "dot" 14 %}{{ r.get_status_display }}</span></a>{% endfor %}
-  {% if not board.follow_tasks and not board.follow_requests %}<p class="kh-muted">موردی برای پیگیری ندارید.</p>{% endif %}
+  {% if not board.follow_tasks and not board.follow_requests %}<p class="kh-muted kh-empty-row">موردی برای پیگیری ندارید.</p>{% endif %}
 </section>
 
 {% with feed=board.feeds.messages %}
@@ -87,13 +87,13 @@
 </section>
 {% endif %}{% endwith %}
 
-<section class="kh-stack kh-card" aria-labelledby="h-col" id="colleagues">
+<section class="kh-stack kh-dash__people" aria-labelledby="h-col" id="colleagues">
   <h2 class="kh-section-title" id="h-col">همکاران من</h2>
   <div class="kh-colleagues">
     {% for p in board.colleagues %}<a class="kh-colleague" href="/people/{{ p.pk }}/">{% include "components/avatar.html" with person=p %}<span>{{ p.first_name }}</span></a>{% endfor %}
     <a class="kh-colleague" href="/colleagues/" aria-label="افزودن همکار"><span class="kh-colleague__add">{% icon "plus" 22 %}</span><span>افزودن</span></a>
   </div>
-  <p class="kh-muted">افزودن همکار از واحد دیگر با تأیید سرپرست انجام می‌شود. می‌توانید لینک یا QR یک‌بار مصرف هم بسازید.</p>
+  <p class="kh-muted kh-dash__note">افزودن همکار از واحد دیگر با تأیید سرپرست انجام می‌شود. می‌توانید لینک یا QR یک‌بار مصرف هم بسازید.</p>
 </section>
 </div>
 {% endblock %}
