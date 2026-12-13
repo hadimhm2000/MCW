@@ -237,10 +237,13 @@ def can_read_file(person: Person | None, record: StoredFile) -> bool:
         from org.access import can
 
         return can(person, "forms.build")
-    if record.owner is not None:
+    if record.owner_id is not None:
+        from identity.models import Person
         from org.visibility import can_see_person
 
-        if can_see_person(person, record.owner):
+        # Row-level security hides owners outside the viewer's scope: a hidden owner is "not visible".
+        owner = Person.objects.filter(pk=record.owner_id).first()
+        if owner is not None and can_see_person(person, owner):
             return True
     return _attached_to_visible_work(person, record)
 

@@ -59,7 +59,7 @@ def letters_feed(person: Any) -> Any:
             url=f"/letters/{letter.pk}/",
             unread=1,
         )
-        for letter in services.box(person, "received", unread_only=True)[:5]
+        for letter in services.with_senders(list(services.box(person, "received", unread_only=True)[:5]))
     ]
     return feeds.Feed(items=items, unread=services.unread_count(person), available=True)
 

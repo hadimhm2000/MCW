@@ -16,7 +16,8 @@ from django.utils import timezone
 
 from core.activity import log_event, snapshot
 from core.notifications import notify, notify_many
-from core.rls import system_context
+from core.rls import system_context, trusted_read
+from identity.linked import attach_people
 from identity.models import InviteLink, InviteRequest, Person
 from org.models import Position
 from work import routing
@@ -34,6 +35,7 @@ def unit_of(person: Person) -> int | None:
     return row.position.unit_id if row else None
 
 
+@trusted_read
 def same_unit(unit_id: int) -> list[tuple[Person, Position]]:
     """People with an open post in exactly this unit (not its sub-units)."""
     from org.models import PersonPosition
@@ -74,7 +76,7 @@ def my_colleagues(person: Person) -> list[Entry]:
     rows = Colleague.objects.filter(status=ColleagueStatus.APPROVED).filter(
         Q(person=person) | Q(colleague=person)
     )
-    for row in rows.select_related("person", "colleague"):
+    for row in attach_people(rows, "person", "colleague"):
         other = row.colleague if row.person_id == person.pk else row.person
         if other.pk not in entries and other.status == "active":
             entries[other.pk] = Entry(other, routing.primary_position(other), False)
@@ -152,7 +154,7 @@ def sides_for(approver: Person, row: Colleague) -> list[str]:
 
 
 def pending_for(approver: Person) -> list[Colleague]:
-    rows = Colleague.objects.filter(status=ColleagueStatus.PENDING).select_related("person", "colleague")
+    rows = attach_people(Colleague.objects.filter(status=ColleagueStatus.PENDING), "person", "colleague")
     return [r for r in rows if sides_for(approver, r)]
 
 
@@ -198,8 +200,10 @@ def _close_invite(row: Colleague, status: str, by: Person) -> None:
 
 
 def my_requests(person: Person) -> list[Colleague]:
-    return list(
-        Colleague.objects.filter(Q(person=person) | Q(colleague=person), status=ColleagueStatus.PENDING)
-        .select_related("person", "colleague")
-        .order_by("-created_at")
+    return attach_people(
+        Colleague.objects.filter(
+            Q(person=person) | Q(colleague=person), status=ColleagueStatus.PENDING
+        ).order_by("-created_at"),
+        "person",
+        "colleague",
     )

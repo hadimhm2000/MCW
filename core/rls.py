@@ -12,7 +12,8 @@ To protect a future table, add a migration operation:
 
 from __future__ import annotations
 
-from collections.abc import Iterator
+import functools
+from collections.abc import Callable, Iterator
 from contextlib import contextmanager
 from typing import Any
 
@@ -83,7 +84,26 @@ def system_context() -> Iterator[None]:
         try:
             yield
         finally:
-            _set("app.system", previous)
+            # After a failed query the savepoint rollback restores the setting itself;
+            # querying now would hide the real error behind TransactionManagementError.
+            if not connection.needs_rollback:
+                _set("app.system", previous)
+
+
+def trusted_read[**P, R](func: Callable[P, R]) -> Callable[P, R]:
+    """Run a read-only routing/directory lookup as the trusted system.
+
+    The persons policy hides people outside the viewer's scope, but workflow code must
+    still find who approves, who responds and who a task came from. Use this only on
+    functions that never return data beyond names and posts of those people.
+    """
+
+    @functools.wraps(func)
+    def wrapper(*args: P.args, **kwargs: P.kwargs) -> R:
+        with system_context():
+            return func(*args, **kwargs)
+
+    return wrapper
 
 
 def current_person_id() -> int | None:

@@ -122,3 +122,32 @@ def _reset_setup_cache() -> Any:
     reset_cache()
     yield
     reset_cache()
+
+
+@pytest.fixture(autouse=True)
+def _requests_run_as_app_role(monkeypatch: Any) -> None:
+    """Test-client requests use the non-owner app role, exactly like production.
+
+    The test database connection is the table owner, which RLS does not filter. Without
+    this, a join that RLS empties in production (a person outside the viewer's scope)
+    would pass every view test.
+    """
+    from django.conf import settings
+    from django.db import connection
+
+    from core import middleware
+    from core.rls import rls_context
+
+    def call(self: Any, request: Any) -> Any:
+        if request.path in self.exempt_paths:
+            return self.get_response(request)
+        with rls_context(None):
+            with connection.cursor() as cur:
+                cur.execute(f'SET LOCAL ROLE "{settings.DB_APP_ROLE}"')
+            try:
+                return self.get_response(request)
+            finally:
+                with connection.cursor() as cur:
+                    cur.execute("RESET ROLE")
+
+    monkeypatch.setattr(middleware.RlsTransactionMiddleware, "__call__", call)

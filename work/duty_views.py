@@ -8,6 +8,7 @@ from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.http import require_GET, require_POST
 
 from core.permissions import require_login, require_permission
+from identity.linked import active_people
 from identity.models import Person
 from org.models import DutyFrequency, Position, PositionDuty
 from work import colleagues, duties, routing
@@ -136,7 +137,8 @@ def colleague_list(request: HttpRequest) -> HttpResponse:
 
     person = request.person  # type: ignore[attr-defined]
     if request.method == "POST":
-        target = Person.objects.filter(pk=int(request.POST.get("person", "0") or 0), status="active").first()
+        pid = int(request.POST.get("person", "0") or 0)
+        target = active_people([pid]).get(pid)
         if target is None:
             messages.error(request, "فرد پیدا نشد.")
         else:

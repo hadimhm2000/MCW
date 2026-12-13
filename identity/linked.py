@@ -46,3 +46,9 @@ def post_titles(people: Sequence[Person]) -> dict[int, str]:
                 post = primary_position(person)
                 out[person.pk] = post.title if post else person.full_name
     return out
+
+
+def active_people(ids: Iterable[int]) -> dict[int, Person]:
+    """Active people by id, read in the system context (a referral target may be out of scope)."""
+    with system_context():
+        return {p.pk: p for p in Person.objects.filter(pk__in=list(ids), status="active")}
