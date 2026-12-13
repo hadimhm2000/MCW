@@ -12,7 +12,7 @@ permissions:
 
 jobs:
   test:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     services:
       postgres:
         image: postgres:16
@@ -42,7 +42,8 @@ jobs:
           cache: pip
           cache-dependency-path: requirements/*.txt
       - name: System packages
-        # pg_dump/pg_restore must match the server major version (16) for the restore test
+        # pg_dump/pg_restore must match the server major version (16) for the restore test;
+        # Ubuntu 24.04 ships PostgreSQL 16, so the runner image is pinned.
         run: sudo apt-get update && sudo apt-get install -y ffmpeg postgresql-client-16
       - name: Python packages
         run: |
@@ -60,7 +61,7 @@ jobs:
         run: pytest -q -p no:cacheprovider
 
   security:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
         with:

@@ -7,6 +7,7 @@ from typing import Any
 from unittest import mock
 
 import pytest
+from cryptography.fernet import Fernet
 from django.core.cache import cache
 from django.core.management import call_command
 
@@ -37,7 +38,7 @@ def test_encryption_round_trip_and_wrong_key(tmp_path: Path, settings: Any) -> N
     assert b"xxxx" not in enc.read_bytes()[:200]
     backup.decrypt_file(enc, out)
     assert out.read_bytes() == src.read_bytes()
-    settings.BACKUP_ENCRYPTION_KEY = "Yk9xV2JzR2F2X3E5bU5mR2VqY3d6U0x0d0p6V1NYd0M="
+    settings.BACKUP_ENCRYPTION_KEY = Fernet.generate_key().decode()  # another key
     with pytest.raises(backup.BackupError, match="wrong key"):
         backup.decrypt_file(enc, out)
 

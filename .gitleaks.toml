@@ -5,9 +5,13 @@ useDefault = true
 [allowlist]
 description = "Fixed test-only keys and placeholder values in examples"
 paths = [
-  '''karghahyar/settings/test\.py''',
+  '''karghahyar/settings/test\.py''',  # fixed test-only keys, never used elsewhere
   '''\.env(\.windows)?\.example''',
   '''docs_fa/.*\.md''',
+]
+# A random test-only key was committed in a test file in this commit (replaced later); history is kept.
+commits = [
+  '''6967a6c13aa54fdaa227b8d6568a1367c4db2cf8''',
 ]
 regexes = [
   '''change-me''',
