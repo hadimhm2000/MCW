@@ -616,12 +616,11 @@ def sidebar(person: Person) -> dict[str, Any]:
     for space in Space.objects.filter(owner=person, deleted_at__isnull=True):
         spaces.setdefault(space.pk, {"space": space, "channels": [], "unread": 0})
     direct = []
-    convs = (
+    convs = list(
         ConversationMember.objects.filter(person=person, left_at__isnull=True)
         .select_related("conversation")
         .order_by("-conversation__updated_at")
     )
-    convs = list(convs)
     dm_ids = [cm.conversation_id for cm in convs if cm.conversation.kind == ConversationKind.DM]
     partner_of = dict(
         ConversationMember.objects.filter(conversation_id__in=dm_ids)
