@@ -101,5 +101,6 @@ HOME_LINKS: tuple[tuple[str | None, str, str, str], ...] = (
     ("letterhead.manage", "letterhead_list", "file-text", "سربرگ‌ها"),
     ("org.edit", "home_buttons", "home", "دکمه‌های صفحه اصلی"),
     ("people.import", "people_import", "upload", "ورود افراد"),
+    ("people.manage", "activation_links", "users", "لینک‌های فعال‌سازی"),
     ("bulk.assign", "bulk_assign", "tasks", "تخصیص گروهی"),
 )

@@ -8,15 +8,14 @@ from django.contrib import messages
 from django.db import transaction
 from django.http import HttpRequest, HttpResponse, HttpResponseRedirect
 from django.shortcuts import get_object_or_404, redirect, render
-from django.utils import timezone
 
 from core.activity import log_event
-from core.permissions import public, require_login
+from core.config import get_int
+from core.permissions import public, require_login, require_permission
 from core.rls import system_context
-from identity import invites, mfa
+from identity import activation, invites, mfa
 from identity.auth_views import _send_code, register_kiosk_cookie
-from identity.models import Credential, InviteLink, InvitePurpose, Person
-from identity.pins import PinError, hash_pin
+from identity.models import InviteLink, InvitePurpose, Person
 from identity.sessions import start_session
 
 ACTIVATE_KEY = "kh_activate"
@@ -100,9 +99,14 @@ def use_invite(request: HttpRequest, token: str) -> HttpResponse:
 
 
 def _activate(request: HttpRequest, token: str, link: InviteLink) -> HttpResponse:
-    """First login of a person from HR: personnel code -> SMS code to the phone on record -> new PIN.
-    The link is used up only when everything succeeds; it never creates an account."""
-    ctx: dict[str, Any] = {"usable": invites.is_usable(link), "step": "code"}
+    """First entry of an imported person: personnel code + own mobile number + new PIN, then (only when
+    `account.activation_sms` is on) the code sent to that number. The link is used up only on success
+    and never creates an account."""
+    ctx: dict[str, Any] = {
+        "usable": invites.is_usable(link),
+        "step": "form",
+        "sms": activation.sms_check_on(),
+    }
     state = request.session.get(ACTIVATE_KEY) or {}
     if not ctx["usable"]:
         return render(request, "invites/activate.html", ctx)
@@ -112,47 +116,63 @@ def _activate(request: HttpRequest, token: str, link: InviteLink) -> HttpRespons
         ctx["usable"] = False
         return render(request, "invites/activate.html", ctx)
     if request.method == "POST":
-        with system_context(), transaction.atomic():
-            action = request.POST.get("action")
-            if action == "code":
-                if request.POST.get("employee_code", "").strip() != target.employee_code:
-                    ctx["error"] = "کد پرسنلی با این لینک یکی نیست."
-                else:
-                    _send_code(target, "activate")
-                    request.session[ACTIVATE_KEY] = {"link": link.pk, "at": timezone.now().timestamp()}
-                    ctx["step"] = "pin"
-            elif action == "pin" and state.get("link") == link.pk:
-                ctx["step"] = "pin"
-                pin, pin2 = request.POST.get("pin", ""), request.POST.get("pin2", "")
-                if pin != pin2:
-                    ctx["error"] = "رمز و تکرار آن یکی نیستند."
-                elif not mfa.check_sms_challenge(target, request.POST.get("code", ""), kind="activate"):
-                    ctx["error"] = "کد پیامکی درست نیست یا منقضی شده است."
-                else:
-                    try:
-                        pin_hash = hash_pin(pin)
-                    except PinError as exc:
-                        ctx["error"] = str(exc)
+        action = request.POST.get("action")
+        try:
+            with system_context(), transaction.atomic():
+                if action == "form":
+                    phone, pin_hash = activation.check_form(
+                        target,
+                        request.POST.get("employee_code", ""),
+                        request.POST.get("phone", ""),
+                        request.POST.get("pin", ""),
+                        request.POST.get("pin2", ""),
+                    )
+                    if not ctx["sms"]:
+                        activation.finish(token=token, target=target, phone=phone, pin_hash=pin_hash)
+                        return _activated(request, target)
+                    _send_code(target, "activate", phone=phone)
+                    request.session[ACTIVATE_KEY] = {"link": link.pk, "phone": phone, "pin_hash": pin_hash}
+                    ctx["step"] = "sms"
+                elif action == "sms" and state.get("link") == link.pk:
+                    ctx["step"] = "sms"
+                    # a wrong code must stay counted, so it is not raised inside the transaction
+                    if not mfa.check_sms_challenge(target, request.POST.get("code", ""), kind="activate"):
+                        ctx["error"] = "کد پیامکی درست نیست یا منقضی شده است."
                     else:
-                        try:
-                            invites.use_invite(token, target)
-                        except invites.InviteError as exc:
-                            ctx["error"] = str(exc)
-                            return render(request, "invites/activate.html", ctx)
-                        Credential.objects.update_or_create(
-                            person=target,
-                            defaults={
-                                "pin_hash": pin_hash,
-                                "pin_changed_at": timezone.now(),
-                                "failed_count": 0,
-                                "locked_until": None,
-                            },
+                        activation.finish(
+                            token=token, target=target, phone=state["phone"], pin_hash=state["pin_hash"]
                         )
-                        log_event("account.activated", actor=target, obj=target)
-                        start_session(request, target)
-                        request.session.pop(ACTIVATE_KEY, None)
-                        messages.success(request, "حساب شما فعال شد.")
-                        return HttpResponseRedirect("/")
-    elif state.get("link") == link.pk:
-        ctx["step"] = "pin"
+                        return _activated(request, target)
+        except ValueError as exc:  # ActivationError, PinError
+            ctx["error"] = str(exc)
+    elif state.get("link") == link.pk and ctx["sms"]:
+        ctx["step"] = "sms"
     return render(request, "invites/activate.html", ctx)
+
+
+def _activated(request: HttpRequest, target: Person) -> HttpResponse:
+    start_session(request, target)
+    request.session.pop(ACTIVATE_KEY, None)
+    messages.success(request, "حساب شما فعال شد.")
+    return HttpResponseRedirect("/")
+
+
+@require_permission("people.manage")
+def activation_links(request: HttpRequest) -> HttpResponse:
+    """People without a PIN; one click makes a single-use link for each and downloads them as Excel."""
+    actor: Person = request.person  # type: ignore[attr-defined]
+    with system_context():
+        people = list(activation.people_without_pin())
+        if request.method == "POST" and people:
+            issued = activation.issue_links(actor=actor, people=people)
+            data = activation.links_xlsx(issued, request.build_absolute_uri("/").rstrip("/"))
+            response = HttpResponse(
+                data, content_type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+            )
+            response["Content-Disposition"] = 'attachment; filename="activation-links.xlsx"'
+            return response
+    return render(
+        request,
+        "invites/activation_links.html",
+        {"people": people, "hours": min(24, get_int("invite.ttl_hours")), "nav": "home"},
+    )
