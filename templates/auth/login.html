@@ -12,8 +12,8 @@
     <input id="code" name="employee_code" value="{{ code }}" inputmode="numeric" autocomplete="username" required autofocus>
   </div>
   <div class="kh-field">
-    <label for="pin">رمز (PIN)</label>
-    <input id="pin" name="pin" type="password" inputmode="numeric" autocomplete="current-password" required>
+    <label for="pin">رمز عبور</label>
+    <input id="pin" name="pin" type="password" dir="ltr" autocomplete="current-password" autocapitalize="off" spellcheck="false" required>
   </div>
   {% if not kiosk %}<label class="kh-check"><input type="checkbox" name="remember" value="1"> این دستگاه را به یاد داشته باش</label>{% endif %}
   <button class="kh-btn kh-btn--primary kh-btn--main" type="submit">ورود</button>

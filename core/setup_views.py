@@ -21,7 +21,7 @@ from core.rls import system_context
 from core.setup import SetupData, ceo_candidates, finish_setup, setup_needed
 from identity.mfa import check_totp, new_totp_secret, qr_svg
 from identity.models import Person
-from identity.pins import PinError, hash_pin
+from identity.pins import PinError, hash_new_pin
 from identity.sessions import start_session
 
 STEPS = [
@@ -53,12 +53,12 @@ class AdminForm(forms.Form):
     last_name = forms.CharField(label="نام خانوادگی", max_length=100)
     phone = forms.CharField(label="شماره موبایل", max_length=20)
     pin = forms.CharField(
-        label="رمز (PIN)",
-        widget=forms.PasswordInput(attrs={"inputmode": "numeric", "autocomplete": "new-password"}),
+        label="رمز عبور",
+        widget=forms.PasswordInput(attrs={"dir": "ltr", "autocomplete": "new-password"}),
     )
     pin2 = forms.CharField(
-        label="تکرار رمز",
-        widget=forms.PasswordInput(attrs={"inputmode": "numeric", "autocomplete": "new-password"}),
+        label="تکرار رمز عبور",
+        widget=forms.PasswordInput(attrs={"dir": "ltr", "autocomplete": "new-password"}),
     )
 
     def clean_employee_code(self) -> str:
@@ -73,7 +73,7 @@ class AdminForm(forms.Form):
         if data.get("pin") != data.get("pin2"):
             raise forms.ValidationError("رمز و تکرار آن یکی نیستند.")
         try:
-            data["pin_hash"] = hash_pin(data.get("pin", ""))
+            data["pin_hash"] = hash_new_pin(data.get("pin", ""))
         except PinError as exc:
             raise forms.ValidationError(str(exc)) from None
         return data
