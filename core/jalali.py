@@ -9,7 +9,9 @@ import jdatetime
 
 from core.text import normalize_fa
 
-_PATTERN = re.compile(r"^(\d{4})[/\-.](\d{1,2})[/\-.](\d{1,2})$")
+_PATTERN = re.compile(
+    r"^(\d{4})[/\-.](\d{1,2})[/\-.](\d{1,2})$|^(\d{4})(\d{2})(\d{2})$"
+)  # 1405/09/16 or 14050916
 
 
 def parse_user_date(value: str) -> date:
@@ -17,7 +19,7 @@ def parse_user_date(value: str) -> date:
     match = _PATTERN.match(text)
     if not match:
         raise ValueError("تاریخ را به شکل ۱۴۰۵/۰۱/۱۵ وارد کنید.")
-    y, m, d = (int(x) for x in match.groups())
+    y, m, d = (int(x) for x in match.groups() if x is not None)
     try:
         if y < 1700:
             return jdatetime.date(y, m, d).togregorian()  # type: ignore[no-any-return]

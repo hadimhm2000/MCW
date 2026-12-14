@@ -142,12 +142,18 @@
       });
     });
 
+    /* after each autosave the server sends the list of empty required fields again */
+    document.body.addEventListener("htmx:afterSettle", function () {
+      var gate = document.getElementById("kh-missing"), start = document.getElementById("kh-sign-start");
+      if (gate && start) start.disabled = gate.dataset.missing !== "0";
+    });
+
     /* offline: keep the answers in the queue; the server applies them once (submission_uuid) */
     form.addEventListener("htmx:sendError", function () {
       if (!window.KhQueue) return;
       var answers = {};
       new FormData(form).forEach(function (v, k) {
-        if (k === "csrfmiddlewaretoken" || k === "page" || k.indexOf("present_") === 0) return;
+        if (k === "csrfmiddlewaretoken" || k === "page" || k === "kh_last" || k.indexOf("present_") === 0) return;
         if (answers[k] === undefined) answers[k] = v;
         else answers[k] = [].concat(answers[k], v);
       });

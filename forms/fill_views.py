@@ -187,7 +187,16 @@ def submission_save(request: HttpRequest, sub_id: int) -> HttpResponse:
     except FormError as exc:
         error = str(exc)
     if request.headers.get("HX-Request"):
-        return render(request, "forms/_saved.html", {"error": error})
+        sub.refresh_from_db(fields=["data"])
+        return render(
+            request,
+            "forms/_saved.html",
+            {
+                "error": error,
+                "missing": submissions.missing_required(sub),
+                "oob": request.POST.get("kh_last") == "1",
+            },
+        )
     if error:
         flash.error(request, error)
     go = request.POST.get("go", "")
