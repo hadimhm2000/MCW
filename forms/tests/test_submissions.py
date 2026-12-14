@@ -295,3 +295,24 @@ def test_rls_on_submissions(fw) -> None:
         cur.execute("SELECT id FROM submissions")
         seen = {r[0] for r in cur.fetchall()}
         assert sub.pk in seen and draft.pk not in seen
+
+
+def test_autosave_refreshes_missing_list_and_takes_dates_without_slashes(fw, login_as) -> None:
+    w = fw
+    client = login_as(w["worker"])
+    client.get(f"/forms/{w['leave'].pk}/fill/")
+    sub = Submission.objects.get(submitter=w["worker"])
+    page = client.get(f"/forms/s/{sub.pk}/").content.decode()
+    assert 'id="kh-missing" data-missing="2"' in page and "data-kh-date" in page
+    half = client.post(
+        f"/forms/s/{sub.pk}/save/", {"from_date": "14050924", "kh_last": "1"}, HTTP_HX_REQUEST="true"
+    ).content.decode()
+    assert 'data-missing="1"' in half and 'hx-swap-oob="true"' in half and "تعداد روز" in half
+    done = client.post(
+        f"/forms/s/{sub.pk}/save/", {"days": "۶۰۰۰۰۰۰۰", "kh_last": "1"}, HTTP_HX_REQUEST="true"
+    ).content.decode()
+    assert 'data-missing="0"' in done and "این موارد را پر کنید" not in done
+    sub.refresh_from_db()
+    assert sub.data == {"from_date": "2026-12-15", "days": 60000000.0}
+    other_page = client.post(f"/forms/s/{sub.pk}/save/", {"days": "2"}, HTTP_HX_REQUEST="true")
+    assert "hx-swap-oob" not in other_page.content.decode()  # not the last page: nothing to refresh

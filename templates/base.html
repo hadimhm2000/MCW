@@ -15,6 +15,7 @@
 <script src="{% static 'js/htmx.min.js' %}" defer></script>
 <script src="{% static 'js/alpine.min.js' %}" defer></script>
 <script src="{% static 'js/kh-password.js' %}" defer></script>
+<script src="{% static 'js/kh-date.js' %}" defer></script>
 </head>
 <body hx-headers='{"X-CSRFToken": "{{ csrf_token }}"}'{% if request.login_session.is_kiosk %} data-kiosk-idle="{{ kh.kiosk_idle }}"{% endif %}>
 <div class="kh-app">

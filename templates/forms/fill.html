@@ -5,8 +5,8 @@
 {% block header_sub %}مرحله {{ page|fa_digits }} از {{ pages|fa_digits }}{% if step.title %} · {{ step.title }}{% endif %}{% endblock %}
 {% block content %}
 {{ sub.data|json_script:"kh-answers" }}
-<form id="kh-fill" class="kh-card kh-stack" method="post" action="{% url 'submission_save' sub.pk %}" hx-post="{% url 'submission_save' sub.pk %}" hx-trigger="change delay:400ms, kh-save" hx-target="#kh-saved" data-form="{{ form.pk }}" data-sub-uuid="{{ sub.client_uuid }}">{% csrf_token %}
-  <input type="hidden" name="page" value="{{ page }}">
+<form id="kh-fill" class="kh-card kh-stack" method="post" action="{% url 'submission_save' sub.pk %}" hx-post="{% url 'submission_save' sub.pk %}" hx-trigger="change delay:400ms, input changed delay:800ms, kh-save" hx-target="#kh-saved" data-form="{{ form.pk }}" data-sub-uuid="{{ sub.client_uuid }}">{% csrf_token %}
+  <input type="hidden" name="page" value="{{ page }}">{% if last %}<input type="hidden" name="kh_last" value="1">{% endif %}
   {% for item in fields %}{% include "forms/_field.html" %}{% empty %}<p class="kh-muted kh-empty-row">این مرحله فیلدی ندارد.</p>{% endfor %}
   <div id="kh-saved" aria-live="polite"></div>
   <div class="kh-row">
@@ -18,8 +18,8 @@
 
 {% if last %}
 <section class="kh-card kh-stack" x-data="{ stage: '{% if request.GET.sign %}ask{% else %}idle{% endif %}', to: '', toLabel: '', q: '' }" aria-label="امضا و ارسال">
-  {% if missing %}<div class="kh-banner kh-banner--warn">{% icon "warn" 20 %}<span>این موارد را پر کنید: {{ missing|join:"، " }}</span></div>{% endif %}
-  <button type="button" class="kh-btn kh-btn--primary kh-btn--main kh-btn--block" x-show="stage === 'idle'" @click="document.getElementById('kh-fill').dispatchEvent(new Event('kh-save')); stage = 'ask'"{% if missing %} disabled{% endif %}>امضا و ارسال</button>
+  {% include "forms/_missing.html" %}
+  <button type="button" id="kh-sign-start" class="kh-btn kh-btn--primary kh-btn--main kh-btn--block" x-show="stage === 'idle'" @click="document.getElementById('kh-fill').dispatchEvent(new Event('kh-save')); stage = 'ask'"{% if missing %} disabled{% endif %}>امضا و ارسال</button>
   {% if direct %}
   <div class="kh-stack" x-show="stage === 'ask'">
     <p><strong>ارسال به بالادست مستقیم شما ({{ direct.label }})</strong></p>

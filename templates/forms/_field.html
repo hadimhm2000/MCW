@@ -3,7 +3,7 @@
   {% if f.help %}<div class="kh-muted">{{ f.help }}</div>{% endif %}
   {% if f.type == "text" %}<textarea id="q-{{ f.key }}" class="kh-input" name="{{ f.key }}" rows="2" maxlength="2000">{{ item.shown }}</textarea>
   {% elif f.type == "number" %}<div class="kh-row"><input id="q-{{ f.key }}" class="kh-input kh-grow" name="{{ f.key }}" inputmode="decimal" value="{{ item.shown }}">{% if f.unit %}<span>{{ f.unit }}</span>{% endif %}</div>
-  {% elif f.type == "date" %}<input id="q-{{ f.key }}" class="kh-input" name="{{ f.key }}" inputmode="numeric" placeholder="۱۴۰۵/۰۱/۱۵" value="{{ item.shown|fa_digits }}">
+  {% elif f.type == "date" %}<input id="q-{{ f.key }}" class="kh-input" name="{{ f.key }}" data-kh-date inputmode="numeric" placeholder="۱۴۰۵/۰۱/۱۵" value="{{ item.shown|fa_digits }}">
   {% elif f.type == "time" %}<input id="q-{{ f.key }}" class="kh-input" type="time" name="{{ f.key }}" value="{{ item.shown }}">
   {% elif f.type == "choice" %}<div class="kh-stack" id="q-{{ f.key }}">{% for o in f.options %}<label class="kh-check"><input type="radio" name="{{ f.key }}" value="{{ o }}"{% if o == item.value %} checked{% endif %}> {{ o }}</label>{% endfor %}</div>
   {% elif f.type == "multichoice" %}<input type="hidden" name="present_{{ f.key }}" value="1"><div class="kh-stack" id="q-{{ f.key }}">{% for o in f.options %}<label class="kh-check"><input type="checkbox" name="{{ f.key }}" value="{{ o }}"{% if o in item.value %} checked{% endif %}> {{ o }}</label>{% endfor %}</div>

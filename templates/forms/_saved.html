@@ -1,1 +1,2 @@
 {% load fa %}{% if error %}{% status_badge "urgent" error %}{% else %}<span class="kh-muted">{% icon "check" 14 %} ذخیره شد</span>{% endif %}
+{% if oob %}{% include "forms/_missing.html" with oob=True %}{% endif %}

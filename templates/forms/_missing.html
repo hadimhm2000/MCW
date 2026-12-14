@@ -1,0 +1,1 @@
+{% load fa %}<div id="kh-missing" data-missing="{{ missing|length }}"{% if oob %} hx-swap-oob="true"{% endif %}>{% if missing %}<div class="kh-banner kh-banner--warn">{% icon "warn" 20 %}<span>این موارد را پر کنید: {{ missing|join:"، " }}</span></div>{% endif %}</div>
