@@ -503,3 +503,61 @@ body { background: var(--kh-bg); }
   .kh-oc { padding: 20px 16px 40px; }
   .kh-oc__card, .kh-oc__pill { inline-size: 220px; }
 }
+
+/* --- people search ---------------------------------------------------------------------------- */
+.kh-find { padding: 26px 24px 22px; border-radius: 28px; background: #1E3A5F; color: #fff; box-shadow: var(--kh-shadow); }
+.kh-find__title { margin: 0; font-size: 1.5rem; font-weight: 800; }
+.kh-find__sub { margin: 6px 0 18px; color: rgb(255 255 255 / .78); font-size: .875rem; line-height: 1.8; }
+.kh-find__form { position: relative; display: flex; gap: 10px; align-items: center; }
+.kh-find__icon { position: absolute; inset-inline-start: 18px; inset-block-start: 50%; transform: translateY(-50%); color: #64748B; display: flex; pointer-events: none; }
+.kh-find__input { flex: 1; min-inline-size: 0; block-size: 58px; padding-inline: 52px 18px; border: 0; border-radius: 999px; background: #fff; color: #0F172A; font: inherit; font-size: 1rem; outline: none; box-shadow: 0 0 0 0 transparent; transition: box-shadow .15s; }
+.kh-find__input::placeholder { color: #94A3B8; }
+.kh-find__input:focus-visible { box-shadow: 0 0 0 4px rgb(219 234 254 / .55); }
+.kh-find__go { block-size: 58px; padding-inline: 26px; border-radius: 999px; }
+.kh-find__results { margin-block-start: 18px; }
+.kh-find__count { margin: 0 4px 10px; color: #475569; font-size: .875rem; font-weight: 700; }
+.kh-find__grid { display: grid; gap: 10px; }
+.kh-find__group { grid-column: 1 / -1; margin: 12px 4px 2px; font-size: .9375rem; font-weight: 800; color: #475569; }
+.kh-find__card { display: flex; align-items: center; gap: 14px; min-block-size: 76px; padding: 12px 16px; border-radius: 22px; background: #fff; color: #0F172A; text-decoration: none; box-shadow: var(--kh-shadow); transition: transform .12s, box-shadow .12s; }
+.kh-find__card:hover { transform: translateY(-1px); box-shadow: 0 10px 24px rgb(15 23 42 / .10); }
+.kh-find__card:focus-visible { outline: 3px solid #1D4ED8; outline-offset: 2px; }
+.kh-find__who { display: flex; flex-direction: column; gap: 3px; flex: 1; min-inline-size: 0; }
+.kh-find__who strong { font-size: 1rem; }
+.kh-find__meta { color: #64748B; font-size: .8125rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.kh-find__code { flex: none; padding: 4px 10px; border-radius: 999px; background: #F1F5F9; color: #475569; font-size: .8125rem; font-weight: 700; }
+@media (max-width: 639px) {
+  .kh-find { padding: 20px 16px 16px; border-radius: 24px; }
+  .kh-find__go { display: none; }
+  .kh-find__input { block-size: 54px; }
+}
+@media (min-width: 760px) { .kh-find__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (min-width: 1280px) { .kh-find__grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+
+/* --- my dashboard: desktop panels ------------------------------------------------------------- */
+@media (min-width: 1024px) {
+  /* after the base .kh-hero margin, so the hero lines up with the page content */
+  .kh-header, .kh-hero { margin-inline: max(12px, calc((100% - 1216px) / 2)); }
+  .kh-hero .kh-tile { padding: 14px 18px; border-radius: 20px; }
+  .kh-dash { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: stretch; gap: 18px; }
+  .kh-dash > section { align-self: stretch; margin: 0; padding: 18px 18px 20px; gap: 10px; border-radius: 26px; background: var(--kh-card); box-shadow: var(--kh-shadow); justify-content: flex-start; min-inline-size: 0; }
+  .kh-dash > section > .kh-section-title { margin: 0 0 4px; padding-inline: 4px; font-size: 1.0625rem; display: flex; align-items: center; gap: 8px; }
+  .kh-dash > section > .kh-req,
+  .kh-dash > section > .kh-task,
+  .kh-dash > section > .kh-card,
+  .kh-dash > section > .kh-ann,
+  .kh-dash > section > .kh-empty-row,
+  .kh-dash > section > .kh-list { background: #F8FAFC; box-shadow: none; border: 0; border-radius: 18px; }
+  .kh-dash > section > .kh-empty-row { padding: 14px 16px; color: #475569; }
+  .kh-dash > section > .kh-list > .kh-req { background: transparent; }
+  .kh-dash .kh-dash__note { margin: auto 0 0; color: #475569; font-size: .8125rem; }
+}
+
+/* --- branch chart zoom ------------------------------------------------------------------------ */
+.kh-oc__wrap { position: relative; }
+.kh-oc__viewport { touch-action: pan-x pan-y; }
+.kh-oc__zoom { position: absolute; inset-block-end: 16px; inset-inline-end: 16px; z-index: 2; display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 6px; border-radius: 999px; background: #0F172A; box-shadow: 0 10px 24px rgb(15 23 42 / .25); border: 1.5px solid rgb(255 255 255 / .9); }
+.kh-oc__zoom button { inline-size: 44px; block-size: 44px; display: flex; align-items: center; justify-content: center; border: 0; border-radius: 50%; background: rgb(255 255 255 / .08); color: #fff; font: inherit; cursor: pointer; }
+.kh-oc__zoom button:hover:not(:disabled) { background: rgb(255 255 255 / .18); }
+.kh-oc__zoom button:focus-visible { outline: 3px solid #FAF6EC; outline-offset: 1px; }
+.kh-oc__zoom button:disabled { opacity: .35; cursor: default; }
+.kh-oc__zoom .kh-oc__zoom-level { block-size: 32px; background: transparent; font-size: .75rem; font-weight: 700; }

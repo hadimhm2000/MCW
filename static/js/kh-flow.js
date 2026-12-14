@@ -1,4 +1,4 @@
-/* Branch chart: pan by dragging (mouse/pen) or arrow keys; when a branch opens, bring it into view.
+/* Branch chart: pan by dragging (mouse/pen) or arrow keys; zoom in and out; when a branch opens, bring it into view.
    Small and vanilla on purpose (AGENTS.md section 2). */
 (function () {
   "use strict";
@@ -36,6 +36,53 @@
       var kids = li && li.querySelector(":scope > ul");
       if (kids) bring(kids, false);
     });
+    // zoom: the +/- buttons, Ctrl + wheel, or two fingers; the point in the middle stays put
+    var chart = view.querySelector(".kh-oc"), zoom = 1, MIN = 0.4, MAX = 1.6;
+    var bar = view.parentElement.querySelector(".kh-oc__zoom");
+    var level = bar && bar.querySelector(".kh-oc__zoom-level");
+    var rtl = getComputedStyle(view).direction === "rtl";
+    var faDigits = function (n) { return String(n).replace(/\d/g, function (d) { return "۰۱۲۳۴۵۶۷۸۹"[d]; }); };
+    function setZoom(next) {
+      next = Math.round(Math.min(MAX, Math.max(MIN, next)) * 100) / 100;
+      if (!chart || next === zoom) return;
+      var ratio = next / zoom, w = view.clientWidth / 2, h = view.clientHeight / 2;
+      var x = Math.abs(view.scrollLeft) + w, y = view.scrollTop + h;
+      zoom = next;
+      chart.style.zoom = String(zoom);
+      view.scrollLeft = (rtl ? -1 : 1) * Math.max(0, x * ratio - w);
+      view.scrollTop = Math.max(0, y * ratio - h);
+      if (level) level.textContent = faDigits(Math.round(zoom * 100)) + "٪";
+      if (bar) {
+        bar.querySelector("[data-kh-zoom=in]").disabled = zoom >= MAX;
+        bar.querySelector("[data-kh-zoom=out]").disabled = zoom <= MIN;
+      }
+    }
+    if (bar) bar.addEventListener("click", function (e) {
+      var b = e.target.closest("[data-kh-zoom]");
+      if (!b) return;
+      var kind = b.getAttribute("data-kh-zoom");
+      setZoom(kind === "in" ? zoom + 0.1 : kind === "out" ? zoom - 0.1 : 1);
+    });
+    view.addEventListener("wheel", function (e) {
+      if (!e.ctrlKey) return;  // a plain wheel scrolls; Ctrl + wheel (and a trackpad pinch) zooms
+      e.preventDefault();
+      setZoom(zoom * (e.deltaY < 0 ? 1.1 : 1 / 1.1));
+    }, { passive: false });
+    view.addEventListener("keydown", function (e) {
+      if (e.key === "+" || e.key === "=") { setZoom(zoom + 0.1); e.preventDefault(); }
+      else if (e.key === "-") { setZoom(zoom - 0.1); e.preventDefault(); }
+    });
+    var pinch = null;
+    function gap(t) { return Math.hypot(t[0].clientX - t[1].clientX, t[0].clientY - t[1].clientY); }
+    view.addEventListener("touchstart", function (e) {
+      if (e.touches.length === 2) pinch = { d: gap(e.touches), z: zoom };
+    }, { passive: true });
+    view.addEventListener("touchmove", function (e) {
+      if (!pinch || e.touches.length !== 2) return;
+      e.preventDefault();
+      setZoom(pinch.z * gap(e.touches) / pinch.d);
+    }, { passive: false });
+    view.addEventListener("touchend", function (e) { if (e.touches.length < 2) pinch = null; });
     var focus = view.querySelector("[data-kh-flow-focus]");
     var top = view.querySelector(".kh-oc__card--top");
     if (focus || top) bring(focus || top, true);

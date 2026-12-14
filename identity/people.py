@@ -12,7 +12,7 @@ from typing import Any
 from django.db import connection
 
 from core.rls import system_context
-from core.text import search_key
+from core.text import normalize_fa, search_key
 from org.models import Position, Shift
 
 _COLUMNS = (
@@ -34,6 +34,7 @@ class Card:
     posts: list[dict[str, Any]] = field(default_factory=list)
     shift_name: str = ""
     superior: str = ""
+    rank: int = 0  # search_people: 0 exact ... 5 near match
 
     @property
     def full_name(self) -> str:
@@ -76,33 +77,69 @@ def _posts_of(person_ids: list[int]) -> dict[int, list[dict[str, Any]]]:
     return result
 
 
+# Letters that differ only by their dots: a slip of the finger often swaps them (ع/غ, س/ش...).
+_SKELETON = str.maketrans(
+    {
+        **dict.fromkeys("پتث", "ب"),
+        **dict.fromkeys("چخج", "ح"),
+        "ذ": "د",
+        **dict.fromkeys("زژ", "ر"),
+        "ش": "س",
+        "ض": "ص",
+        "ظ": "ط",
+        "غ": "ع",
+        "ق": "ف",
+        "گ": "ک",
+    }
+)
+
+
+def _skeleton(text: str) -> str:
+    return text.translate(_SKELETON)
+
+
+def _rank(key: str, card: Card, post_keys: list[str]) -> int | None:
+    """0 = exact, 1 = starts the name/code, 2 = starts a word, 3 = inside the name, 4 = post or unit,
+    5 = the same letters up to their dots (a near match). None = no match."""
+    first, last = search_key(card.first_name), search_key(card.last_name)
+    code, full = search_key(card.employee_code), first + last
+    if key in (full, code, first, last):
+        return 0
+    if full.startswith(key) or code.startswith(key) or last.startswith(key):
+        return 1
+    words = normalize_fa(f"{card.first_name} {card.last_name}").split()
+    if any(search_key(w).startswith(key) for w in words):
+        return 2
+    if key in full or key in code:
+        return 3
+    if any(key in pk for pk in post_keys):
+        return 4
+    near = _skeleton(key)
+    if near in _skeleton(full) or any(near in _skeleton(pk) for pk in post_keys):
+        return 5
+    return None
+
+
 def search_people(query: str, limit: int = 50) -> list[Card]:
-    """Match name, surname, personnel code, post title or unit name (ی/ي, ک/ك, half-space, diacritics)."""
+    """Match any part of a name, surname, personnel code, post title or unit name (ی/ي, ک/ك,
+    half-space, diacritics), best matches first: exact, then starts-with, then contains, then
+    names that differ only by the dots of a letter. Each card's `rank` says which."""
     key = search_key(query)
     if not key:
         return []
-    matching_posts = [
-        p.pk
-        for p in Position.objects.filter(status="active").select_related("unit")
-        if key in search_key(p.title) or key in search_key(p.unit.name)
-    ]
-    holder_ids: list[int] = []
-    if matching_posts:
-        with connection.cursor() as cur:
-            cur.execute(
-                "SELECT person_id FROM position_directory WHERE position_id = ANY(%s)", [matching_posts]
-            )
-            holder_ids = [r[0] for r in cur.fetchall()]
-    like = "%" + key.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_") + "%"
-    cards = _cards(
-        "status = 'active' AND (replace(search_text, ' ', '') LIKE %s OR id = ANY(%s))",
-        [like, holder_ids],
-        limit,
-    )
+    cards = _cards("status = 'active'", [], 100_000)
     posts = _posts_of([c.id for c in cards])
+    found: list[tuple[int, Card]] = []
     for c in cards:
         c.posts = posts.get(c.id, [])
-    return cards
+        post_keys = [search_key(f"{p['title']} {p['unit']}") for p in c.posts]
+        post_keys += [search_key(p["title"]) + search_key(p["unit"]) for p in c.posts]
+        rank = _rank(key, c, post_keys)
+        if rank is not None:
+            c.rank = rank
+            found.append((rank, c))
+    found.sort(key=lambda rc: (rc[0], rc[1].last_name, rc[1].first_name, rc[1].id))
+    return [c for _, c in found[:limit]]
 
 
 def profile_card(person_id: int) -> Card | None:

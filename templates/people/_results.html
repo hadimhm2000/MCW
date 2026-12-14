@@ -1,4 +1,9 @@
-{% load fa %}<div id="kh-results" class="kh-stack">
-{% for c in results %}<a class="kh-person" href="{% url 'person_profile' c.id %}">{% include "components/avatar.html" with person=c %}<span><strong>{{ c.full_name }}</strong><br><span class="kh-person__meta">{% for p in c.posts %}{{ p.title }} · {{ p.unit }}{% if not forloop.last %}، {% endif %}{% empty %}بدون پست{% endfor %} · <span dir="ltr">{{ c.employee_code }}</span></span></span></a>
-{% empty %}{% if query %}{% include "components/empty_state.html" with title="کسی پیدا نشد" text="نام، کد پرسنلی، عنوان پست یا واحد را امتحان کنید." icon="search" %}{% endif %}{% endfor %}
+{% load fa %}<div id="kh-results" class="kh-find__results" aria-live="polite">
+{% if query %}
+{% if results %}<p class="kh-find__count">{{ results|length|fa_digits }} نفر برای «{{ query }}»</p>{% endif %}
+<div class="kh-find__grid">
+{% for c in results %}{% if c.rank == 5 %}{% ifchanged c.rank %}<h2 class="kh-find__group">نام‌های مشابه</h2>{% endifchanged %}{% endif %}<a class="kh-find__card" href="{% url 'person_profile' c.id %}">{% include "components/avatar.html" with person=c %}<span class="kh-find__who"><strong>{{ c.full_name }}</strong><span class="kh-find__meta">{% for p in c.posts %}{{ p.title }} · {{ p.unit }}{% if not forloop.last %}، {% endif %}{% empty %}بدون پست{% endfor %}</span></span><span class="kh-find__code" dir="ltr">{{ c.employee_code|fa_digits }}</span></a>
+{% empty %}{% include "components/empty_state.html" with title="کسی پیدا نشد" text="نام، کد پرسنلی، عنوان پست یا واحد را امتحان کنید." icon="search" %}{% endfor %}
+</div>
+{% endif %}
 </div>

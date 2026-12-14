@@ -4,9 +4,16 @@
 {% block content %}
 <script src="{% static 'js/kh-flow.js' %}" defer></script>
 <h1 class="kh-sr-only">نمودار شاخه‌ها</h1>
+<div class="kh-oc__wrap">
 <div class="kh-oc__viewport" tabindex="0" data-kh-flow aria-label="نمودار شاخه‌ها؛ روی هر شاخه بزنید تا باز شود. با کشیدن یا کلیدهای جهت جابه‌جا کنید">
   <ul class="kh-oc" role="tree" aria-label="نمودار شاخه‌ها">
     {% for node in roots %}{% include "org/_chart_node.html" %}{% endfor %}
   </ul>
+</div>
+<div class="kh-oc__zoom" role="group" aria-label="بزرگ‌نمایی نمودار">
+  <button type="button" data-kh-zoom="in" aria-label="بزرگ‌تر">{% icon "plus" 20 %}</button>
+  <button type="button" data-kh-zoom="reset" class="kh-oc__zoom-level" aria-label="اندازهٔ عادی" aria-live="polite">۱۰۰٪</button>
+  <button type="button" data-kh-zoom="out" aria-label="کوچک‌تر">{% icon "minus" 20 %}</button>
+</div>
 </div>
 {% endblock %}
