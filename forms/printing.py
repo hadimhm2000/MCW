@@ -11,11 +11,15 @@
 
 from __future__ import annotations
 
+import asyncio
 import base64
 import hashlib
 import logging
 import secrets
-from collections.abc import Callable
+import sys
+import threading
+from collections.abc import Callable, Iterator
+from contextlib import contextmanager
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
@@ -179,10 +183,33 @@ def chromium_path() -> str | None:
     return path or None
 
 
+_LOOP_LOCK = threading.Lock()
+
+
+@contextmanager
+def _subprocess_capable_loop() -> Iterator[None]:
+    """Playwright starts its driver as a subprocess, which on Windows needs the Proactor event loop.
+
+    Daphne (imported with the Django apps) switches the whole process to the Selector policy,
+    which cannot start subprocesses there (NotImplementedError). The policy only decides how
+    new loops are made, so it is swapped back just while Playwright makes its own loop.
+    """
+    if sys.platform != "win32":
+        yield
+        return
+    with _LOOP_LOCK:
+        old = asyncio.get_event_loop_policy()
+        asyncio.set_event_loop_policy(asyncio.WindowsProactorEventLoopPolicy())  # type: ignore[attr-defined,unused-ignore]
+        try:
+            yield
+        finally:
+            asyncio.set_event_loop_policy(old)
+
+
 def html_to_pdf(html: str) -> bytes:
     from playwright.sync_api import sync_playwright
 
-    with sync_playwright() as p:
+    with _subprocess_capable_loop(), sync_playwright() as p:
         browser = p.chromium.launch(executable_path=chromium_path(), headless=True, args=LAUNCH_ARGS)
         try:
             page = browser.new_page()

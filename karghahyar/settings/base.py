@@ -16,7 +16,8 @@ env = environ.Env()
 # ENV_FILE lets Windows users point to another file, e.g. `.env.windows`.
 _env_file = Path(env.str("ENV_FILE", default=str(BASE_DIR / ".env")))
 if _env_file.is_file():
-    environ.Env.read_env(str(_env_file))
+    # utf-8-sig: Notepad/PowerShell may save .env with a BOM, which would hide the first key
+    environ.Env.read_env(str(_env_file), encoding="utf-8-sig")
 
 SECRET_KEY = env.str("DJANGO_SECRET_KEY")
 DEBUG = env.bool("DJANGO_DEBUG", default=False)
