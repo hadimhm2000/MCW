@@ -77,8 +77,17 @@ def use_invite(request: HttpRequest, token: str) -> HttpResponse:
     person = getattr(request, "person", None)
     with system_context():
         link = invites.find(token)
-    if link is not None and link.purpose == InvitePurpose.ACTIVATE_ACCOUNT and person is None:
-        return _activate(request, token, link)
+    if link is not None and link.purpose == InvitePurpose.ACTIVATE_ACCOUNT:
+        if person is None:
+            return _activate(request, token, link)
+        if str(person.pk) != link.target_id:
+            # someone else is signed in on this browser (often the admin testing the link):
+            # offer to sign out and continue, without touching the link
+            return render(
+                request,
+                "invites/activate.html",
+                {"usable": invites.is_usable(link), "signed_in": person.full_name, "next": f"/i/{token}/"},
+            )
     if person is None:
         return HttpResponseRedirect(f"/login/?next=/i/{token}/")
     if request.method != "POST":

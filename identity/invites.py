@@ -117,9 +117,15 @@ def claim(token: str, person: Person) -> InviteLink:
 @transaction.atomic
 def use_invite(token: str, person: Person) -> tuple[InviteLink, InviteRequest | None]:
     """Use a link as a logged-in person. needs_approval -> only a pending request is created."""
-    link = claim(token, person)
-    if link.purpose == InvitePurpose.ACTIVATE_ACCOUNT and str(person.pk) != link.target_id:
+    found = find(token)
+    if (
+        found is not None
+        and found.purpose == InvitePurpose.ACTIVATE_ACCOUNT
+        and str(person.pk) != found.target_id
+    ):
+        # checked before claim(): a wrong account must not use the link up
         raise InviteError("این لینک برای حساب دیگری ساخته شده است.")
+    link = claim(token, person)
     request = None
     if link.needs_approval:
         request = InviteRequest.objects.create(link=link, person=person)

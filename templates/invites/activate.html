@@ -3,7 +3,13 @@
 {% block header_title %}فعال‌سازی حساب{% endblock %}
 {% block bottom_nav %}{% endblock %}
 {% block content %}
-{% if not usable %}<div class="kh-alert kh-alert--error" role="alert">{% icon "x" 18 %}این لینک معتبر نیست، منقضی شده یا قبلاً استفاده شده است.</div>
+{% if signed_in and usable %}<div class="kh-card kh-stack">
+  <div class="kh-alert kh-alert--info" role="status">{% icon "info" 18 %}این لینک برای فعال‌سازی حساب یک نفر دیگر است، اما در این مرورگر با حساب «{{ signed_in }}» وارد شده‌اید.</div>
+  <p class="kh-muted">برای فعال‌سازی، از حساب خود خارج شوید یا لینک را در مرورگر یا گوشی همان شخص باز کنید. لینک هنوز استفاده نشده و معتبر است.</p>
+  <form method="post" action="/logout/">{% csrf_token %}<input type="hidden" name="next" value="{{ next }}"><button class="kh-btn kh-btn--primary kh-btn--main" type="submit">{% icon "login" 20 %}خروج و ادامه فعال‌سازی</button></form>
+  <a class="kh-btn kh-btn--ghost" href="/">بازگشت به خانه</a>
+</div>
+{% elif not usable %}<div class="kh-alert kh-alert--error" role="alert">{% icon "x" 18 %}این لینک معتبر نیست، منقضی شده یا قبلاً استفاده شده است.</div>
 {% else %}
 <form method="post" class="kh-card kh-stack" novalidate>{% csrf_token %}
   {% if error %}<div class="kh-alert kh-alert--error" role="alert">{% icon "x" 18 %}{{ error }}</div>{% endif %}
