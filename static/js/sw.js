@@ -1,6 +1,6 @@
 /* Karghahyar service worker: app-shell cache, offline page, Web Push and the offline write queue. */
 importScripts("/static/js/kh-queue.js");
-const VERSION = "kh-shell-v3";
+const VERSION = "kh-shell-v4";
 const SHELL = [
   "/offline/",
   "/static/css/tokens.css",
@@ -32,9 +32,20 @@ self.addEventListener("fetch", (event) => {
   if (req.method !== "GET") return;
   const url = new URL(req.url);
   if (url.origin !== self.location.origin) return;
-  // Static shell: cache first.
+  // Static files: network first, so an update reaches everyone at once; the cached shell copy
+  // (refreshed on every successful fetch) is only the offline fallback.
   if (url.pathname.startsWith("/static/")) {
-    event.respondWith(caches.match(req).then((hit) => hit || fetch(req)));
+    event.respondWith(
+      fetch(req)
+        .then((res) => {
+          if (res.ok && SHELL.includes(url.pathname)) {
+            const copy = res.clone();
+            caches.open(VERSION).then((cache) => cache.put(req, copy));
+          }
+          return res;
+        })
+        .catch(() => caches.match(req))
+    );
     return;
   }
   // Pages: network first (never cache private pages), offline page as fallback.

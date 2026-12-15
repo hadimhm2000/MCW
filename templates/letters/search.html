@@ -3,7 +3,7 @@
 {% block content %}
 <form class="kh-card kh-stack" method="get">
   <input class="kh-input" type="search" name="q" value="{{ q }}" placeholder="شماره، موضوع یا فرستنده" aria-label="جستجو">
-  <div class="kh-row"><input class="kh-input" name="from" value="{{ from }}" placeholder="از تاریخ ۱۴۰۵/۰۱/۰۱" aria-label="از تاریخ"><input class="kh-input" name="to" value="{{ to }}" placeholder="تا تاریخ" aria-label="تا تاریخ"></div>
+  <div class="kh-row"><input class="kh-input" data-kh-date name="from" value="{{ from }}" placeholder="از تاریخ ۱۴۰۵/۰۱/۰۱" aria-label="از تاریخ"><input class="kh-input" data-kh-date name="to" value="{{ to }}" placeholder="تا تاریخ" aria-label="تا تاریخ"></div>
   <button class="kh-btn kh-btn--secondary">جستجو</button>
 </form>
 {% if error %}{% status_badge "urgent" error %}{% endif %}

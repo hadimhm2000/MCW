@@ -17,7 +17,7 @@
 {% block content %}
 <div class="kh-dash">
 
-{% if board.is_supervisor or board.approvals or board.returned %}
+{% if board.is_supervisor or board.approvals or board.returned or board.waiting %}
 <section class="kh-stack" aria-labelledby="h-appr" id="approvals">
   <h2 class="kh-section-title" id="h-appr">در انتظار تأیید من{% if counts.approvals %} <span class="kh-count">{{ counts.approvals|fa_digits }}</span>{% endif %}</h2>
   {% for r in board.approvals %}
@@ -34,7 +34,8 @@
   </div>
   {% endfor %}
   {% for t in board.returned %}<a class="kh-req" href="{% if t.request_id %}/requests/{{ t.request_id }}/{% else %}/tasks/{{ t.pk }}/{% endif %}"><span class="kh-req__body"><span class="kh-req__title">{{ t.title }}</span><span class="kh-muted">{{ t.get_decline_reason_display }}</span></span><span class="kh-badge kh-badge--warn">{% icon "undo" 14 %}برگشتی</span></a>{% endfor %}
-  {% if not board.approvals and not board.returned %}<p class="kh-muted kh-empty-row">چیزی منتظر تأیید شما نیست.</p>{% endif %}
+  {% for w in board.waiting %}<a class="kh-req" href="{{ w.url }}"><span class="kh-req__body"><span class="kh-req__title">{{ w.title }}</span><span class="kh-muted">{{ w.subtitle|fa_digits }}{% if w.when %} · {{ w.when|ago }}{% endif %}</span></span>{% status_badge w.badge w.badge_text %}</a>{% endfor %}
+  {% if not board.approvals and not board.returned and not board.waiting %}<p class="kh-muted kh-empty-row">چیزی منتظر تأیید شما نیست.</p>{% endif %}
 </section>
 {% endif %}
 

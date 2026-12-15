@@ -1,15 +1,18 @@
 {% extends "base.html" %}{% load fa %}
-{% block header_title %}فرم‌های من{% endblock %}
+{% block header_title %}فرم‌ها{% endblock %}
 {% block content %}
-{% if waiting %}
-<section class="kh-card kh-stack" aria-label="منتظر تصمیم شما">
-  <h2 class="kh-section-title">منتظر تصمیم شما</h2>
-  {% for s in waiting %}<a class="kh-row" href="{% url 'submission_page' s.submission_id %}"><span class="kh-grow"><strong>{{ s.submission.form_version.form.title }}</strong> <span class="kh-muted">· {{ s.submission.submitter.full_name }}</span></span>{% if s.seen_at %}{% status_badge "progress" "دیده شد" %}{% else %}{% status_badge "warn" "تازه" %}{% endif %}</a>{% endfor %}
+<nav class="kh-tabs" aria-label="فرم‌ها"><a href="?tab=mine"{% if tab == "mine" %} aria-current="page"{% endif %}>فرم‌های من</a><a href="?tab=requested"{% if tab == "requested" %} aria-current="page"{% endif %}>فرم‌های درخواست‌شده{% if waiting_count %} <span class="kh-count">{{ waiting_count|fa_digits }}</span>{% endif %}</a><a href="{% url 'archive' %}">جستجوی بایگانی</a></nav>
+{% if tab == "requested" %}
+<section class="kh-card kh-stack" aria-label="فرم‌های درخواست‌شده">
+  <p class="kh-muted">فرم‌هایی که برای شما فرستاده شده است: منتظر تصمیم شما، و آن‌هایی که تأیید یا رد کرده‌اید.</p>
+  {% for s in requested %}<a class="kh-row" href="{% url 'submission_page' s.submission_id %}"><span class="kh-grow"><strong>{{ s.submission.form_version.form.title }}</strong> <span class="kh-muted">· {{ s.submission.submitter.full_name }} · {{ s.created_at|jdatetime }}</span></span>{% if s.decision == "approved" %}{% status_badge "ok" "تأیید کردید" %}{% elif s.decision == "rejected" %}{% status_badge "urgent" "رد کردید" %}{% elif s.decision == "seen" %}{% status_badge "ok" "دیدم" %}{% elif s.submission.status == "in_review" %}{% if s.mode == "seen" %}{% status_badge "neutral" "برای اطلاع" %}{% else %}{% status_badge "warn" "منتظر تصمیم شما" %}{% endif %}{% else %}{% status_badge "neutral" s.submission.get_status_display %}{% endif %}</a>
+  {% empty %}<p class="kh-muted kh-empty-row">فرمی برای شما فرستاده نشده است.</p>{% endfor %}
 </section>
-{% endif %}
+{% else %}
 <section class="kh-card kh-stack" aria-label="فرم‌های من">
   {% for s in mine %}<a class="kh-row" href="{% url 'submission_page' s.pk %}"><span class="kh-grow"><strong>{{ s.form_version.form.title }}</strong> <span class="kh-muted">· {{ s.updated_at|jdatetime }}</span></span>{% if s.status == "approved" %}{% status_badge "ok" "تأییدشده" %}{% elif s.status == "rejected" %}{% status_badge "urgent" "رد شده" %}{% elif s.status == "in_review" %}{% status_badge "progress" "در حال بررسی" %}{% else %}{% status_badge "warn" "پیش‌نویس" %}{% endif %}</a>
   {% empty %}<p class="kh-muted kh-empty-row">هنوز فرمی پر نکرده‌اید.</p>{% endfor %}
 </section>
 <a class="kh-btn kh-btn--primary" href="{% url 'forms_library' %}">ثبت درخواست</a>
+{% endif %}
 {% endblock %}

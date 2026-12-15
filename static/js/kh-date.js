@@ -135,8 +135,8 @@
     box.hidden = false;
     place();
     input.setAttribute("aria-expanded", "true");
-    var target = box.querySelector(".is-selected") || box.querySelector(".is-today") || box.querySelector(".kh-cal__day");
-    if (window.innerWidth < 640 && target) target.focus({ preventScroll: true });
+    /* Focus stays in the field: moving it during the tap made some phones drop the tap on the field
+       itself (only a tap on its label opened the calendar). */
   }
   function close(refocus) {
     if (!box || box.hidden) return;
@@ -156,9 +156,17 @@
     var input = e.target.closest && e.target.closest(SEL);
     if (input && !input.disabled && !input.readOnly) { prep(input); if (!box || field !== input || box.hidden) open(input); }
   });
+  /* A tap on the field always opens it, even when the field already has focus (no new focusin)
+     or the phone swallows the click after the keyboard decision. */
+  document.addEventListener("pointerup", function (e) {
+    var input = e.target.closest && e.target.closest(SEL);
+    if (!input || input.disabled || input.readOnly) return;
+    prep(input);
+    if (!box || box.hidden || field !== input) open(input);
+  });
   document.addEventListener("click", function (e) {
     var input = e.target.closest(SEL);
-    if (input) { prep(input); if (!box || box.hidden) open(input); return; }
+    if (input) { prep(input); if (!box || box.hidden || field !== input) open(input); return; }
     if (box && !box.hidden && !box.contains(e.target)) close(false);
   });
   document.addEventListener("input", function (e) {

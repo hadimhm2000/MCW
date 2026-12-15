@@ -15,7 +15,7 @@ from core import feeds
 from identity.linked import attach_people
 from identity.models import Person
 from org.models import DutyFrequency, PositionDuty
-from work import flow
+from work import flow, inbox
 from work.models import (
     OPEN_TASK_STATUSES,
     Request,
@@ -83,6 +83,7 @@ class Dashboard:
     follow_requests: list[Request] = field(default_factory=list)
     approvals: list[Request] = field(default_factory=list)
     returned: list[Task] = field(default_factory=list)
+    waiting: list[inbox.Item] = field(default_factory=list)
     colleagues: list[Person] = field(default_factory=list)
     feeds: dict[str, feeds.Feed] = field(default_factory=dict)
     is_supervisor: bool = False
@@ -93,7 +94,7 @@ class Dashboard:
             "today": len(self.today) + len(self.duties),
             "late": len(self.late),
             "follow": len(self.follow_tasks) + len(self.follow_requests),
-            "approvals": len(self.approvals) + len(self.returned),
+            "approvals": len(self.approvals) + len(self.returned) + len(self.waiting),
         }
 
 
@@ -115,6 +116,7 @@ def build(person: Person, now: datetime | None = None) -> Dashboard:
         follow_requests=follow_requests,
         approvals=flow.pending_approvals(person),
         returned=flow.returned_tasks(person),
+        waiting=inbox.waiting_for(person),
         colleagues=colleagues(person),
         feeds={name: feeds.get(name, person) for name in feeds.FEEDS},
         is_supervisor=can(person, "request.approve"),

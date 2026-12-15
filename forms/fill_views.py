@@ -270,12 +270,18 @@ def step_decide(request: HttpRequest, step_id: int, action: str) -> HttpResponse
 @require_GET
 def my_forms(request: HttpRequest) -> HttpResponse:
     person = _person(request)
+    tab = "requested" if request.GET.get("tab") == "requested" else "mine"
+    requested = submissions.requested_of(person)
     return render(
         request,
         "forms/mine.html",
         {
-            "mine": submissions.mine(person),
-            "waiting": submissions.pending_for(person),
+            "tab": tab,
+            "mine": submissions.mine(person) if tab == "mine" else [],
+            "requested": requested,
+            "waiting_count": sum(
+                1 for s in requested if s.decision == "pending" and s.submission.status == "in_review"
+            ),
             "nav": "tasks",
             **header_context(person),
         },

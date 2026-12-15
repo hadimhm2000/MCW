@@ -64,6 +64,7 @@
         var self = this;
         this.p = pad(this.$refs.pad);
         this.$watch("stage", function (v) { if (v === "sign") setTimeout(function () { self.p.size(); }, 50); });
+        if (this.stage === "sign") setTimeout(function () { self.p.size(); }, 50);  // opened on page load
       },
       clear: function () { this.p.clear(); this.err = ""; },
       fill: function (e) {

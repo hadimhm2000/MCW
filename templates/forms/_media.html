@@ -1,0 +1,5 @@
+{% load fa %}{# One attached file shown to whoever reads it: a picture, a player, or a download link. #}
+{% if ftype == "photo" or ftype == "signature" or ftype == "image" %}<a class="kh-media" href="/files/{{ file_id }}/" target="_blank" rel="noopener"><img class="kh-media__img{% if ftype == 'signature' %} kh-sign-img{% endif %}" src="/files/{{ file_id }}/" alt="{{ label|default:'تصویر پیوست' }}" loading="lazy"></a>
+{% elif ftype == "video" %}<video class="kh-media__video" src="/files/{{ file_id }}/" controls preload="metadata" playsinline></video>
+{% elif ftype == "voice" or ftype == "audio" %}<audio class="kh-media__audio" src="/files/{{ file_id }}/" controls preload="metadata"></audio>
+{% else %}<a class="kh-btn kh-btn--ghost" href="/files/{{ file_id }}/">{% icon "file-text" 18 %}{{ label|default:"دانلود پیوست" }}</a>{% endif %}

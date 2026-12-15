@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from typing import Any
+
 import pytest
 
 from core.models import Notification
@@ -212,3 +214,22 @@ def test_colleague_pages(login_as, world):
     m.post(f"/colleagues/{row.pk}/decide/", {"decision": "approve"})
     row.refresh_from_db()
     assert row.status == "approved"
+
+
+def test_new_duty_page_opens_and_saves(world: Any, login_as: Any) -> None:
+    from org.models import PermissionTemplate
+
+    w = world
+    pos = w["head_a"]
+    pos.template = PermissionTemplate.objects.get(code="supervisor")
+    pos.save()
+    from org.access import clear_cache
+
+    clear_cache(w["sup"])
+    client = login_as(w["sup"])
+    page = client.get(f"/duties/new/?position={w['worker_a'].pk}")
+    assert page.status_code == 200
+    done = client.post(
+        "/duties/new/", {"position": w["worker_a"].pk, "title": "بازدید روزانه", "frequency": "daily"}
+    )
+    assert done.status_code == 302

@@ -1,11 +1,12 @@
 {% extends "base.html" %}{% load fa %}
 {% block header_title %}بایگانی فرم‌ها{% endblock %}
 {% block content %}
-<nav class="kh-tabs" aria-label="بایگانی"><a href="?"{% if not q.secret %} aria-current="page"{% endif %}>فرم‌ها</a><a href="?secret=1"{% if q.secret %} aria-current="page"{% endif %}>{% icon "lock" 14 %} محرمانه</a></nav>
+<nav class="kh-tabs" aria-label="فرم‌ها"><a href="{% url 'my_forms' %}?tab=mine">فرم‌های من</a><a href="{% url 'my_forms' %}?tab=requested">فرم‌های درخواست‌شده</a><a href="{% url 'archive' %}" aria-current="page">جستجوی بایگانی</a></nav>
+<nav class="kh-tabs kh-tabs--section" aria-label="بایگانی"><a href="?"{% if not q.secret %} aria-current="page"{% endif %}>فرم‌ها</a><a href="?secret=1"{% if q.secret %} aria-current="page"{% endif %}>{% icon "lock" 14 %} محرمانه</a></nav>
 <form class="kh-card kh-stack" method="get">{% if q.secret %}<input type="hidden" name="secret" value="1">{% endif %}
   <input class="kh-input" type="search" name="q" value="{{ q.text }}" placeholder="نام فرم" aria-label="نام فرم">
   <input class="kh-input" name="who" value="{{ q.person }}" placeholder="نام یا کد پرسنلی پرکننده" aria-label="پرکننده">
-  <div class="kh-row"><input class="kh-input" name="from" value="{{ f.from }}" placeholder="از تاریخ ۱۴۰۵/۰۱/۰۱" aria-label="از تاریخ"><input class="kh-input" name="to" value="{{ f.to }}" placeholder="تا تاریخ" aria-label="تا تاریخ"></div>
+  <div class="kh-row"><input class="kh-input" data-kh-date name="from" value="{{ f.from }}" placeholder="از تاریخ ۱۴۰۵/۰۱/۰۱" aria-label="از تاریخ"><input class="kh-input" data-kh-date name="to" value="{{ f.to }}" placeholder="تا تاریخ" aria-label="تا تاریخ"></div>
   <label class="kh-field"><span>وضعیت</span><select class="kh-input" name="status"><option value="">همه</option>{% for v, l in statuses %}<option value="{{ v }}"{% if q.status == v %} selected{% endif %}>{{ l }}</option>{% endfor %}</select></label>
   <button class="kh-btn kh-btn--secondary">جستجو</button>
 </form>

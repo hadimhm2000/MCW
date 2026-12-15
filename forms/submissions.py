@@ -20,6 +20,7 @@ from datetime import time, timedelta
 from typing import Any
 
 from django.db import transaction
+from django.db.models import Q
 from django.utils import timezone
 
 from core.activity import log_event
@@ -534,3 +535,26 @@ def mine(person: Person) -> list[Submission]:
         .select_related("form_version__form")
         .order_by("-updated_at")[:100]
     )
+
+
+def requested_of(person: Person, limit: int = 200) -> list[SubmissionStep]:
+    """«فرم‌های درخواست‌شده»: forms sent to this person (or to a post they hold or act for),
+    waiting ones and the ones they already approved, rejected or saw. One row per form, newest first."""
+    positions = [p.pk for p in acting_positions(person)]
+    with system_context():
+        rows = (
+            SubmissionStep.objects.filter(
+                Q(approver=person) | Q(decided_by=person) | Q(approver_position_id__in=positions)
+            )
+            .exclude(submission__status__in=[SubmissionStatus.DRAFT, SubmissionStatus.CANCELLED])
+            .select_related("submission__form_version__form", "submission__submitter")
+            .order_by("-created_at")[: limit * 2]
+        )
+        seen: set[int] = set()
+        out: list[SubmissionStep] = []
+        for step in rows:
+            if step.submission_id in seen:
+                continue
+            seen.add(step.submission_id)
+            out.append(step)
+        return out[:limit]

@@ -14,12 +14,12 @@
   </div>
   <label class="kh-label" for="l-due">مهلت پاسخ (اختیاری)</label><input id="l-due" class="kh-input" name="reply_due" inputmode="numeric" placeholder="۱۴۰۵/۰۱/۱۵" value="{% if letter.reply_due_at %}{{ letter.reply_due_at|jdate }}{% endif %}">
   {% if letterheads %}<label class="kh-label" for="l-lh">سربرگ</label><select id="l-lh" class="kh-input" name="letterhead">{% for lh in letterheads %}<option value="{{ lh.pk }}"{% if letter and lh.pk == letter.letterhead_id %} selected{% endif %}>{{ lh.name }}</option>{% endfor %}</select>{% endif %}
-  <label class="kh-label" for="l-file">پیوست</label>{% for f in files %}<div><a href="/files/{{ f.file_id }}/">{{ f.file.original_name|default:"پیوست" }}</a></div>{% endfor %}<input id="l-file" class="kh-input" type="file" name="attachment">
+  <label class="kh-label" for="l-file">پیوست (عکس، PDF، Word یا Excel)</label>{% if files %}<div class="kh-attachments">{% for f in files %}{% with mime=f.file.mime|default:"" %}{% if mime|slice:":6" == "image/" %}{% include "forms/_media.html" with file_id=f.file_id ftype="image" label=f.file.original_name %}{% else %}<a class="kh-row" href="/files/{{ f.file_id }}/">{% icon "file-text" 18 %}{{ f.file.original_name|default:"پیوست" }}</a>{% endif %}{% endwith %}{% endfor %}</div>{% endif %}<input id="l-file" class="kh-input" type="file" name="attachment" multiple accept="image/*,application/pdf,.docx,.xlsx">
+  <button class="kh-btn kh-btn--primary kh-btn--main kh-btn--block" name="then" value="sign">امضا و ارسال</button>
   <button class="kh-btn kh-btn--secondary">ذخیره پیش‌نویس</button>
 </form>
 {% if letter %}
-<section class="kh-card kh-stack" x-data="{ stage: 'idle', to: '', toLabel: '' }">
-  <button type="button" class="kh-btn kh-btn--primary kh-btn--main kh-btn--block" @click="stage = 'sign'">امضا و ارسال</button>
+<section class="kh-card kh-stack" x-data="{ stage: '{% if open_sign %}sign{% else %}idle{% endif %}', to: '', toLabel: '' }">
   {% url 'letter_send' letter.pk as send_url %}{% include "forms/_signature_sheet.html" with post_url=send_url confirm_js="'تأیید و ارسال نامه'" sheet_title=letter.subject %}
   <form method="post" action="{% url 'letter_act' letter.pk 'cancel' %}">{% csrf_token %}<button class="kh-btn kh-btn--ghost">لغو پیش‌نویس</button></form>
 </section>

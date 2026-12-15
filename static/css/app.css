@@ -10,7 +10,7 @@ a { color: var(--kh-link); }
 .kh-header { min-block-size: 64px; padding-inline: 16px; background: var(--kh-navy); color: var(--kh-on-navy); display: flex; align-items: center; gap: 12px; }
 .kh-header__title { font-size: 1.125rem; font-weight: 700; flex: 1; min-inline-size: 0; }
 .kh-header__sub { font-size: .8125rem; color: var(--kh-soft); }
-.kh-main { flex: 1; padding: 16px; display: flex; flex-direction: column; gap: 20px; inline-size: 100%; max-inline-size: 1100px; margin-inline: auto; padding-block-end: 88px; }
+.kh-main { flex: 1; min-inline-size: 0; padding: 16px; display: flex; flex-direction: column; gap: 20px; inline-size: 100%; max-inline-size: 1100px; margin-inline: auto; padding-block-end: 88px; }
 .kh-section-title { font-size: 1rem; font-weight: 700; margin: 0; display: flex; align-items: center; gap: 8px; }
 .kh-muted { color: var(--kh-muted); font-size: .8125rem; }
 .kh-row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
@@ -174,6 +174,11 @@ a { color: var(--kh-link); }
 
 /* notifications (step 2.6) */
 .kh-row--between { justify-content: space-between; }
+/* One line that scrolls sideways inside itself (letters search bar), never the whole page. */
+.kh-row--scroll { flex-wrap: nowrap; max-inline-size: 100%; overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: thin; padding-block: 2px; }
+.kh-row--scroll > * { flex-shrink: 0; }
+.kh-row--scroll > .kh-grow { flex: 1 1 150px; min-inline-size: 150px; }
+.kh-nowrap { white-space: nowrap; }
 .kh-notes { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
 .kh-note__btn { inline-size: 100%; min-block-size: var(--kh-touch); display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 12px 14px; text-align: start; font: inherit; color: var(--kh-text); background: var(--kh-card); border: 1px solid var(--kh-line); border-radius: var(--kh-radius); cursor: pointer; }
 .kh-note--unread .kh-note__btn { border-inline-start: 4px solid var(--kh-primary); font-weight: 700; }
@@ -201,7 +206,7 @@ a { color: var(--kh-link); }
 }
 
 /* duties and colleagues (step 2.8) */
-.kh-grow { flex: 1 1 auto; }
+.kh-grow { flex: 1 1 auto; min-inline-size: 0; }
 .kh-card--attention { border-color: var(--kh-warn); }
 .kh-duty-row { padding-block: 6px; border-block-end: 1px solid var(--kh-line); }
 
@@ -217,8 +222,8 @@ a { color: var(--kh-link); }
 .kh-offline-bar { position: fixed; inset-inline: 12px; inset-block-end: 76px; z-index: 40; padding: 10px 14px; border-radius: var(--kh-radius); background: var(--kh-warn-bg); color: var(--kh-warn-text); font-weight: 700; text-align: center; box-shadow: 0 2px 8px rgb(0 0 0 / .12); }
 .kh-pending { align-self: flex-start; }
 .kh-input--big { min-block-size: 56px; font-size: 1.1rem; }
-.kh-tabs { display: flex; gap: 4px; border-block-end: 1px solid var(--kh-line); }
-.kh-tabs a { min-block-size: var(--kh-touch); padding-inline: 16px; display: inline-flex; align-items: center; color: var(--kh-text); text-decoration: none; border-block-end: 3px solid transparent; }
+.kh-tabs { display: flex; gap: 4px; border-block-end: 1px solid var(--kh-line); max-inline-size: 100%; overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: thin; -webkit-overflow-scrolling: touch; }
+.kh-tabs a { flex: 0 0 auto; white-space: nowrap; min-block-size: var(--kh-touch); padding-inline: 16px; display: inline-flex; align-items: center; color: var(--kh-text); text-decoration: none; border-block-end: 3px solid transparent; }
 .kh-tabs a[aria-current="page"] { border-block-end-color: var(--kh-primary); color: var(--kh-link); font-weight: 700; }
 
 /* Form builder (step 3.7) */
@@ -256,3 +261,11 @@ a { color: var(--kh-link); }
 .kh-letter-body { white-space: normal; line-height: 1.9; }
 .kh-table-wrap { overflow-x: auto; }
 .kh-h2 { font-size: 1rem; margin: 0; }
+/* Attached media shown in place (form answers, letter attachments). */
+.kh-media { display: inline-block; max-inline-size: 100%; }
+.kh-media__img { display: block; max-inline-size: min(100%, 360px); max-block-size: 280px; border-radius: 12px; border: 1px solid var(--kh-line); object-fit: contain; background: #FFFFFF; }
+.kh-media__video { display: block; inline-size: min(100%, 360px); border-radius: 12px; }
+.kh-media__audio { inline-size: min(100%, 320px); }
+.kh-attachments { display: flex; flex-wrap: wrap; gap: 12px; }
+/* Wide tables scroll sideways inside themselves on phones; the page never does. */
+@media (max-width: 640px) { .kh-table { display: block; position: relative; max-inline-size: 100%; overflow-x: auto; white-space: nowrap; } }
