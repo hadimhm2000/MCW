@@ -38,7 +38,9 @@ def test_create_page_posts_under_the_app_role(world, login_as):
     """The view runs as the app role (RLS on): INSERT ... RETURNING once failed with HTTP 500."""
     client = login_as(world["sup"])
     people = [str(world["worker"].pk), str(world["repairer"].pk)]
-    r = client.post("/collab/new/", {"title": "تعویض قالب", "goal": "g", "due": "۱۴۰۵/۱۰/۰۱", "people": people})
+    r = client.post(
+        "/collab/new/", {"title": "تعویض قالب", "goal": "g", "due": "۱۴۰۵/۱۰/۰۱", "people": people}
+    )
     assert r.status_code == 302 and r["Location"].startswith("/collab/")
     assert client.get(r["Location"]).status_code == 200
 

@@ -19,7 +19,7 @@ MAX_PIXELS = 40_000_000
 
 
 def _pdf_page(path: Path):  # type: ignore[no-untyped-def]
-    import pypdfium2 as pdfium
+    import pypdfium2 as pdfium  # type: ignore[import-untyped]
 
     pdf = pdfium.PdfDocument(str(path))
     try:
@@ -59,7 +59,7 @@ def main() -> None:
     src, out = Path(sys.argv[1]), Path(sys.argv[2])
     try:
         result = convert(src, out)
-    except Exception as exc:  # noqa: BLE001 - any failure is reported as "unreadable"
+    except Exception as exc:
         result = {"error": type(exc).__name__}
     (out / "result.json").write_text(json.dumps(result), encoding="utf-8")
 

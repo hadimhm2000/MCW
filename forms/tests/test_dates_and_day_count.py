@@ -19,12 +19,18 @@ from forms.tests.conftest import make_form
 
 pytestmark = pytest.mark.django_db
 
-LEAVE = {
+LEAVE: dict[str, Any] = {
     "steps": [
         {
             "title": "نوع و تاریخ",
             "fields": [
-                {"key": "from_date", "type": "date", "label": "از تاریخ", "required": True, "min_today": True},
+                {
+                    "key": "from_date",
+                    "type": "date",
+                    "label": "از تاریخ",
+                    "required": True,
+                    "min_today": True,
+                },
                 {"key": "to_date", "type": "date", "label": "تا تاریخ", "required": True, "min_today": True},
                 {
                     "key": "days",
@@ -42,7 +48,7 @@ LEAVE = {
 
 def jal(days_from_today: int) -> str:
     day = timezone.localdate() + timedelta(days=days_from_today)
-    return jdatetime.date.fromgregorian(date=day).strftime("%Y/%m/%d")
+    return str(jdatetime.date.fromgregorian(date=day).strftime("%Y/%m/%d"))
 
 
 def test_schema_keeps_the_options_and_checks_the_sources() -> None:
@@ -74,10 +80,11 @@ def test_fill_page_marks_the_fields(forms_world: dict[str, Any], login_as: Any) 
 
 
 def test_pack_options_reach_installed_forms(forms_world: dict[str, Any]) -> None:
-    old = {"steps": [{"title": "x", "fields": [{**f} for f in LEAVE["steps"][0]["fields"]]}]}
-    for f in old["steps"][0]["fields"]:
-        f.pop("min_today", None)
-        f.pop("days_between", None)
+    plain: list[dict[str, Any]] = [
+        {k: v for k, v in f.items() if k not in ("min_today", "days_between")}
+        for f in LEAVE["steps"][0]["fields"]
+    ]
+    old = {"steps": [{"title": "x", "fields": plain}]}
     form = make_form("درخواست مرخصی ۲", schema=old)
     Form.objects.filter(pk=form.pk).update(title="درخواست مرخصی")
     Form.objects.filter(title="درخواست مرخصی").exclude(pk=form.pk).update(title="مرخصی قدیمی")
@@ -85,9 +92,10 @@ def test_pack_options_reach_installed_forms(forms_world: dict[str, Any]) -> None
     call_command("update_pack_form_options", "tile_factory", stdout=out)
     assert f"form {form.pk}" in out.getvalue()
     form.refresh_from_db()
-    assert form.current_version.version_no == 1  # preview only
+    assert form.current_version is not None and form.current_version.version_no == 1  # preview only
     call_command("update_pack_form_options", "tile_factory", "--apply", stdout=out)
     form.refresh_from_db()
+    assert form.current_version is not None
     fields = form.current_version.schema["steps"][0]["fields"]
     assert form.current_version.version_no == 2
     assert fields[0]["min_today"] and fields[2]["days_between"] == ["from_date", "to_date"]

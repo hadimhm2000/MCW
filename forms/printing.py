@@ -209,7 +209,10 @@ def render(entry: PrintLog, verify_url: str) -> PrintLog:
             log_event(
                 "print.failed",
                 obj=entry,
-                after={"error": type(exc).__name__, "detail": str(exc).splitlines()[0][:200] if str(exc) else ""},
+                after={
+                    "error": type(exc).__name__,
+                    "detail": str(exc).splitlines()[0][:200] if str(exc) else "",
+                },
             )
             return PrintLog.objects.get(pk=entry.pk)
     with system_context():

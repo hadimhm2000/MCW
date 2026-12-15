@@ -298,3 +298,11 @@ def test_late_duty_is_marked(world: Any) -> None:
     duties.acknowledge(world["worker"], duty)
     rows = duties.holder_status(duty)
     assert rows[0][0] == world["worker"] and rows[0][1] is not None
+
+
+def test_colleague_page_live_search_and_message_button(world, login_as):
+    c = login_as(world["worker"])
+    html = c.get("/colleagues/").content.decode()
+    assert 'hx-get="/colleagues/"' in html and "/chat/dm/" in html and "disabled" not in html.split("همکاران من")[1][:2000]
+    found = c.get("/colleagues/", {"q": world["repairer"].first_name}, HTTP_HX_REQUEST="true").content.decode()
+    assert 'id="kh-col-results"' in found and f'value="{world["repairer"].pk}"' in found

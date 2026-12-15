@@ -180,3 +180,15 @@ def test_dashboard_feed_and_offline_send(chat, login_as):
     assert Message.objects.filter(client_uuid=cu).count() == 1
     page = login_as(chat["worker2"]).get("/dashboard/").content.decode()
     assert "هماهنگی شیفت" in page
+
+
+def test_new_direct_message_by_name(chat, login_as):
+    """2026-12-15 owner: write to one person without making a group: type the name, tap, chat."""
+    c = login_as(chat["worker"])
+    other = chat["sup"]
+    html = c.get("/chat/dm/search/", {"q": other.first_name}).content.decode()
+    assert f"/chat/dm/{other.pk}/" in html and 'method="post"' in html
+    r = c.post(f"/chat/dm/{other.pk}/")
+    assert r.status_code == 302 and r["Location"].startswith("/chat/v")
+    page = c.get(r["Location"]).content.decode()
+    assert "data-reply-bar" in page and "data-rec" in page and "data-chat-preview" in page

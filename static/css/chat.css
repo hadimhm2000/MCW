@@ -125,3 +125,5 @@
 .kh-chat__newdm-box { display: grid; gap: 6px; padding-block-start: 8px; }
 .kh-chat__dm-hit { min-block-size: 48px; }
 .kh-chat__dm-hit .kh-chat__muted { display: block; font-size: .75rem; }
+button.kh-chat__dm-hit { inline-size: 100%; border: 0; background: transparent; font: inherit; text-align: start; }
+button.kh-chat__dm-hit:hover { background: #EEF1F8; }

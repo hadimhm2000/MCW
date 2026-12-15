@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+from typing import Any
 
 from django.conf import settings
 from django.db import transaction
@@ -20,10 +21,21 @@ PAGE_SIZE = 100
 
 # Plain-language section shown under a notification's title, by kind prefix.
 SECTIONS = {
-    "login": "امنیت حساب", "system": "سامانه", "request": "درخواست‌ها", "task": "کارها",
-    "followup": "پیگیری", "delay": "تأخیرها", "handover": "تحویل شیفت", "duty": "وظیفه‌ها",
-    "colleague": "همکاران", "collab": "همکاری", "chat": "پیام‌ها", "announcement": "اطلاعیه‌ها",
-    "form": "فرم‌ها", "letter": "نامه‌ها", "report": "گزارش‌ها",
+    "login": "امنیت حساب",
+    "system": "سامانه",
+    "request": "درخواست‌ها",
+    "task": "کارها",
+    "followup": "پیگیری",
+    "delay": "تأخیرها",
+    "handover": "تحویل شیفت",
+    "duty": "وظیفه‌ها",
+    "colleague": "همکاران",
+    "collab": "همکاری",
+    "chat": "پیام‌ها",
+    "announcement": "اطلاعیه‌ها",
+    "form": "فرم‌ها",
+    "letter": "نامه‌ها",
+    "report": "گزارش‌ها",
 }
 GOOD_ENDINGS = ("approved", "done", "confirmed", "read", "excused", "closed", "seen")
 
@@ -69,7 +81,9 @@ def open_notification(request: HttpRequest, note_id: int) -> HttpResponse:
 def dismiss_notification(request: HttpRequest, note_id: int) -> HttpResponse:
     """The X on a notification card: mark it read (never deleted). HTMX removes the card."""
     Notification.objects.filter(
-        pk=note_id, person=request.person, read_at__isnull=True  # type: ignore[attr-defined]
+        pk=note_id,
+        person=request.person,  # type: ignore[attr-defined]
+        read_at__isnull=True,
     ).update(read_at=timezone.now())
     if request.headers.get("HX-Request"):
         return HttpResponse("")
@@ -97,7 +111,7 @@ def decorate(rows: list[Notification]) -> list[Notification]:
     return rows
 
 
-def fresh_work(person: object, limit: int = 30) -> list[Notification]:
+def fresh_work(person: Any, limit: int = 30) -> list[Notification]:
     """Unread work notifications, shown at the top of the «کارها» page."""
     return decorate(
         list(

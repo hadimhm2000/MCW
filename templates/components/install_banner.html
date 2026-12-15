@@ -1,0 +1,12 @@
+{% load fa %}<aside class="kh-install" id="kh-install" hidden aria-labelledby="kh-install-title">
+  <span class="kh-install__ic" aria-hidden="true">{% icon "smartphone" 24 %}</span>
+  <div class="kh-install__body">
+    <strong id="kh-install-title">MCW را روی گوشی نصب کنید</strong>
+    <span>مثل یک برنامه از صفحه اصلی گوشی باز می‌شود و اعلان‌ها روی گوشی می‌آید.</span>
+    <span data-install-ios hidden>در آیفون: دکمه «اشتراک‌گذاری» سافاری و سپس «Add to Home Screen».</span>
+  </div>
+  <div class="kh-install__acts">
+    <a class="kh-btn kh-btn--primary" href="{% url 'install' %}" data-install-now>نصب</a>
+    <button class="kh-btn kh-btn--ghost" type="button" data-install-later>بعداً</button>
+  </div>
+</aside>

@@ -5,7 +5,6 @@ from django.db import migrations, models
 
 
 class Migration(migrations.Migration):
-
     dependencies = [
         ("core", "0010_rls_record_views_schedules"),
         ("forms", "0008_submission_insert_rls"),

@@ -34,11 +34,13 @@ class Command(BaseCommand):
         self.stdout.write(f"playwright  : {pw}")
         self.stdout.write(f"PLAYWRIGHT_CHROMIUM: {configured}")
         if settings.PLAYWRIGHT_CHROMIUM:
-            self.stdout.write(f"  exists    : {Path(settings.PLAYWRIGHT_CHROMIUM.strip().strip(chr(34))).is_file()}")
+            self.stdout.write(
+                f"  exists    : {Path(settings.PLAYWRIGHT_CHROMIUM.strip().strip(chr(34))).is_file()}"
+            )
         self.stdout.write(f"  used      : {chromium_path() or '(Playwright default)'}")
         try:
             pdf = html_to_pdf(SAMPLE)
-        except Exception:  # noqa: BLE001 - this command exists to show any error
+        except Exception:
             self.stderr.write(self.style.ERROR("FAILED to build a PDF:"))
             self.stderr.write(traceback.format_exc())
             sys.exit(1)

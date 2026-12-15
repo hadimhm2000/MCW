@@ -51,7 +51,9 @@ def test_letter_prints_on_the_design(lw: dict[str, Any], admin_person: Any) -> N
     assert 'class="design"' in html and "block-size: 45mm" in html
     pdf = printing.html_to_pdf(html)
     assert pdf.startswith(b"%PDF-")
-    import pypdfium2 as pdfium
+    import pypdfium2 as pdfium  # type: ignore[import-untyped]
 
     page = pdfium.PdfDocument(pdf)[0].render(scale=0.5).to_pil().convert("RGB")
-    assert page.getpixel((page.width // 2, 10))[2] > page.getpixel((page.width // 2, 10))[0]  # navy band on top
+    assert (
+        page.getpixel((page.width // 2, 10))[2] > page.getpixel((page.width // 2, 10))[0]
+    )  # navy band on top

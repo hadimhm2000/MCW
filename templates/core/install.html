@@ -1,0 +1,38 @@
+{% extends "base.html" %}{% load static fa %}
+{% block title %}نصب برنامه روی گوشی · MCW{% endblock %}
+{% block header_title %}نصب برنامه روی گوشی{% endblock %}
+{% block content %}
+<section class="kh-card kh-stack" aria-labelledby="h-inst">
+  <h1 class="kh-section-title" id="h-inst">{% icon "smartphone" 22 %}MCW روی گوشی شما</h1>
+  <p data-install-os="installed" hidden>{% status_badge "ok" "برنامه نصب است" %} از همین برنامه، اعلان گوشی را پایین همین صفحه روشن کنید.</p>
+  <p data-install-done hidden>{% status_badge "ok" "نصب شد" %} حالا از آیکون MCW در صفحه اصلی گوشی باز کنید.</p>
+  <div class="kh-stack" data-install-os="android">
+    <h2 class="kh-section-title">اندروید</h2>
+    <button class="kh-btn kh-btn--primary kh-btn--main" type="button" data-install-now hidden>{% icon "download" 20 %}نصب برنامه</button>
+    <ol class="kh-install__steps">
+      <li>سایت را با <strong>Chrome</strong> باز کنید.</li>
+      <li>دکمه «نصب برنامه» بالا را بزنید؛ اگر دیده نمی‌شود، منوی سه‌نقطه ⋮ و سپس «نصب برنامه» یا «افزودن به صفحه اصلی» را بزنید.</li>
+      <li>از آیکون MCW در صفحه اصلی گوشی وارد شوید و اعلان گوشی را روشن کنید.</li>
+    </ol>
+  </div>
+  <div class="kh-stack" data-install-os="ios" hidden>
+    <h2 class="kh-section-title">آیفون و آیپد</h2>
+    <ol class="kh-install__steps">
+      <li>سایت را با <strong>Safari</strong> باز کنید (نسخه iOS 16.4 یا بالاتر).</li>
+      <li>دکمه «اشتراک‌گذاری» (مربع با فلش رو به بالا) را بزنید.</li>
+      <li>«Add to Home Screen» یا «افزودن به صفحه اصلی» را بزنید و «Add».</li>
+      <li>برنامه را از آیکون MCW باز کنید؛ در آیفون اعلان فقط از داخل همین برنامه نصب‌شده روشن می‌شود.</li>
+    </ol>
+  </div>
+</section>
+<section class="kh-card kh-stack" aria-labelledby="h-push">
+  <h2 class="kh-section-title" id="h-push">{% icon "bell" 20 %}اعلان روی گوشی</h2>
+  <div id="kh-push" class="kh-stack" hidden>{% csrf_token %}
+    <p>کار تازه، تأیید، پیام و اطلاعیه‌ها حتی وقتی برنامه بسته است روی گوشی می‌آید.</p>
+    <button class="kh-btn kh-btn--primary kh-btn--main" type="button" id="kh-push-on">{% icon "bell" 18 %}روشن کردن اعلان گوشی</button>
+    <p class="kh-muted" id="kh-push-state" role="status"></p>
+  </div>
+  <a class="kh-btn kh-btn--ghost" href="{% url 'notification_prefs' %}">{% icon "settings" 18 %}کدام اعلان‌ها بیاید</a>
+</section>
+<script src="{% static 'js/push.js' %}" defer></script>
+{% endblock %}

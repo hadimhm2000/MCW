@@ -50,6 +50,7 @@ urlpatterns = [
     path("manifest.webmanifest", pwa_views.manifest, name="pwa_manifest"),
     path("sw.js", pwa_views.service_worker, name="pwa_sw"),
     path("offline/", pwa_views.offline, name="offline"),
+    path("install/", pwa_views.install, name="install"),
     path("dev/styleguide/", pwa_views.styleguide, name="styleguide"),
     path("setup/", setup_views.wizard, name="setup"),
     path("admin/", menu_views.admin_hub, name="admin_hub"),

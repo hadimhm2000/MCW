@@ -480,3 +480,14 @@ main#main { scroll-margin-block-start: 16px; }
 .kh-lh-page img { position: absolute; inset: 0; inline-size: 100%; block-size: 100%; object-fit: fill; }
 .kh-lh-page__text { position: absolute; inset-inline: 6.7%; inset-block-start: calc(var(--top) / 297 * 100%); inset-block-end: calc(var(--bottom) / 297 * 100%); display: flex; flex-direction: column; justify-content: space-between; padding: 6px; border: 2px dashed var(--kh-lapis, #2B3FA0); background: rgba(43, 63, 160, .06); font-size: 12px; color: #14204A; }
 .kh-lh-page--strip img { block-size: auto; inset-block-end: auto; }
+
+/* install invitation (2026-12-15) */
+.kh-install { position: fixed; inset-inline: 12px; inset-block-end: calc(96px + env(safe-area-inset-bottom)); z-index: 40; display: flex; flex-wrap: wrap; align-items: center; gap: 10px; padding: 12px; border-radius: 20px; background: #fff; box-shadow: 0 12px 40px rgba(20, 32, 74, .22); border: 1px solid var(--kh-line, #E2E8F0); }
+.kh-install[hidden] { display: none; }
+.kh-install__ic { inline-size: 44px; block-size: 44px; border-radius: 14px; display: grid; place-items: center; background: var(--kh-gold-soft); color: var(--kh-ink); flex: none; }
+.kh-install__body { flex: 1; min-inline-size: 180px; display: flex; flex-direction: column; gap: 2px; font-size: .8125rem; color: #475569; }
+.kh-install__body strong { color: var(--kh-ink); font-size: .9375rem; }
+.kh-install__acts { display: flex; gap: 6px; margin-inline-start: auto; }
+.kh-install__acts .kh-btn { min-block-size: 48px; }
+.kh-install__steps { margin: 0; padding-inline-start: 1.4em; display: grid; gap: 6px; line-height: 1.8; }
+@media (min-width: 900px) { .kh-install { inset-inline: auto 24px; inset-block-end: 24px; max-inline-size: 420px; } }

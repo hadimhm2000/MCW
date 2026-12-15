@@ -25,7 +25,7 @@
     <span class="kh-req__body"><span class="kh-req__title">{{ e.person.full_name }}</span><span class="kh-muted">{% if e.post %}{{ e.post.title }}{% endif %}{% if e.auto %} · هم‌واحد{% endif %}</span></span>
     <span class="kh-row">
       <a class="kh-btn kh-btn--ghost" href="/people/{{ e.person.pk }}/">پروفایل</a>
-      <a class="kh-btn kh-btn--ghost" href="{% url 'chat_dm' e.person.pk %}">{% icon "chat" 18 %}پیام</a>
+      <form method="post" action="{% url 'chat_dm' e.person.pk %}">{% csrf_token %}<button class="kh-btn kh-btn--ghost" type="submit">{% icon "chat" 18 %}پیام</button></form>
     </span>
   </div>
   {% empty %}<p class="kh-muted kh-empty-row">هنوز همکاری در فهرست شما نیست.</p>{% endfor %}
@@ -47,7 +47,7 @@
   {% for c in results %}
   <form method="post" class="kh-req">{% csrf_token %}<input type="hidden" name="person" value="{{ c.id }}">
     <span class="kh-req__body"><span class="kh-req__title">{{ c.first_name }} {{ c.last_name }}</span><span class="kh-muted">{% for p in c.posts %}{{ p.title }} · {{ p.unit }}{% if not forloop.last %}، {% endif %}{% endfor %}</span></span>
-    <span class="kh-row"><a class="kh-btn kh-btn--ghost" href="{% url 'chat_dm' c.id %}">{% icon "chat" 18 %}پیام</a><button class="kh-btn kh-btn--primary" type="submit">{% icon "plus" 18 %}درخواست</button></span>
+    <span class="kh-row"><button class="kh-btn kh-btn--ghost" type="submit" formaction="{% url 'chat_dm' c.id %}">{% icon "chat" 18 %}پیام</button><button class="kh-btn kh-btn--primary" type="submit">{% icon "plus" 18 %}درخواست</button></span>
   </form>
   {% empty %}{% if query %}<p class="kh-muted">کسی پیدا نشد.</p>{% endif %}{% endfor %}
   </div>

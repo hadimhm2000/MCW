@@ -275,3 +275,10 @@ def test_rls_hides_other_peoples_notifications(person, make_person):
         assert {r[0] for r in cur.fetchall()} == {person.pk}
         cur.execute("SELECT count(*) FROM push_subscriptions WHERE person_id <> %s", [person.pk])
         assert cur.fetchone()[0] == 0
+
+
+def test_install_page_and_invitation(login_as, person):
+    c = login_as(person)
+    page = c.get("/install/").content.decode()
+    assert "Add to Home Screen" in page and 'id="kh-push"' in page and "kh-install.js" in page
+    assert 'id="kh-install"' in c.get("/me/").content.decode()

@@ -56,7 +56,8 @@
     });
     if (deferred) document.querySelectorAll("[data-install-now]").forEach(function (b) { b.hidden = false; });
     var banner = document.getElementById("kh-install");
-    if (!banner || standalone || !phone || recentlyClosed() || location.pathname === "/install/") return;
+    // only on the home page: elsewhere it could cover a button the person is about to press
+    if (!banner || standalone || !phone || recentlyClosed() || location.pathname !== "/") return;
     banner.querySelector("[data-install-ios]").hidden = !ios;
     banner.hidden = false;
   });
