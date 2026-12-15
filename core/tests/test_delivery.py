@@ -83,7 +83,7 @@ def test_push_and_sms_carry_only_title_and_link(person, settings, django_capture
     assert push.payload["body"] == KINDS["request.incident"].title
     assert push.payload["url"] == f"/requests/{note.ref_id}/"
     (sms,) = MockSmsProvider.OUTBOX
-    assert sms.text == f"کارگاه‌یار: {KINDS['request.incident'].title}\nhttps://kh.example/requests/7/"
+    assert sms.text == f"MCW: {KINDS['request.incident'].title}\nhttps://kh.example/requests/7/"
     # nothing that looks like a name, a phone number or a national id
     for text in (sms.text, json.dumps(push.payload, ensure_ascii=False)):
         assert person.first_name not in text and person.last_name not in text
@@ -200,13 +200,26 @@ def test_bell_page_counter_and_mark_read(login_as, person):
     _note(person, kind="task.done")
     c = login_as(person)
     html = c.get("/notifications/").content.decode()
-    assert KINDS["task.assigned"].title in html and "۲ خوانده‌نشده" in html
+    assert KINDS["task.assigned"].title in html and "۲ تازه" in html
     r = c.post(f"/notifications/{note.pk}/open/")
     assert r.status_code == 302 and r["Location"] == "/tasks/7/"
     note.refresh_from_db()
     assert note.read_at is not None
     c.post("/notifications/read-all/")
     assert not Notification.objects.filter(person=person, read_at__isnull=True).exists()
+
+
+def test_dismiss_marks_read_and_only_own(login_as, person, make_person):
+    mine, theirs = _note(person), _note(make_person())
+    c = login_as(person)
+    r = c.post(f"/notifications/{mine.pk}/dismiss/", HTTP_HX_REQUEST="true")
+    assert r.status_code == 200 and r.content == b""
+    c.post(f"/notifications/{theirs.pk}/dismiss/")
+    mine.refresh_from_db()
+    theirs.refresh_from_db()
+    assert mine.read_at is not None and theirs.read_at is None
+    html = c.get("/notifications/").content.decode()
+    assert "همه را دیده‌اید" in html and "اعلان‌های خوانده‌شده" in html
 
 
 def test_cannot_open_someone_elses_notification(login_as, person, make_person):

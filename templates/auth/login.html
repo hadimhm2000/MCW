@@ -1,22 +1,35 @@
-{% extends "base.html" %}{% load fa %}
-{% block title %}ورود به کارگاه‌یار{% endblock %}
-{% block header_title %}ورود به کارگاه‌یار{% endblock %}
-{% block header_sub %}{% if kiosk %}دستگاه مشترک (کیوسک){% else %}{{ kh.today }}{% endif %}{% endblock %}
+{% extends "base.html" %}{% load fa static %}
+{% block title %}ورود به MCW{% endblock %}
+{% block head %}<script src="{% static 'js/kh-login.js' %}" defer></script>{% endblock %}
+{% block header %}{% endblock %}
 {% block bottom_nav %}{% endblock %}
 {% block content %}
-<form method="post" class="kh-card kh-stack" novalidate>{% csrf_token %}
-  <input type="hidden" name="next" value="{{ next }}">
-  {% if error %}<div class="kh-alert kh-alert--error" role="alert">{% icon "x" 18 %}{{ error }}</div>{% endif %}
-  <div class="kh-field">
-    <label for="code">{% if kiosk %}کارت را اسکن کنید یا کد پرسنلی را بزنید{% else %}کد پرسنلی{% endif %}</label>
-    <input id="code" name="employee_code" value="{{ code }}" inputmode="numeric" autocomplete="username" required autofocus>
-  </div>
-  <div class="kh-field">
-    <label for="pin">رمز عبور</label>
-    <input id="pin" name="pin" type="password" dir="ltr" autocomplete="current-password" autocapitalize="off" spellcheck="false" required>
-  </div>
-  {% if not kiosk %}<label class="kh-check"><input type="checkbox" name="remember" value="1"> این دستگاه را به یاد داشته باش</label>{% endif %}
-  <button class="kh-btn kh-btn--primary kh-btn--main" type="submit">ورود</button>
-</form>
-{% if kiosk %}<p class="kh-muted">این دستگاه مشترک است؛ پس از {{ kiosk_idle|fa_digits }} ثانیه بی‌کاری، خروج خودکار انجام می‌شود.</p>{% endif %}
+<div class="kh-login">
+  <aside class="kh-login__art" aria-hidden="true">
+    <canvas class="kh-login__map" data-kh-dotmap></canvas>
+    <div class="kh-login__brand">
+      <span class="kh-login__logo" dir="ltr">MCW</span>
+      <p class="kh-login__name">{{ factory_name|default:"سامانه ارتباط و گردش کار" }}</p>
+      <p class="kh-login__tag">درخواست‌ها، کارها، تحویل شیفت و پیام‌های کارخانه در یک جا</p>
+    </div>
+  </aside>
+  <form method="post" class="kh-login__form" novalidate>{% csrf_token %}
+    <input type="hidden" name="next" value="{{ next }}">
+    <h1 class="kh-login__title">خوش آمدید</h1>
+    <p class="kh-login__sub">{% if kiosk %}دستگاه مشترک (کیوسک) · {% endif %}{{ kh.today }}</p>
+    {% if error %}<div class="kh-alert kh-alert--error" role="alert">{% icon "close-circle" 20 %}<span>{{ error }}</span></div>{% endif %}
+    <div class="kh-field">
+      <label for="code">{% if kiosk %}کارت را اسکن کنید یا کد پرسنلی را بزنید{% else %}کد پرسنلی{% endif %} <span class="kh-req-star" aria-hidden="true">*</span></label>
+      <div class="kh-login__box"><span class="kh-login__ic" aria-hidden="true">{% icon "user" 20 %}</span><input id="code" name="employee_code" value="{{ code }}" inputmode="numeric" autocomplete="username" placeholder="مثلاً ۱۲۰۴" required autofocus></div>
+    </div>
+    <div class="kh-field">
+      <label for="pin">رمز عبور <span class="kh-req-star" aria-hidden="true">*</span></label>
+      <div class="kh-login__box"><span class="kh-login__ic" aria-hidden="true">{% icon "lock" 20 %}</span><input id="pin" name="pin" type="password" dir="ltr" autocomplete="current-password" autocapitalize="off" spellcheck="false" placeholder="رمز عبور خود را وارد کنید" required>
+        <button type="button" class="kh-login__eye" data-kh-eye="pin" aria-pressed="false" aria-label="نمایش رمز">{% icon "eye" 20 %}</button></div>
+    </div>
+    {% if not kiosk %}<label class="kh-check"><input type="checkbox" name="remember" value="1"> این دستگاه را به یاد داشته باش</label>{% endif %}
+    <button class="kh-btn kh-btn--primary kh-btn--main kh-login__go" type="submit"><span>ورود</span>{% icon "arrow-left" 20 %}</button>
+    {% if kiosk %}<p class="kh-muted">این دستگاه مشترک است؛ پس از {{ kiosk_idle|fa_digits }} ثانیه بی‌کاری، خروج خودکار انجام می‌شود.</p>{% else %}<p class="kh-login__help">رمز را فراموش کرده‌اید؟ به سرپرست یا مدیر سامانه بگویید.</p>{% endif %}
+  </form>
+</div>
 {% endblock %}

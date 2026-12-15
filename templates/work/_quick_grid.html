@@ -1,0 +1,3 @@
+{% load fa %}<div class="kh-quick">
+  {% for t in buttons %}<a class="kh-quick__btn{% if t.button_style == 'danger' %} kh-quick__btn--danger{% elif t.action == 'forms' %} kh-quick__btn--outline{% endif %}" href="{% url 'request_new' t.code %}"><span class="kh-quick__icon">{% if t.action == 'forms' %}{% icon "plus" 24 %}{% else %}{% icon t.icon 26 %}{% endif %}</span><span>{{ t.name }}</span></a>{% endfor %}
+</div>

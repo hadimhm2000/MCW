@@ -1,0 +1,10 @@
+{% load fa %}<li class="kh-note kh-note--{{ n.tone }}{% if old %} kh-note--old{% endif %}">
+  <span class="kh-note__ic" aria-hidden="true">{% if n.tone == "error" %}{% icon "alert" 20 %}{% elif n.tone == "warning" %}{% icon "info" 20 %}{% elif n.tone == "success" %}{% icon "ok" 20 %}{% else %}{% icon "bell" 20 %}{% endif %}</span>
+  <form class="kh-note__body" method="post" action="/notifications/{{ n.pk }}/open/">{% csrf_token %}
+    <button class="kh-note__open" type="submit">
+      <span class="kh-note__title">{{ n.title }}</span>
+      <span class="kh-note__meta"><span class="kh-note__word">{% if n.tone == "error" %}فوری{% elif n.tone == "warning" %}مهم{% elif n.tone == "success" %}خبر خوب{% else %}اطلاع{% endif %}</span>{% if n.section %} · {{ n.section }}{% endif %} · {{ n.created_at|ago }}</span>
+    </button>
+  </form>
+  {% if not old %}<button class="kh-note__x" type="button" data-kh-dismiss hx-post="/notifications/{{ n.pk }}/dismiss/" hx-swap="none" aria-label="بستن اعلان: {{ n.title }}">{% icon "x" 18 %}</button>{% endif %}
+</li>

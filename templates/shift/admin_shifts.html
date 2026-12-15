@@ -15,8 +15,10 @@
     <h2 class="kh-subtitle">{% if edit %}ویرایش شیفت {{ edit.name }}{% else %}شیفت تازه{% endif %}</h2>
     {% if edit %}<input type="hidden" name="id" value="{{ edit.pk }}">{% endif %}
     <label class="kh-field"><span>نام</span><input name="name" required maxlength="60" value="{{ edit.name|default:'' }}"></label>
-    <label class="kh-field"><span>ساعت شروع</span><input type="time" name="start_time" required value="{{ edit.start_time|time:'H:i' }}"></label>
-    <label class="kh-field"><span>ساعت پایان</span><input type="time" name="end_time" required value="{{ edit.end_time|time:'H:i' }}"></label>
+    <div class="kh-timepair">
+      <label class="kh-field"><span>ساعت شروع</span><input type="time" name="start_time" required value="{{ edit.start_time|time:'H:i' }}"></label>
+      <label class="kh-field"><span>ساعت پایان</span><input type="time" name="end_time" required value="{{ edit.end_time|time:'H:i' }}"></label>
+    </div>
     <label class="kh-check"><input type="checkbox" name="works_on_holidays" value="1"{% if not edit or edit.works_on_holidays %} checked{% endif %}> در تعطیلات رسمی هم کار می‌کند</label>
     <label class="kh-field"><span>وضعیت</span><select name="active"><option value="1">فعال</option><option value="0"{% if edit and edit.status != "active" %} selected{% endif %}>غیرفعال</option></select></label>
     <p class="kh-muted">اگر ساعت پایان پیش از ساعت شروع باشد، شیفت از نیمه‌شب می‌گذرد. افراد را از «تخصیص گروهی» به شیفت بدهید.</p>

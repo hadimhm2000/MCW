@@ -21,8 +21,8 @@ SW_PATH = Path(settings.BASE_DIR) / "static" / "js" / "sw.js"
 @cache_control(max_age=3600)
 def manifest(request: HttpRequest) -> JsonResponse:
     data = {
-        "name": "کارگاه‌یار",
-        "short_name": "کارگاه‌یار",
+        "name": "MCW",
+        "short_name": "MCW",
         "lang": "fa",
         "dir": "rtl",
         "start_url": "/",

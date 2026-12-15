@@ -28,6 +28,7 @@ from work import views as work_views
 urlpatterns = [
     path("", work_views.home, name="home"),
     path("dashboard/", work_views.dashboard, name="dashboard"),
+    path("quick/", work_views.quick_request, name="quick_request"),
     path("dashboard/summary/", work_views.my_summary, name="my_summary"),
     path("duties/", duty_views.my_duties, name="my_duties"),
     path("duties/<int:duty_id>/ack/", duty_views.duty_ack, name="duty_ack"),
@@ -115,6 +116,11 @@ urlpatterns = [
     path("api/offline/", offline_views.sync, name="offline_sync"),
     path("notifications/", notification_views.bell, name="notifications"),
     path("notifications/<int:note_id>/open/", notification_views.open_notification, name="notification_open"),
+    path(
+        "notifications/<int:note_id>/dismiss/",
+        notification_views.dismiss_notification,
+        name="notification_dismiss",
+    ),
     path("notifications/read-all/", notification_views.read_all, name="notifications_read_all"),
     path("notifications/settings/", notification_views.preferences, name="notification_prefs"),
     path("notifications/push/key/", notification_views.push_key, name="push_key"),

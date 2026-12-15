@@ -1,6 +1,6 @@
 /* Karghahyar service worker: app-shell cache, offline page, Web Push and the offline write queue. */
 importScripts("/static/js/kh-queue.js");
-const VERSION = "kh-shell-v4";
+const VERSION = "kh-shell-v5";
 const SHELL = [
   "/offline/",
   "/static/css/tokens.css",
@@ -59,7 +59,7 @@ self.addEventListener("push", (event) => {
   let data = {};
   try { data = event.data ? event.data.json() : {}; } catch (e) { data = {}; }
   event.waitUntil(
-    self.registration.showNotification(data.title || "کارگاه‌یار", {
+    self.registration.showNotification(data.title || "MCW", {
       body: data.body || "",
       tag: data.tag,
       data: { url: data.url || "/notifications/" },

@@ -17,7 +17,7 @@
     <button class="kh-btn kh-btn--primary kh-btn--main" type="submit">{% if sms %}ارسال کد پیامکی{% else %}فعال‌سازی{% endif %}</button>
   {% else %}
     <input type="hidden" name="action" value="sms">
-    <div class="kh-field"><label for="o">کد پیامک‌شده</label><input id="o" name="code" inputmode="numeric" autocomplete="one-time-code" required autofocus></div>
+    <div class="kh-field"><label for="o">کد پیامک‌شده</label><input id="o" name="code" inputmode="numeric" autocomplete="one-time-code" required autofocus data-kh-otp="6" data-kh-otp-auto></div>
     <button class="kh-btn kh-btn--primary kh-btn--main" type="submit">فعال‌سازی</button>
   {% endif %}
 </form>

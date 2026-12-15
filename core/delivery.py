@@ -134,7 +134,7 @@ def payload_for(note: Notification) -> dict[str, Any]:
     from core.notifications import url_for
 
     return {
-        "title": "کارگاه‌یار",
+        "title": "MCW",
         "body": note.title,
         "url": url_for(note),
         "tag": f"kh-{note.pk}",
@@ -146,7 +146,7 @@ def sms_text(note: Notification) -> str:
     from core.notifications import url_for
 
     base = (settings.SITE_URL or "").rstrip("/")
-    return f"کارگاه‌یار: {note.title}\n{base}{url_for(note)}"
+    return f"MCW: {note.title}\n{base}{url_for(note)}"
 
 
 # --- sending -------------------------------------------------------------------------------------

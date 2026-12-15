@@ -1,13 +1,11 @@
 {% extends "base.html" %}{% load fa %}
 {% block title %}صفحه اصلی{% endblock %}
 {% block header %}{% include "work/_header.html" %}{% endblock %}
-{% block content %}
+{% block content %}<h1 class="kh-sr-only">خانه</h1>
 {% if buttons %}
 <section class="kh-stack" aria-labelledby="h-quick">
   <h2 class="kh-section-title" id="h-quick">گزارش سریع</h2>
-  <div class="kh-quick">
-    {% for t in buttons %}<a class="kh-quick__btn{% if t.button_style == 'danger' %} kh-quick__btn--danger{% elif t.action == 'forms' %} kh-quick__btn--outline{% endif %}" href="{% url 'request_new' t.code %}"><span class="kh-quick__icon">{% if t.action == 'forms' %}{% icon "plus" 22 %}{% else %}{% icon t.icon 24 %}{% endif %}</span><span>{{ t.name }}</span></a>{% endfor %}
-  </div>
+  {% include "work/_quick_grid.html" %}
 </section>
 {% endif %}
 {% if handover_unread %}<a class="kh-banner kh-banner--warn" href="/handover/received/" role="alert">{% icon "repeat" 22 %}<span>تحویل شیفت تازه دارید؛ آن را بخوانید و «خوانده شد» را بزنید</span></a>{% endif %}

@@ -1,4 +1,4 @@
-{% load fa %}<div class="kh-stack">
-{% for c in results %}<label class="kh-check kh-person">{% include "components/avatar.html" with person=c small=1 %}{% if one %}<input type="radio" name="{{ one }}" value="{{ c.id }}">{% else %}<input type="checkbox" name="{{ many|default:'people' }}" value="{{ c.id }}">{% endif %} <span><strong>{{ c.full_name }}</strong> <span class="kh-person__meta">{% for p in c.posts %}{{ p.title }}{% if not forloop.last %}، {% endif %}{% endfor %}</span></span></label>
-{% empty %}{% if query %}<p class="kh-muted">کسی پیدا نشد</p>{% endif %}{% endfor %}
+{% load fa %}<div class="kh-pickres" data-kh-pick role="group" aria-label="نتیجه جستجو">
+{% for c in results %}<label class="kh-pickres__row">{% include "components/avatar.html" with person=c small=1 %}{% if one %}<input class="kh-sr-only" type="radio" name="{{ one }}" value="{{ c.id }}">{% else %}<input class="kh-sr-only" type="checkbox" name="{{ many|default:'people' }}" value="{{ c.id }}">{% endif %}<span class="kh-pickres__who"><strong>{{ c.full_name }}</strong> <span class="kh-person__meta">{% for p in c.posts %}{{ p.title }}{% if not forloop.last %}، {% endif %}{% endfor %}</span></span><span class="kh-pickres__add" aria-hidden="true">{% icon "plus" 18 %}</span></label>
+{% empty %}{% if query %}<p class="kh-pickres__none">کسی پیدا نشد</p>{% endif %}{% endfor %}
 </div>

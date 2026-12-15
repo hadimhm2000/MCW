@@ -239,7 +239,7 @@ def test_login_notice_and_deny(client, user, admin_person, django_capture_on_com
     with django_capture_on_commit_callbacks(execute=True):
         _login(client, user.employee_code)
     text = MockSmsProvider.OUTBOX[-1].text
-    assert text.startswith("ورود به کارگاه‌یار — ") and "ساعت" in text and "دستگاه" in text
+    assert text.startswith("ورود به MCW — ") and "ساعت" in text and "دستگاه" in text
     match = re.search(r"/login/deny/([\w-]+)/", text)
     assert match is not None
     token = match.group(1)

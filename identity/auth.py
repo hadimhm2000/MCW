@@ -156,7 +156,7 @@ def should_notify(session: LoginSession) -> bool:
 
 
 def send_login_notice(request: HttpRequest | None, session: LoginSession) -> LoginNotice | None:
-    """SMS: «ورود به کارگاه‌یار — date, time — device» + an "it wasn't me" link."""
+    """SMS: «ورود به MCW — date, time — device» + an "it wasn't me" link."""
     from identity.sms import queue_sms
 
     if not should_notify(session):
@@ -165,7 +165,7 @@ def send_login_notice(request: HttpRequest | None, session: LoginSession) -> Log
     person = session.person
     local = timezone.localtime(session.started_at)
     text = (
-        f"ورود به کارگاه‌یار — {format_jdate(local.date())}، ساعت {to_fa_digits(local.strftime('%H:%M'))} — "
+        f"ورود به MCW — {format_jdate(local.date())}، ساعت {to_fa_digits(local.strftime('%H:%M'))} — "
         f"دستگاه: {session.device_label or 'نامشخص'}. اگر شما نبودید روی لینک زیر بزنید:\n"
         f"{_site_url(request)}/login/deny/{token}/"
     )
