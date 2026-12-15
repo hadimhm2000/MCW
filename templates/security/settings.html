@@ -16,7 +16,7 @@
     <form method="post" class="kh-stack" novalidate>{% csrf_token %}<input type="hidden" name="action" value="unlock">
       <p class="kh-muted">برای تغییر یا خاموش‌کردن، رمز{% if setting.method != "none" %} و کد مرحله دوم فعلی{% endif %} را وارد کنید.</p>
       <div class="kh-field"><label for="u-pin">رمز عبور</label><input id="u-pin" name="pin" type="password" dir="ltr" autocomplete="current-password" required></div>
-      {% if setting.method != "none" %}<div class="kh-field"><label for="u-code">کد مرحله دوم فعلی</label><input id="u-code" name="code" inputmode="numeric" autocomplete="one-time-code"></div>{% endif %}
+      {% if setting.method != "none" %}<div class="kh-field"><label for="u-code">کد مرحله دوم فعلی</label><input id="u-code" name="code" inputmode="numeric" autocomplete="one-time-code" data-kh-otp="6"{% if setting.method == "totp" %} data-kh-otp-recovery{% endif %}></div>{% endif %}
       <div class="kh-row"><button class="kh-btn kh-btn--primary" type="submit">ادامه</button>
       {% if setting.method == "sms" %}<button class="kh-btn kh-btn--secondary" type="submit" name="action" value="send_code" formnovalidate>ارسال کد پیامکی</button>{% endif %}</div>
     </form>
@@ -25,12 +25,12 @@
       <form method="post">{% csrf_token %}<input type="hidden" name="action" value="set_none">
         <button class="kh-btn kh-btn--secondary" type="submit"{% if required or setting.method == "none" %} disabled{% endif %}>بدون مرحله دوم</button>{% if required %} <span class="kh-muted">برای حساب شما مجاز نیست.</span>{% endif %}</form>
       <form method="post">{% csrf_token %}<input type="hidden" name="action" value="sms_start"><button class="kh-btn kh-btn--secondary" type="submit">کد پیامکی</button></form>
-      {% if sms_setup %}<form method="post" class="kh-row">{% csrf_token %}<input type="hidden" name="action" value="sms_confirm"><label class="kh-sr-only" for="s-code">کد پیامکی</label><input id="s-code" name="code" inputmode="numeric" placeholder="کد ۶ رقمی" required><button class="kh-btn kh-btn--primary" type="submit">فعال‌سازی</button></form>{% endif %}
+      {% if sms_setup %}<form method="post" class="kh-row">{% csrf_token %}<input type="hidden" name="action" value="sms_confirm"><label class="kh-sr-only" for="s-code">کد پیامکی</label><input id="s-code" name="code" inputmode="numeric" autocomplete="one-time-code" placeholder="کد ۶ رقمی" required data-kh-otp="6"><button class="kh-btn kh-btn--primary" type="submit">فعال‌سازی</button></form>{% endif %}
       <form method="post">{% csrf_token %}<input type="hidden" name="action" value="totp_start"><button class="kh-btn kh-btn--secondary" type="submit">Authenticator</button></form>
       {% if totp_qr %}
         <div class="kh-card" style="align-items:center"><div style="inline-size:220px;background:#fff;padding:8px;border-radius:8px">{{ totp_qr|safe }}</div>
         <div class="kh-muted">یا این کلید را دستی وارد کنید: <code dir="ltr">{{ totp_secret }}</code></div></div>
-        <form method="post" class="kh-row">{% csrf_token %}<input type="hidden" name="action" value="totp_confirm"><label class="kh-sr-only" for="t-code">کد برنامه</label><input id="t-code" name="code" inputmode="numeric" placeholder="کد ۶ رقمی" required><button class="kh-btn kh-btn--primary" type="submit">فعال‌سازی</button></form>
+        <form method="post" class="kh-row">{% csrf_token %}<input type="hidden" name="action" value="totp_confirm"><label class="kh-sr-only" for="t-code">کد برنامه</label><input id="t-code" name="code" inputmode="numeric" autocomplete="one-time-code" placeholder="کد ۶ رقمی" required data-kh-otp="6"><button class="kh-btn kh-btn--primary" type="submit">فعال‌سازی</button></form>
       {% endif %}
       {% if setting.method == "totp" %}<form method="post">{% csrf_token %}<input type="hidden" name="action" value="regen_codes"><button class="kh-btn kh-btn--secondary" type="submit">ساخت کدهای بازیابی تازه</button></form>{% endif %}
     </div>
@@ -59,7 +59,7 @@
   <h2 class="kh-section-title" id="ph-h">شماره تماس</h2>
   <p class="kh-muted">شماره فعلی: <span dir="ltr">{{ request.person.phone|default:"—"|fa_digits }}</span>. تغییر شماره با کد پیامکی به شماره تازه تأیید می‌شود.</p>
   {% if phone_pending %}
-    <form method="post" class="kh-row">{% csrf_token %}<input type="hidden" name="action" value="phone_confirm"><label class="kh-sr-only" for="ph-code">کد</label><input id="ph-code" name="code" inputmode="numeric" placeholder="کد ۶ رقمی" required><button class="kh-btn kh-btn--primary" type="submit">تأیید شماره تازه</button></form>
+    <form method="post" class="kh-row">{% csrf_token %}<input type="hidden" name="action" value="phone_confirm"><label class="kh-sr-only" for="ph-code">کد</label><input id="ph-code" name="code" inputmode="numeric" autocomplete="one-time-code" placeholder="کد ۶ رقمی" required data-kh-otp="6"><button class="kh-btn kh-btn--primary" type="submit">تأیید شماره تازه</button></form>
   {% else %}
     <form method="post" class="kh-row">{% csrf_token %}<input type="hidden" name="action" value="phone_start"><label class="kh-sr-only" for="ph">شماره تازه</label><input id="ph" name="phone" inputmode="tel" dir="ltr" placeholder="09xxxxxxxxx" required><button class="kh-btn kh-btn--secondary" type="submit">ارسال کد</button></form>
   {% endif %}

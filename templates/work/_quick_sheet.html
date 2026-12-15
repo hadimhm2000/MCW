@@ -1,0 +1,6 @@
+{% load fa %}<div class="kh-qsheet__head">
+  <span class="kh-qsheet__icon">{% icon "plus" 26 %}</span>
+  <div><h2 class="kh-qsheet__title" id="kh-qsheet-title">ثبت درخواست سریع</h2><p class="kh-qsheet__sub">نوع درخواست را انتخاب کنید.</p></div>
+  <button type="button" class="kh-qsheet__close" data-kh-qclose aria-label="بستن">{% icon "x" 22 %}</button>
+</div>
+{% if buttons %}{% include "work/_quick_grid.html" %}{% else %}<p class="kh-empty-row">برای پست شما دکمه درخواست سریع تعریف نشده است.</p><a class="kh-btn kh-btn--secondary" href="{% url 'forms_library' %}">{% icon "file-text" 20 %}فرم‌ها</a>{% endif %}

@@ -119,6 +119,17 @@ def home(request: HttpRequest) -> HttpResponse:
     return render(request, "work/home.html", context)
 
 
+@require_permission("request.create")
+@require_GET
+def quick_request(request: HttpRequest) -> HttpResponse:
+    """The "+" of the bottom bar: the post's quick-report buttons, as a sheet (HTMX) or a page."""
+    person = request.person  # type: ignore[attr-defined]
+    buttons = buttons_for(routing.primary_position(person))
+    if request.headers.get("HX-Request"):
+        return render(request, "work/_quick_sheet.html", {"buttons": buttons})
+    return render(request, "work/quick.html", {"buttons": buttons, "nav": "quick", **header_context(person)})
+
+
 def _type_or_404(code: str) -> RequestType:
     rtype = RequestType.objects.filter(code=code, status="active").first()
     if rtype is None:

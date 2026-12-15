@@ -1,5 +1,5 @@
 {% extends "base.html" %}{% load fa static %}
-{% block title %}{{ form.title }} · کارگاه‌یار{% endblock %}
+{% block title %}{{ form.title }} · MCW{% endblock %}
 {% block head %}<script src="{% static 'js/form_fill.js' %}" defer></script>{% endblock %}
 {% block header_title %}{{ form.title }}{% endblock %}
 {% block header_sub %}مرحله {{ page|fa_digits }} از {{ pages|fa_digits }}{% if step.title %} · {{ step.title }}{% endif %}{% endblock %}

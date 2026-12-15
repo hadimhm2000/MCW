@@ -18,6 +18,26 @@ from core.permissions import require_login
 
 PAGE_SIZE = 100
 
+# Plain-language section shown under a notification's title, by kind prefix.
+SECTIONS = {
+    "login": "امنیت حساب", "system": "سامانه", "request": "درخواست‌ها", "task": "کارها",
+    "followup": "پیگیری", "delay": "تأخیرها", "handover": "تحویل شیفت", "duty": "وظیفه‌ها",
+    "colleague": "همکاران", "collab": "همکاری", "chat": "پیام‌ها", "announcement": "اطلاعیه‌ها",
+    "form": "فرم‌ها", "letter": "نامه‌ها", "report": "گزارش‌ها",
+}
+GOOD_ENDINGS = ("approved", "done", "confirmed", "read", "excused", "closed", "seen")
+
+
+def tone(note: Notification) -> str:
+    """success / info / warning / error, always shown with an icon and a word, never colour alone."""
+    if note.level == NotificationLevel.URGENT:
+        return "error"
+    if note.kind.rsplit(".", 1)[-1] in GOOD_ENDINGS:
+        return "success"
+    if note.level == NotificationLevel.IMPORTANT:
+        return "warning"
+    return "info"
+
 
 @require_login
 @require_GET
@@ -28,7 +48,13 @@ def bell(request: HttpRequest) -> HttpResponse:
     rows = list(Notification.objects.filter(person=person).order_by("-created_at")[:PAGE_SIZE])
     for row in rows:
         row.link = url_for(row)  # type: ignore[attr-defined]
-    return render(request, "core/notifications.html", {"rows": rows, **header_context(person)})
+        row.tone = tone(row)  # type: ignore[attr-defined]
+        row.section = SECTIONS.get(row.kind.split(".", 1)[0], "")  # type: ignore[attr-defined]
+    fresh = [r for r in rows if r.read_at is None]
+    seen = [r for r in rows if r.read_at is not None]
+    return render(
+        request, "core/notifications.html", {"fresh": fresh, "seen": seen, **header_context(person)}
+    )
 
 
 @require_login
@@ -38,6 +64,18 @@ def open_notification(request: HttpRequest, note_id: int) -> HttpResponse:
     if note.read_at is None:
         Notification.objects.filter(pk=note.pk).update(read_at=timezone.now())
     return redirect(url_for(note))
+
+
+@require_login
+@require_POST
+def dismiss_notification(request: HttpRequest, note_id: int) -> HttpResponse:
+    """The X on a notification card: mark it read (never deleted). HTMX removes the card."""
+    Notification.objects.filter(
+        pk=note_id, person=request.person, read_at__isnull=True  # type: ignore[attr-defined]
+    ).update(read_at=timezone.now())
+    if request.headers.get("HX-Request"):
+        return HttpResponse("")
+    return redirect("notifications")
 
 
 @require_login

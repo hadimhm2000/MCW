@@ -14,7 +14,7 @@ from django.utils import timezone
 from django.utils.http import url_has_allowed_host_and_scheme
 
 from core.activity import log_event
-from core.config import get_int
+from core.config import get_int, get_setting
 from core.crypto import decrypt, encrypt
 from core.models import SmsKind
 from core.permissions import public, require_login
@@ -52,7 +52,7 @@ def _safe_next(request: HttpRequest, default: str = "/") -> str:
 
 def _send_code(person: Person, kind: str, phone: str | None = None) -> None:
     _challenge, code = mfa.new_sms_challenge(person, kind=kind)
-    text = f"کد تأیید کارگاه‌یار: {code}\nاین کد را به کسی ندهید."
+    text = f"کد تأیید MCW: {code}\nاین کد را به کسی ندهید."
     queue_sms(
         person_id=person.pk, phone=phone if phone is not None else person.phone, kind=SmsKind.OTP, text=text
     )
@@ -131,9 +131,17 @@ def login_view(request: HttpRequest) -> HttpResponse:
             "kiosk": kiosk_id(request) is not None,
             "kiosk_idle": get_int("kiosk.idle_seconds"),
             "next": request.GET.get("next", ""),
+            "factory_name": _factory_name(),
         },
         status=200,
     )
+
+
+def _factory_name() -> str:
+    """The factory name from the settings table (shown on the login page; empty when not set)."""
+    with system_context():
+        value = get_setting("factory.name")
+    return str(value or "")
 
 
 def _pending(request: HttpRequest) -> tuple[Person | None, dict[str, Any]]:

@@ -1,5 +1,7 @@
-{% load fa %}<div class="kh-toasts" aria-live="polite" x-data="{ items: [] }" x-init="{% for m in messages %}items.push({ id: {{ forloop.counter }}, text: '{{ m|escapejs }}', ok: {% if m.level_tag == 'error' %}false{% else %}true{% endif %} });{% endfor %} items.forEach(i => setTimeout(() => items = items.filter(x => x.id !== i.id), 5000))" @kh-toast.window="const id = Date.now(); items.push({ id, text: $event.detail.text, ok: $event.detail.ok !== false }); setTimeout(() => items = items.filter(x => x.id !== id), 5000)">
-  <template x-for="item in items" :key="item.id">
-    <div class="kh-toast" role="status"><span x-text="item.ok ? '✓' : '✕'" aria-hidden="true"></span><span x-text="item.text"></span></div>
-  </template>
+{% load fa %}<div class="kh-toasts" id="kh-toasts" aria-live="polite">{% for m in messages %}
+  <div class="kh-toast kh-toast--{% if m.level_tag == 'error' %}error{% elif m.level_tag == 'warning' %}warning{% else %}success{% endif %}" role="{% if m.level_tag == 'error' %}alert{% else %}status{% endif %}">
+    <span class="kh-toast__ic" aria-hidden="true">{% if m.level_tag == 'error' %}{% icon "alert" 18 %}{% elif m.level_tag == 'warning' %}{% icon "info" 18 %}{% else %}{% icon "ok" 18 %}{% endif %}</span>
+    <span class="kh-toast__text"><strong>{% if m.level_tag == 'error' %}انجام نشد{% elif m.level_tag == 'warning' %}توجه{% else %}انجام شد{% endif %}</strong><span>{{ m }}</span></span>
+    <button class="kh-toast__x" type="button" data-kh-dismiss aria-label="بستن">{% icon "x" 16 %}</button>
+  </div>{% endfor %}
 </div>

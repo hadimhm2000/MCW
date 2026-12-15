@@ -7,27 +7,27 @@
 
 :root {
   color-scheme: light;
-  --kh-primary: #1D4ED8;
+  --kh-primary: #2B3FA0;
   --kh-on-primary: #FFFFFF;
-  --kh-navy: #1E3A5F;
+  --kh-navy: #14204A;
   --kh-on-navy: #FFFFFF;
-  --kh-soft: #DBEAFE;
-  --kh-on-soft: #1E3A5F;
-  --kh-bg: #F8FAFC;
+  --kh-soft: #E3E7F6;
+  --kh-on-soft: #14204A;
+  --kh-bg: #F5F6FA;
   --kh-card: #FFFFFF;
-  --kh-sidebar: #F1F5F9;
-  --kh-line: #E2E8F0;
-  --kh-text: #0F172A;
-  --kh-muted: #64748B;
-  --kh-muted-on-sidebar: #475569;
-  --kh-field-border: #64748B;
-  --kh-link: #1D4ED8;
-  --kh-focus: #1D4ED8;
+  --kh-sidebar: #EEF1F8;
+  --kh-line: #DDE2EE;
+  --kh-text: #14204A;
+  --kh-muted: #5B6478;
+  --kh-muted-on-sidebar: #4A5470;
+  --kh-field-border: #5B6478;
+  --kh-link: #2B3FA0;
+  --kh-focus: #2B3FA0;
 
-  --kh-ok: #16A34A;            --kh-on-ok: #0F172A;      --kh-ok-text: #15803D;      --kh-ok-bg: #DCFCE7;
-  --kh-warn: #F59E0B;          --kh-on-warn: #0F172A;    --kh-warn-text: #B45309;    --kh-warn-bg: #FEF3C7;
+  --kh-ok: #16A34A;            --kh-on-ok: #14204A;      --kh-ok-text: #15803D;      --kh-ok-bg: #DCFCE7;
+  --kh-warn: #F59E0B;          --kh-on-warn: #14204A;    --kh-warn-text: #B45309;    --kh-warn-bg: #FEF3C7;
   --kh-danger: #DC2626;        --kh-on-danger: #FFFFFF;  --kh-danger-text: #B91C1C;  --kh-danger-bg: #FEE2E2; --kh-danger-border: #FECACA;
-  --kh-progress: #1D4ED8;      --kh-on-progress: #FFFFFF; --kh-progress-text: #1D4ED8; --kh-progress-bg: #DBEAFE;
+  --kh-progress: #2B3FA0;      --kh-on-progress: #FFFFFF; --kh-progress-text: #2B3FA0; --kh-progress-bg: #E3E7F6;
   --kh-brand: #C2754A;         /* terracotta: logo only, never text */
 
   --kh-radius: 14px;
@@ -43,13 +43,13 @@
   color-scheme: dark;
   --kh-primary: #2563EB;
   --kh-navy: #0B1220;
-  --kh-soft: #1E3A5F;
-  --kh-on-soft: #DBEAFE;
-  --kh-bg: #0F172A;
-  --kh-card: #1E293B;
-  --kh-sidebar: #1E293B;
+  --kh-soft: #14204A;
+  --kh-on-soft: #E3E7F6;
+  --kh-bg: #14204A;
+  --kh-card: #1D2A5C;
+  --kh-sidebar: #1D2A5C;
   --kh-line: #334155;
-  --kh-text: #F1F5F9;
+  --kh-text: #EEF1F8;
   --kh-muted: #94A3B8;
   --kh-muted-on-sidebar: #94A3B8;
   --kh-field-border: #94A3B8;
@@ -57,8 +57,8 @@
   --kh-focus: #60A5FA;
   --kh-ok: #4ADE80;     --kh-ok-text: #4ADE80;     --kh-ok-bg: #14532D;
   --kh-warn: #FBBF24;   --kh-warn-text: #FBBF24;   --kh-warn-bg: #451A03;
-  --kh-danger: #F87171; --kh-on-danger: #0F172A;   --kh-danger-text: #F87171; --kh-danger-bg: #450A0A; --kh-danger-border: #7F1D1D;
-  --kh-progress: #2563EB; --kh-progress-text: #60A5FA; --kh-progress-bg: #1E3A5F;
+  --kh-danger: #F87171; --kh-on-danger: #14204A;   --kh-danger-text: #F87171; --kh-danger-bg: #450A0A; --kh-danger-border: #7F1D1D;
+  --kh-progress: #2563EB; --kh-progress-text: #60A5FA; --kh-progress-bg: #14204A;
 }
 
 /* four font sizes (section 2.2) */

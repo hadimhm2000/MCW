@@ -1,8 +1,9 @@
-{% load fa %}<nav class="kh-bottom-nav" aria-label="منوی اصلی">
-  <span class="kh-bottom-nav__wide kh-bottom-nav__logo" aria-hidden="true">ک</span>
-  <a href="{% url 'home' %}"{% if nav == "home" %} aria-current="page"{% endif %}><span class="kh-nav__ic" aria-hidden="true">{% icon "home" 22 %}</span><span class="kh-nav__lb">خانه</span></a>
-  <a href="{% url 'dashboard' %}"{% if nav == "tasks" %} aria-current="page"{% endif %}><span class="kh-nav__ic" aria-hidden="true">{% icon "tasks" 22 %}</span><span class="kh-nav__lb">کارها</span></a>
-  <a class="kh-bottom-nav__wide" href="{% url 'org_tree' %}"{% if nav == "org" %} aria-current="page"{% endif %}><span class="kh-nav__ic" aria-hidden="true">{% icon "network" 22 %}</span><span class="kh-nav__lb">درخت سازمانی</span></a>
-  <a href="/chat/"{% if nav == "messages" %} aria-current="page"{% endif %}><span class="kh-nav__ic" aria-hidden="true">{% icon "chat" 22 %}</span><span class="kh-nav__lb">پیام‌ها</span></a>
-  <a href="/me/"{% if nav == "me" %} aria-current="page"{% endif %}><span class="kh-nav__ic" aria-hidden="true">{% icon "user" 22 %}</span><span class="kh-nav__lb">من</span></a>
+{% load fa access %}<nav class="kh-bottom-nav" aria-label="منوی اصلی">
+  <a class="kh-bottom-nav__logo" href="{% url 'home' %}" aria-label="MCW، صفحه اصلی"><span dir="ltr">MCW</span></a>
+  <a href="{% url 'home' %}"{% if nav == "home" %} aria-current="page"{% endif %}><span class="kh-nav__ic" aria-hidden="true">{% icon "home" 24 %}</span><span class="kh-nav__lb">خانه</span></a>
+  <a href="{% url 'dashboard' %}"{% if nav == "tasks" %} aria-current="page"{% endif %}><span class="kh-nav__ic" aria-hidden="true">{% icon "tasks" 24 %}</span><span class="kh-nav__lb">کارها</span></a>
+  {% if request.person|can:"request.create" %}<a class="kh-fab" href="{% url 'quick_request' %}" data-kh-quick aria-haspopup="dialog"{% if nav == "quick" %} aria-current="page"{% endif %}><span class="kh-fab__btn" aria-hidden="true">{% icon "plus" 30 %}</span><span class="kh-nav__lb">ثبت درخواست سریع</span></a>{% endif %}
+  <a href="/chat/"{% if nav == "messages" %} aria-current="page"{% endif %}><span class="kh-nav__ic" aria-hidden="true">{% icon "chat" 24 %}</span><span class="kh-nav__lb">پیام‌ها</span></a>
+  <a href="/me/"{% if nav == "me" %} aria-current="page"{% endif %}><span class="kh-nav__ic" aria-hidden="true">{% icon "user" 24 %}</span><span class="kh-nav__lb">پروفایل</span></a>
 </nav>
+{% if request.person|can:"request.create" %}<dialog class="kh-qsheet" id="kh-qsheet" aria-labelledby="kh-qsheet-title"><div class="kh-qsheet__body" id="kh-qsheet-body"><div class="kh-skel-group" aria-hidden="true"><span class="kh-skel" style="--h:56px"></span><span class="kh-skel" style="--h:88px"></span><span class="kh-skel" style="--h:88px"></span></div></div></dialog>{% endif %}

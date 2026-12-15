@@ -74,9 +74,11 @@
     box.setAttribute("aria-label", "انتخاب تاریخ");
     box.hidden = true;
     box.innerHTML =
-      '<div class="kh-cal__head"><button type="button" class="kh-cal__nav" data-step="-1" aria-label="ماه قبل"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></button>' +
-      '<strong class="kh-cal__title" aria-live="polite"></strong>' +
-      '<button type="button" class="kh-cal__nav" data-step="1" aria-label="ماه بعد"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg></button></div>' +
+      '<div class="kh-cal__head"><button type="button" class="kh-cal__nav" data-step="-1" aria-label="ماه قبل"><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="m13.172 12l-4.95-4.95l1.414-1.413L16 12l-6.364 6.364l-1.414-1.415z"/></svg></button>' +
+      '<div class="kh-cal__pick"><label class="kh-sr-only" for="kh-cal-m">ماه</label><select id="kh-cal-m" class="kh-cal__sel" data-month></select>' +
+      '<label class="kh-sr-only" for="kh-cal-y">سال</label><select id="kh-cal-y" class="kh-cal__sel" data-year></select></div>' +
+      '<strong class="kh-sr-only kh-cal__title" aria-live="polite"></strong>' +
+      '<button type="button" class="kh-cal__nav" data-step="1" aria-label="ماه بعد"><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="m10.828 12l4.95 4.95l-1.414 1.415L8 12l6.364-6.364l1.414 1.414z"/></svg></button></div>' +
       '<div class="kh-cal__grid" role="grid"></div>' +
       '<div class="kh-cal__foot"><button type="button" class="kh-btn kh-btn--secondary" data-today>امروز</button>' +
       '<button type="button" class="kh-btn kh-btn--ghost" data-clear>پاک کردن</button>' +
@@ -84,6 +86,7 @@
     document.body.appendChild(box);
     box.addEventListener("click", function (e) {
       var b = e.target.closest("button");
+      if (b && b.closest(".kh-cal__pick")) return;
       if (!b) return;
       if (b.dataset.step) { var m = shown.m + (+b.dataset.step), y = shown.y; if (m < 1) { m = 12; y -= 1; } if (m > 12) { m = 1; y += 1; } shown = { y: y, m: m }; draw(); }
       else if (b.dataset.day) pick({ y: shown.y, m: shown.m, d: +b.dataset.day });
@@ -92,9 +95,23 @@
       else if (b.hasAttribute("data-close")) close(true);
     });
     box.addEventListener("keydown", function (e) { if (e.key === "Escape") close(true); });
+    box.addEventListener("change", function (e) {
+      if (e.target.matches("[data-month]")) shown = { y: shown.y, m: +e.target.value };
+      else if (e.target.matches("[data-year]")) shown = { y: +e.target.value, m: shown.m };
+      else return;
+      draw();
+    });
   }
   function draw() {
     box.querySelector(".kh-cal__title").textContent = MONTHS[shown.m - 1] + " " + fa(shown.y);
+    box.querySelector("[data-month]").innerHTML = MONTHS.map(function (name, i) {
+      return '<option value="' + (i + 1) + '"' + (i + 1 === shown.m ? " selected" : "") + ">" + name + "</option>";
+    }).join("");
+    var years = "", y0 = today().y;
+    for (var yy = Math.min(y0 - 80, shown.y); yy <= Math.max(y0 + 10, shown.y); yy += 1) {
+      years += '<option value="' + yy + '"' + (yy === shown.y ? " selected" : "") + ">" + fa(yy) + "</option>";
+    }
+    box.querySelector("[data-year]").innerHTML = years;
     var chosen = parse(field.value), now = today(), grid = box.querySelector(".kh-cal__grid");
     var first = j2d(shown.y, shown.m, 1), lead = mod(first + 2, 7);  // Saturday starts the week
     var html = DAYS.map(function (d) { return '<span class="kh-cal__wd" aria-hidden="true">' + d + "</span>"; }).join("");
