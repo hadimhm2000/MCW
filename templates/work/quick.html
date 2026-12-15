@@ -2,6 +2,7 @@
 {% block title %}ثبت درخواست سریع{% endblock %}
 {% block header_title %}ثبت درخواست سریع{% endblock %}
 {% block content %}
+<h1 class="kh-sr-only">ثبت درخواست سریع</h1>
 <section class="kh-stack" aria-label="ثبت درخواست سریع">
   {% if buttons %}{% include "work/_quick_grid.html" %}{% else %}<p class="kh-empty-row">برای پست شما دکمه درخواست سریع تعریف نشده است.</p><a class="kh-btn kh-btn--secondary" href="{% url 'forms_library' %}">{% icon "file-text" 20 %}فرم‌ها</a>{% endif %}
 </section>

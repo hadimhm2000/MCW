@@ -61,6 +61,7 @@
     input.parentNode.insertBefore(box, input);
     box.appendChild(input);
     input.classList.add("kh-sr-only");
+    if (!input.labels || !input.labels.length) input.setAttribute("aria-label", hint(accept) === "عکس" ? "انتخاب عکس" : "انتخاب فایل");
     var name = box.querySelector(".kh-drop__name"), meta = box.querySelector(".kh-drop__meta");
     var tile = box.querySelector(".kh-drop__tile"), act = box.querySelector(".kh-drop__act");
 

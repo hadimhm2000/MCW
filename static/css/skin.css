@@ -459,3 +459,13 @@ main#main { scroll-margin-block-start: 16px; }
   .kh-links { grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); }
 }
 .kh-chat__logo { font-size: 13px; font-weight: 800; letter-spacing: .02em; background: var(--kh-ink); color: var(--kh-gold); }
+/* date sheet on phones: full width, dims the page behind it */
+.kh-cal.kh-cal--sheet { inline-size: auto; border: 0; box-shadow: 0 -12px 40px -12px rgb(20 32 74 / .35), 0 0 0 100vmax rgb(20 32 74 / .4); }
+.kh-cal--sheet .kh-cal__sel { min-block-size: 44px; }
+.kh-cal--sheet:not([hidden]) { animation: kh-sheet-in .32s var(--kh-ease); }
+.kh-link { display: inline-flex; align-items: center; min-block-size: 44px; }
+@media (max-width: 420px) {
+  .kh-sum-head { flex-wrap: wrap; }
+  .kh-sum-head > .kh-grow { flex: 1 1 0; min-inline-size: 0; }
+  .kh-sum-head__new { order: 3; flex: 1 1 100%; justify-content: center; }
+}

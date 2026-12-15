@@ -2,7 +2,7 @@
 {% block title %}پیام‌ها · MCW{% endblock %}
 {% block head %}<link rel="stylesheet" href="{% static 'css/chat.css' %}">{% endblock %}
 {% block header %}{% endblock %}
-{% block content %}
+{% block content %}<h1 class="kh-sr-only">پیام‌ها</h1>
 <div class="kh-chat{% if room %} kh-chat--room{% endif %}" data-chat data-room="{{ room.key|default:'' }}" data-last-id="{{ last_id|default:0 }}" data-me="{{ request.person.pk }}">
   <nav class="kh-chat__rail" aria-label="فضاها">
     <a class="kh-chat__logo" href="/" aria-label="خانه" translate="no">MCW</a>
@@ -84,7 +84,7 @@
     </div>
   </aside>
 
-  <main class="kh-chat__main" aria-label="گفتگو">
+  <section class="kh-chat__main" aria-label="گفتگو">
   {% if room %}
     <header class="kh-chat__head">
       <a class="kh-icon-btn kh-chat__back" href="/chat/" aria-label="بازگشت به فهرست گفتگوها">{% icon "chevron" 22 %}</a>
@@ -120,7 +120,7 @@
   {% else %}
     <div class="kh-chat__empty">{% icon "chat" 48 %}<p>یک کانال یا گفتگو را از فهرست انتخاب کنید.</p></div>
   {% endif %}
-  </main>
+  </section>
 
   {% if room %}
   <aside class="kh-chat__members" aria-label="اعضا">

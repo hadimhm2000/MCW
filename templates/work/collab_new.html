@@ -1,6 +1,7 @@
 {% extends "base.html" %}{% load fa %}
 {% block header_title %}ساخت کار مشترک{% endblock %}
 {% block content %}
+<h1 class="kh-sr-only">ساخت کار مشترک</h1>
 <form method="post" class="kh-stack">{% csrf_token %}
   <label class="kh-label" for="c-title">عنوان</label><input id="c-title" class="kh-input" name="title" maxlength="200" required>
   <label class="kh-label" for="c-goal">هدف</label><textarea id="c-goal" class="kh-input" name="goal" rows="3"></textarea>

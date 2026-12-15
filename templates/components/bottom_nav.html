@@ -2,7 +2,7 @@
   <a class="kh-bottom-nav__logo" href="{% url 'home' %}" aria-label="MCW، صفحه اصلی"><span dir="ltr">MCW</span></a>
   <a href="{% url 'home' %}"{% if nav == "home" %} aria-current="page"{% endif %}><span class="kh-nav__ic" aria-hidden="true">{% icon "home" 24 %}</span><span class="kh-nav__lb">خانه</span></a>
   <a href="{% url 'dashboard' %}"{% if nav == "tasks" %} aria-current="page"{% endif %}><span class="kh-nav__ic" aria-hidden="true">{% icon "tasks" 24 %}</span><span class="kh-nav__lb">کارها</span></a>
-  {% if request.person|can:"request.create" %}<a class="kh-fab" href="{% url 'quick_request' %}" data-kh-quick aria-haspopup="dialog"{% if nav == "quick" %} aria-current="page"{% endif %}><span class="kh-fab__btn" aria-hidden="true">{% icon "plus" 30 %}</span><span class="kh-nav__lb">ثبت درخواست سریع</span></a>{% endif %}
+  {% if request.person|can:"request.create" %}<a class="kh-fab" href="{% url 'quick_request' %}" aria-label="ثبت درخواست سریع" data-kh-quick aria-haspopup="dialog"{% if nav == "quick" %} aria-current="page"{% endif %}><span class="kh-fab__btn" aria-hidden="true">{% icon "plus" 30 %}</span><span class="kh-nav__lb">ثبت درخواست سریع</span></a>{% endif %}
   <a href="/chat/"{% if nav == "messages" %} aria-current="page"{% endif %}><span class="kh-nav__ic" aria-hidden="true">{% icon "chat" 24 %}</span><span class="kh-nav__lb">پیام‌ها</span></a>
   <a href="/me/"{% if nav == "me" %} aria-current="page"{% endif %}><span class="kh-nav__ic" aria-hidden="true">{% icon "user" 24 %}</span><span class="kh-nav__lb">پروفایل</span></a>
 </nav>

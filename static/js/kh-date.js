@@ -66,7 +66,7 @@
   }
 
   /* --- the calendar ---------------------------------------------------------------------------- */
-  var box = null, field = null, shown = null;
+  var box = null, field = null, shown = null, openedAt = 0;
   function build() {
     box = document.createElement("div");
     box.className = "kh-cal";
@@ -84,6 +84,13 @@
       '<button type="button" class="kh-btn kh-btn--ghost" data-clear>پاک کردن</button>' +
       '<button type="button" class="kh-btn kh-btn--ghost" data-close>بستن</button></div>';
     document.body.appendChild(box);
+    /* A phone sends mouse events ~300ms after the tap that opened the sheet; on a bottom sheet they
+       would land on whatever now sits under the finger (often the year list). Swallow them. */
+    ["mousedown", "click"].forEach(function (ev) {
+      box.addEventListener(ev, function (e) {
+        if (Date.now() - openedAt < 450) { e.preventDefault(); e.stopPropagation(); }
+      }, true);
+    });
     box.addEventListener("click", function (e) {
       var b = e.target.closest("button");
       if (b && b.closest(".kh-cal__pick")) return;
@@ -140,8 +147,11 @@
     box.classList.remove("kh-cal--sheet");
     var top = r.bottom + window.scrollY + 6, w = 320;
     var left = Math.min(Math.max(8, r.right + window.scrollX - w), window.scrollX + window.innerWidth - w - 8);
+    var h = box.offsetHeight || 390;
+    if (r.bottom + h + 12 > window.innerHeight && r.top - h - 12 > 0) top = r.top + window.scrollY - h - 6;  // no room below: open above
     box.style.top = top + "px";
     box.style.left = left + "px";
+    if (top + h > window.scrollY + window.innerHeight) box.scrollIntoView({ block: "nearest" });
   }
   function open(input) {
     if (!box) build();
@@ -149,6 +159,7 @@
     var v = parse(input.value) || today();
     shown = { y: v.y, m: v.m };
     draw();
+    if (box.hidden) openedAt = Date.now();
     box.hidden = false;
     place();
     input.setAttribute("aria-expanded", "true");
@@ -164,6 +175,7 @@
     if (input.dataset.khDateReady) return;
     input.dataset.khDateReady = "1";
     input.setAttribute("autocomplete", "off");
+    input.setAttribute("role", "combobox");
     input.setAttribute("aria-haspopup", "dialog");
     input.setAttribute("aria-expanded", "false");
     if (window.matchMedia("(pointer: coarse)").matches) input.setAttribute("inputmode", "none");  // phones: the calendar, not the keyboard

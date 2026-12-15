@@ -8,10 +8,10 @@
     <a class="kh-bell" href="/people/search/" aria-label="جستجوی افراد">{% icon "search" 22 %}</a>
     <a class="kh-bell" href="/notifications/" aria-label="اعلان‌ها{% if unread %}، {{ unread|fa_digits }} مورد جدید{% endif %}">{% icon "bell" 22 %}{% if unread %}<span class="kh-bell__count" aria-hidden="true">{{ unread|fa_digits }}</span>{% endif %}</a>
   </div>
-  <div class="kh-tiles" role="list">
-    <a class="kh-tile" role="listitem" href="#today"><span class="kh-tile__label">کارهای امروز</span><span class="kh-tile__num">{{ counts.today|fa_digits }}</span></a>
-    <a class="kh-tile{% if counts.late %} kh-tile--late{% endif %}" role="listitem" href="#late"><span class="kh-tile__label">دارای تأخیر</span><span class="kh-tile__num">{{ counts.late|fa_digits }}{% icon "clock" 18 %}</span></a>
-    <a class="kh-tile" role="listitem" href="#follow"><span class="kh-tile__label">قابل پیگیری</span><span class="kh-tile__num">{{ counts.follow|fa_digits }}</span></a>
+  <div class="kh-tiles">
+    <a class="kh-tile" href="#today"><span class="kh-tile__label">کارهای امروز</span><span class="kh-tile__num">{{ counts.today|fa_digits }}</span></a>
+    <a class="kh-tile{% if counts.late %} kh-tile--late{% endif %}" href="#late"><span class="kh-tile__label">دارای تأخیر</span><span class="kh-tile__num">{{ counts.late|fa_digits }}{% icon "clock" 18 %}</span></a>
+    <a class="kh-tile" href="#follow"><span class="kh-tile__label">قابل پیگیری</span><span class="kh-tile__num">{{ counts.follow|fa_digits }}</span></a>
   </div>
 </section>{% endblock %}
 {% block content %}

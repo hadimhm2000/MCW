@@ -3,7 +3,7 @@
 {% block header %}<header class="kh-sum-head">
   <div class="kh-grow"><h1 class="kh-sum-head__title">سلام، {{ request.person.full_name }}!</h1>
   <div class="kh-muted">{% if post_title %}{{ post_title }} · {% endif %}{% if shift_name %}{{ shift_name }} · {% endif %}{{ kh.today_date }}</div></div>
-  {% if can_request %}<a class="kh-btn kh-btn--ink kh-btn--pill kh-sum-head__new" href="/">{% icon "plus" 20 %}ثبت درخواست دیگر</a>{% endif %}
+  {% if can_request %}<a class="kh-btn kh-btn--ink kh-btn--pill kh-sum-head__new" href="{% url 'quick_request' %}" data-kh-quick aria-haspopup="dialog">{% icon "plus" 20 %}ثبت درخواست دیگر</a>{% endif %}
   <a class="kh-round" href="/people/search/" aria-label="جستجوی افراد">{% icon "search" 22 %}</a>
   <a class="kh-round" href="/notifications/" aria-label="اعلان‌ها{% if unread %}، {{ unread|fa_digits }} مورد جدید{% endif %}">{% icon "bell" 22 %}{% if unread %}<span class="kh-bell__count" aria-hidden="true">{{ unread|fa_digits }}</span>{% endif %}</a>
 </header>{% endblock %}
