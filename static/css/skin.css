@@ -437,3 +437,24 @@ label.kh-btn .kh-media__chosen { display: none; }
   .kh-note, .kh-toast { animation: none; }
 }
 @media (min-width: 1024px) { .kh-toasts { inset-block-end: 24px; inset-inline: auto 24px; } .kh-toast { inline-size: 380px; } }
+
+/* ================= guideline pass (web-design-guidelines / impeccable) ================= */
+html { -webkit-tap-highlight-color: transparent; }
+a, button, label, summary, [role="button"], input, select, textarea { touch-action: manipulation; }
+h1, h2, h3, .kh-section-title, .kh-login__brand p, .kh-qsheet__title { text-wrap: balance; }
+p, .kh-note__title, .kh-toast__text span { text-wrap: pretty; }
+.kh-qsheet, .kh-cal { overscroll-behavior: contain; }
+.kh-badge, .kh-note__meta, .kh-drop__meta, time { font-variant-numeric: tabular-nums; }
+:is(a, button, summary, .kh-btn):focus-visible { outline: 3px solid var(--kh-focus); outline-offset: 2px; }
+.kh-skip { position: fixed; inset-block-start: 8px; inset-inline-start: 8px; z-index: 100; padding: 10px 16px; border-radius: 12px;
+  background: var(--kh-ink); color: #fff; font-weight: 700; transform: translateY(-160%); transition: transform .2s var(--kh-ease); }
+.kh-skip:focus { transform: none; }
+main#main { scroll-margin-block-start: 16px; }
+/* quick buttons on phones: icon on top, label underneath, so labels keep 1-2 lines */
+@media (max-width: 719px) {
+  .kh-quick__btn { flex-direction: column; align-items: flex-start; justify-content: space-between; gap: 10px; min-block-size: 112px; line-height: 1.5; }
+}
+/* desktop: link tiles in 3-4 columns instead of two very wide rows */
+@media (min-width: 1024px) {
+  .kh-links { grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); }
+}

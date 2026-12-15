@@ -23,6 +23,7 @@
 <script src="{% static 'js/kh-upload.js' %}" defer></script>
 </head>
 <body hx-headers='{"X-CSRFToken": "{{ csrf_token }}"}'{% if request.login_session.is_kiosk %} data-kiosk-idle="{{ kh.kiosk_idle }}"{% endif %}>
+<a class="kh-skip" href="#main">رفتن به محتوای اصلی</a>
 <div class="kh-app">
   {% block header %}
   <header class="kh-header">
