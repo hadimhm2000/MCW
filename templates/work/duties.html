@@ -5,16 +5,20 @@
 
 <section class="kh-stack" aria-labelledby="h-duties">
   <h1 class="kh-section-title" id="h-duties">وظایف من{% if unseen %} <span class="kh-count">{{ unseen|fa_digits }}</span>{% endif %}</h1>
-  <p class="kh-muted">وظیفه یعنی مسئولیت دائمی پست شما. وظیفه تازه یا تغییرکرده را بخوانید و «دیدم» را بزنید.</p>
+  <p class="kh-muted">وظیفه تازه یا تغییرکرده را بخوانید و «دریافت شد» را بزنید؛ وقتی کار تمام شد «اتمام انجام کار» را بزنید.</p>
   {% for d in rows %}
-  <div class="kh-card{% if not d.seen %} kh-card--attention{% endif %}">
+  <div class="kh-card kh-stack{% if not d.seen or d.late %} kh-card--attention{% endif %}" id="duty-{{ d.pk }}">
     <div class="kh-task__top">
       <h2 class="kh-task__title">{{ d.title }}</h2>
-      {% if d.seen %}<span class="kh-badge kh-badge--ok">{% icon "check" 14 %}دیده شد</span>{% else %}<span class="kh-badge kh-badge--warn">{% icon "eye" 14 %}{% if d.version > 1 %}تغییر کرده{% else %}تازه{% endif %}</span>{% endif %}
+      {% if d.ack.done_at %}{% status_badge "ok" "انجام شد" %}{% elif d.late %}<span class="kh-badge kh-badge--late">{% icon "clock" 14 %}دارای تأخیر</span>{% elif d.seen %}{% status_badge "progress" "دریافت شد" %}{% else %}<span class="kh-badge kh-badge--warn">{% icon "eye" 14 %}{% if d.version > 1 %}تغییر کرده{% else %}تازه{% endif %}</span>{% endif %}
     </div>
     <div class="kh-muted">{{ d.position.title }} · {{ d.get_frequency_display }}{% if d.needs_approval %} · نیاز به تأیید دارد{% endif %}{% if d.person_id %} · فقط برای شما{% endif %} · نسخه {{ d.version|fa_digits }}</div>
+    {% if d.starts_on or d.due_on %}<div class="kh-row">{% if d.starts_on %}<span>{% icon "calendar" 16 %} شروع: {{ d.starts_on|jdate }}</span>{% endif %}{% if d.due_on %}<span>{% icon "clock" 16 %} مهلت اتمام: {{ d.due_on|jdate }}</span>{% endif %}</div>{% endif %}
     {% if d.description %}<p>{{ d.description|linebreaksbr }}</p>{% endif %}
-    {% if not d.seen %}<form method="post" action="/duties/{{ d.pk }}/ack/">{% csrf_token %}<button class="kh-btn kh-btn--primary kh-btn--main" type="submit">{% icon "check" 20 %}دیدم</button></form>{% endif %}
+    {% if d.note %}<div><strong>توضیحات تکمیلی:</strong><p>{{ d.note|linebreaksbr }}</p></div>{% endif %}
+    {% if not d.seen %}<form method="post" action="/duties/{{ d.pk }}/ack/">{% csrf_token %}<button class="kh-btn kh-btn--primary kh-btn--main" type="submit">{% icon "check" 20 %}دریافت شد</button></form>
+    {% elif not d.ack.done_at %}<form method="post" action="/duties/{{ d.pk }}/done/" class="kh-stack">{% csrf_token %}<label class="kh-label" for="done-{{ d.pk }}">توضیح (اختیاری)</label><textarea id="done-{{ d.pk }}" class="kh-input" name="note" rows="2" maxlength="2000"></textarea><button class="kh-btn kh-btn--success kh-btn--main" type="submit">{% icon "check" 20 %}اتمام انجام کار</button></form>
+    {% else %}<div class="kh-muted">دریافت: {{ d.ack.seen_at|jdatetime }} · اتمام: {{ d.ack.done_at|jdatetime }}{% if d.ack.done_note %} · {{ d.ack.done_note }}{% endif %}</div>{% endif %}
   </div>
   {% empty %}
   {% include "components/empty_state.html" with title="برای پست شما وظیفه‌ای ثبت نشده است" icon="tasks" %}

@@ -103,7 +103,7 @@ def _duties(person: Person) -> list[Item]:
             subtitle="وظیفه دائمی تازه یا تغییرکرده",
             url="/duties/",
             badge="warn",
-            badge_text="«دیدم» لازم است",
+            badge_text="«دریافت شد» لازم است",
         )
         for d in duties
         if (d.pk, d.version) not in acked

@@ -11,6 +11,9 @@
     <label class="kh-field"><span>توضیح</span><textarea name="description" rows="3" maxlength="2000">{% if request.POST %}{{ request.POST.description }}{% elif duty %}{{ duty.description }}{% endif %}</textarea></label>
     <label class="kh-field"><span>تناوب</span><select name="frequency">{% for value, label in frequencies %}<option value="{{ value }}"{% if duty and duty.frequency == value %} selected{% endif %}>{{ label }}</option>{% endfor %}</select></label>
     <label class="kh-field"><span>برای</span><select name="person"><option value="">همه افراد این پست</option>{% for p in people %}<option value="{{ p.pk }}"{% if duty and duty.person_id == p.pk %} selected{% endif %}>{{ p.full_name }}</option>{% endfor %}</select></label>
+    <label class="kh-field"><span>تاریخ شروع (اگر خالی بماند، از امروز)</span><input name="starts_on" data-kh-date placeholder="۱۴۰۵/۰۱/۱۵" value="{% if request.POST %}{{ request.POST.starts_on }}{% elif duty.starts_on %}{{ duty.starts_on|jdate_input }}{% endif %}"></label>
+    <label class="kh-field"><span>مهلت اتمام (اختیاری)</span><input name="due_on" data-kh-date placeholder="۱۴۰۵/۰۱/۱۵" value="{% if request.POST %}{{ request.POST.due_on }}{% elif duty.due_on %}{{ duty.due_on|jdate_input }}{% endif %}"></label>
+    <label class="kh-field"><span>توضیحات تکمیلی</span><textarea name="note" rows="3" maxlength="4000">{% if request.POST %}{{ request.POST.note }}{% elif duty %}{{ duty.note }}{% endif %}</textarea></label>
     <label class="kh-check"><input type="checkbox" name="needs_approval" value="1"{% if duty.needs_approval %} checked{% endif %}> نیاز به تأیید دارد</label>
     <button class="kh-btn kh-btn--primary kh-btn--main" type="submit">ذخیره</button>
   </form>

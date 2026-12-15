@@ -170,7 +170,15 @@ def submission_page(request: HttpRequest, sub_id: int) -> HttpResponse:
         return render(request, "forms/fill.html", {**_fill_context(person, sub, page), **base})
     if sub.submitter_id != person.pk:  # «هر مشاهده و دانلود ثبت می‌شود» (11.7)
         record_view(person, SUBMISSION_VIEW, sub.pk)
-    return render(request, "forms/submission.html", {**_read_context(person, sub), **base})
+    context = _read_context(person, sub)
+    step = context["my_step"]
+    if step is not None and step.mode != "seen" and step.seen_at is None:
+        # On an approval step, opening the form is «دیدم» (like a letter). A separate «دیدم» button
+        # next to «تأیید» was taken for the approval, and the form stayed «در انتظار» for its sender.
+        submissions.decide(person, step, StepDecision.SEEN)
+        with system_context():
+            step.refresh_from_db()
+    return render(request, "forms/submission.html", {**context, **base})
 
 
 @require_permission("form.fill")

@@ -40,3 +40,16 @@ def test_photo_answer_is_shown_as_a_picture(fw: dict[str, Any]) -> None:  # noqa
     assert rows[1]["file_id"] == record.pk
     preview = builder.render_rows(schema, {"pic": record.pk}, preview=True)
     assert "file_id" not in preview[1]
+
+
+def test_submitter_sees_the_approval(fw: dict[str, Any], login_as: Any) -> None:  # noqa: F811
+    w = fw
+    sub = send(w, filled(w))
+    step = SubmissionStep.objects.get(submission=sub)
+    assert login_as(w["sup"]).post(f"/forms/steps/{step.pk}/approve/").status_code == 302
+    worker = login_as(w["worker"])
+    page = worker.get(f"/forms/s/{sub.pk}/").content.decode()
+    assert "تأییدشده" in page and "در انتظار" not in page, page[
+        page.find("مسیر تأیید") : page.find("مسیر تأیید") + 1500
+    ]
+    assert "تأییدشده" in worker.get("/forms/mine/").content.decode()

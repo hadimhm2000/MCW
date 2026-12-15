@@ -12,6 +12,7 @@
 {% if my_step %}
 <section class="kh-card kh-stack" aria-label="تصمیم شما" x-data="{ stage: 'idle', reject: false, to: '', toLabel: '' }">
   <h2 class="kh-section-title">{% if my_step.mode == "seen" %}این فرم برای اطلاع شما فرستاده شده است{% else %}این فرم منتظر تصمیم شماست{% endif %}</h2>
+  {% if my_step.mode != "seen" %}<p class="kh-muted">فرستنده می‌بیند که فرم را دیده‌اید. تا «تأیید» یا «رد» را نزنید، فرم برای او «در حال بررسی» می‌ماند.</p>{% endif %}
   <div class="kh-row">
     {% if not my_step.seen_at or my_step.mode == "seen" %}<form method="post" action="{% url 'step_decide' my_step.pk 'seen' %}">{% csrf_token %}<button class="kh-btn kh-btn--secondary">{% icon "eye" 18 %}دیدم</button></form>{% endif %}
     {% if my_step.mode != "seen" %}

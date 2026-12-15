@@ -75,7 +75,8 @@ KINDS: dict[str, Kind] = {
         "سرپرست تحویل شیفت را تأیید کرد", NotificationLevel.NORMAL, "/handover/{ref_id}/"
     ),
     # duties and colleagues (sections 8.1, 8.3)
-    "duty.changed": Kind("وظایف شما تغییر کرد؛ لطفاً «دیدم» را بزنید", url="/duties/"),
+    "duty.changed": Kind("وظیفه تازه یا تغییرکرده دارید؛ لطفاً «دریافت شد» را بزنید", url="/duties/"),
+    "duty.done": Kind("یک وظیفه زیرمجموعه انجام شد", NotificationLevel.NORMAL, "/duties/team/"),
     "duty.unacknowledged": Kind("وظیفه‌ای در زیرمجموعه شما هنوز دیده نشده است", url="/duties/team/"),
     "colleague.request": Kind("درخواست تازه همکار منتظر تأیید شماست", url="/colleagues/approvals/"),
     "colleague.approved": Kind("همکار تازه به فهرست شما اضافه شد", NotificationLevel.NORMAL, "/colleagues/"),

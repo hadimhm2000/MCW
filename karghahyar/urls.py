@@ -31,6 +31,7 @@ urlpatterns = [
     path("dashboard/summary/", work_views.my_summary, name="my_summary"),
     path("duties/", duty_views.my_duties, name="my_duties"),
     path("duties/<int:duty_id>/ack/", duty_views.duty_ack, name="duty_ack"),
+    path("duties/<int:duty_id>/done/", duty_views.duty_done, name="duty_done"),
     path("duties/team/", duty_views.team_duties, name="team_duties"),
     path("duties/new/", duty_views.duty_edit, name="duty_new"),
     path("duties/<int:duty_id>/edit/", duty_views.duty_edit, name="duty_edit"),

@@ -262,6 +262,8 @@ def render_rows(
             elif field["type"] == "person" and str(value).isdigit():
                 shown = _person_names([int(value)]).get(int(value), "—")
             else:
+                if field["type"] == "number" and isinstance(value, float) and value.is_integer():
+                    value = int(value)  # «۲ روز», not «2.0 روز»
                 shown = f"{value} {field.get('unit', '')}".strip()
             row = {"field": field, "value": shown, "type_label": FIELD_TYPES.get(field["type"], "")}
             if field["type"] in MEDIA_TYPES and not preview and str(value or "").isdigit():
