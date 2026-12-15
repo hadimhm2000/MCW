@@ -109,3 +109,21 @@ def test_only_people_managers_make_links(make_person, login_as) -> None:
     assert client.get("/people/activation-links/").status_code in (403, 404)
     assert client.post("/people/activation-links/").status_code in (403, 404)
     assert not InviteLink.objects.exists()
+
+
+def test_signed_in_admin_opening_someone_elses_link_does_not_use_it(admin, make_person, login_as) -> None:
+    newcomer = make_person(phone="")
+    path = re.sub(r"^https?://[^/]+", "", _links(admin, login_as)[newcomer.employee_code])
+    client = login_as(admin)
+    page = client.get(path).content.decode()
+    assert "خروج و ادامه فعال‌سازی" in page and "برای حساب دیگری" not in page
+    client.post(path)  # even a POST as the admin must not burn the link
+    assert InviteLink.objects.get(target_id=str(newcomer.pk), revoked_at__isnull=True).used_at is None
+    out = client.post("/logout/", {"next": path})
+    assert out.status_code == 302 and out["Location"] == path
+    assert "شماره موبایل" in client.get(path).content.decode()
+
+
+def test_logout_never_redirects_outside_invite_links(admin, login_as) -> None:
+    out = login_as(admin).post("/logout/", {"next": "https://evil.example/"})
+    assert out["Location"] == "/login/"

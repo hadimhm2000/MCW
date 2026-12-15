@@ -15,7 +15,7 @@
     <button type="button" class="kh-tn__head d{{ node.css_depth }}{% if node.match %} is-match{% endif %}" aria-expanded="{% if searching or node.depth < 2 %}true{% else %}false{% endif %}" :aria-expanded="o.toString()" @click="o = !o">
       <span class="kh-tn__sign" aria-hidden="true" x-text="o ? '−' : '+'">{% if searching or node.depth < 2 %}−{% else %}+{% endif %}</span>
       <span>{{ node.title }}</span>
-      {% if not node.is_group %}{% if node.people %}<span class="kh-tn__people">{{ node.people|fa_digits }} نفر</span>{% else %}{% status_badge "neutral" "خالی" %}{% endif %}{% endif %}
+      {% if not node.is_group %}{% if node.people %}<span class="kh-tn__people">{{ node.people|fa_digits }} نفر{% if node.people <= 3 %}: {{ node.names|join:"، " }}{% endif %}</span>{% else %}{% status_badge "neutral" "خالی" %}{% endif %}{% endif %}
       {% if node.is_new %}{% status_badge "progress" "جدید" %}{% endif %}{% if not node.is_complete %}{% status_badge "warn" "ناقص" %}{% endif %}
       {% if node.depth >= 2 %}<span class="kh-tn__count">{{ node.leaf_count|fa_digits }} پست</span>{% endif %}
     </button>

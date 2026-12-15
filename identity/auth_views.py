@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import re
 from datetime import timedelta
 from typing import Any
 
@@ -201,7 +202,10 @@ def logout_view(request: HttpRequest) -> HttpResponse:
     with system_context():
         log_event("logout", actor=request.person, obj=request.person)  # type: ignore[attr-defined]
         end_session(request, "logout")
-    response = HttpResponseRedirect("/login/")
+    after = request.POST.get("next", "")
+    # only an invite link may follow a logout (no open redirect)
+    target = after if re.fullmatch(r"/i/[A-Za-z0-9_\-]{20,100}/", after) else "/login/"
+    response = HttpResponseRedirect(target)
     if kiosk:
         # Shared device: wipe everything the browser kept for this person (section 18).
         response["Clear-Site-Data"] = '"cache", "storage"'

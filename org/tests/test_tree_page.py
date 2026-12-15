@@ -148,3 +148,12 @@ def test_tree_export_import_round_trip(client, login_as, tile_tree):
     upload = io.BytesIO(xlsx)
     upload.name = "tree.xlsx"
     assert client.post("/org/import/", {"file": upload}).context["plan"].ok
+
+
+def test_branch_heads_show_their_names_on_tree_and_chart(client, login_as, tile_tree, make_person):
+    head = Position.objects.get(title="رئیس آزمایشگاه")  # has posts under it
+    assert Position.objects.filter(parent_position=head).exists()
+    PersonPosition.objects.create(person=make_person(first_name="سارا", last_name="محمدی"), position=head)
+    login_as(_viewer("executive"))
+    assert "۱ نفر: سارا محمدی" in client.get("/org/").content.decode()
+    assert "سارا محمدی" in client.get("/org/branches/").content.decode()
