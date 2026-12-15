@@ -2,7 +2,8 @@
 {% block title %}{{ card.full_name }}{% endblock %}
 {% block header_title %}{% if not is_me %}<form method="post" action="/chat/dm/{{ card.id }}/">{% csrf_token %}<button class="kh-btn kh-btn--secondary kh-btn--main kh-btn--block" type="submit">{% icon "chat" 20 %} پیام</button></form>{% endif %}
 {% if is_me %}پروفایل من{% else %}پروفایل{% endif %}{% endblock %}
-{% block content %}
+{% block content %}{% load access %}{% if request.path == "/me/" %}{% section_tabs "me" %}{% endif %}
+
 <section class="kh-card kh-stack" style="align-items:center;text-align:center">
   <span class="kh-avatar kh-avatar--lg" aria-hidden="true">{% if card.photo_file_id %}<img src="{% url 'file_download' card.photo_file_id %}" alt="">{% else %}{{ card.initials }}{% endif %}</span>
   <h1 class="kh-section-title" style="justify-content:center">{{ card.full_name }}</h1>

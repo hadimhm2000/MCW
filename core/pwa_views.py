@@ -70,38 +70,3 @@ def styleguide(request: HttpRequest) -> HttpResponse:
     return render(
         request, "core/styleguide.html", {"demo_person": {"initials": "رم", "full_name": "رضا محمدی"}}
     )
-
-
-# (permission or None, url name, icon, label). Shown only if the person may use it.
-HOME_LINKS: tuple[tuple[str | None, str, str, str], ...] = (
-    ("org.view", "org_tree", "tree", "درخت سازمانی"),
-    ("people.view", "people_search", "search", "جستجوی همکاران"),
-    (None, "profile_me", "user", "پروفایل من"),
-    (None, "my_duties", "tasks", "وظایف من"),
-    (None, "todo_list", "check", "کارهای من (یادداشت شخصی)"),
-    (None, "colleagues", "users", "همکاران من"),
-    ("duty.assign", "team_duties", "users", "وظایف زیرمجموعه"),
-    (None, "notifications", "bell", "اعلان‌ها"),
-    ("message.send", "chat_home", "chat", "پیام‌ها"),
-    (None, "announcements", "megaphone", "اعلان عمومی"),
-    (None, "collab_list", "users", "کار مشترک"),
-    (None, "my_forms", "file-text", "فرم‌های من"),
-    (None, "letters_inbox", "mail", "نامه‌ها"),
-    (None, "archive", "search", "بایگانی فرم‌ها"),
-    (None, "reports_index", "file-text", "گزارش‌ها"),
-    (None, "my_history", "clock", "سابقه من"),
-    ("shift.handover", "my_handover", "repeat", "تحویل شیفت من"),
-    ("shift.handover", "handover_received", "repeat", "تحویل دریافتی"),
-    ("shift.handover.approve", "handover_review", "check", "بازبینی تحویل شیفت"),
-    (None, "my_delays", "clock", "سابقه تأخیرهای من"),
-    ("settings.manage", "shift_admin", "calendar", "شیفت‌ها"),
-    (None, "security_settings", "lock", "تنظیمات امنیتی من"),
-    ("settings.manage", "factory_settings", "settings", "تنظیمات کارخانه"),
-    ("settings.manage", "request_types", "file-text", "انواع درخواست"),
-    ("forms.build", "form_admin_list", "file-text", "کتابخانه فرم"),
-    ("letterhead.manage", "letterhead_list", "file-text", "سربرگ‌ها"),
-    ("org.edit", "home_buttons", "home", "دکمه‌های صفحه اصلی"),
-    ("people.import", "people_import", "upload", "ورود افراد"),
-    ("people.manage", "activation_links", "users", "لینک‌های فعال‌سازی"),
-    ("bulk.assign", "bulk_assign", "tasks", "تخصیص گروهی"),
-)

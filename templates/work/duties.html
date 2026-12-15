@@ -1,7 +1,8 @@
 {% extends "base.html" %}{% load fa %}
 {% block title %}وظایف من{% endblock %}
 {% block header %}{% include "work/_header.html" %}{% endblock %}
-{% block content %}
+{% block content %}{% load access %}{% section_tabs "duties" %}
+
 <section class="kh-stack" aria-labelledby="h-duties">
   <h1 class="kh-section-title" id="h-duties">وظایف من{% if unseen %} <span class="kh-count">{{ unseen|fa_digits }}</span>{% endif %}</h1>
   <p class="kh-muted">وظیفه یعنی مسئولیت دائمی پست شما. وظیفه تازه یا تغییرکرده را بخوانید و «دیدم» را بزنید.</p>

@@ -1,7 +1,8 @@
 {% extends "base.html" %}{% load fa %}
 {% block title %}وظایف زیرمجموعه{% endblock %}
 {% block header %}{% include "work/_header.html" %}{% endblock %}
-{% block content %}
+{% block content %}{% load access %}{% section_tabs "duties" %}
+
 <section class="kh-stack" aria-labelledby="h-miss">
   <h1 class="kh-section-title" id="h-miss">وظایف بدون «دیدم»{% if missing %} <span class="kh-count">{{ missing|length|fa_digits }}</span>{% endif %}</h1>
   {% for m in missing %}

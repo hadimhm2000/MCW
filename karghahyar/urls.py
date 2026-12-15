@@ -2,7 +2,15 @@
 
 from django.urls import include, path
 
-from core import admin_views, file_views, notification_views, offline_views, pwa_views, setup_views
+from core import (
+    admin_views,
+    file_views,
+    menu_views,
+    notification_views,
+    offline_views,
+    pwa_views,
+    setup_views,
+)
 from core import views as core_views
 from forms import admin_views as form_admin
 from forms import builder_views as form_builder
@@ -42,6 +50,7 @@ urlpatterns = [
     path("offline/", pwa_views.offline, name="offline"),
     path("dev/styleguide/", pwa_views.styleguide, name="styleguide"),
     path("setup/", setup_views.wizard, name="setup"),
+    path("admin/", menu_views.admin_hub, name="admin_hub"),
     path("admin/settings/", admin_views.factory_settings, name="factory_settings"),
     path("admin/settings/logo/", admin_views.upload_logo, name="factory_logo"),
     path("admin/holidays/", admin_views.holidays, name="holidays"),

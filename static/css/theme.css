@@ -582,3 +582,8 @@ input.kh-date-input { cursor: pointer; padding-inline-end: 44px; background-imag
 .kh-cal__day:focus-visible, .kh-cal__nav:focus-visible { outline: 3px solid #1D4ED8; outline-offset: 1px; }
 .kh-cal__foot { display: flex; gap: 8px; margin-block-start: 12px; }
 .kh-cal__foot .kh-btn { flex: 1; min-block-size: 44px; padding-inline: 8px; white-space: nowrap; }
+.kh-links__head { margin: 6px 0 0; font-size: .875rem; font-weight: 700; color: var(--kh-muted-on-bg); }
+/* Tabs of a merged home button: pills on top of the page. */
+.kh-tabs--section { gap: 8px; border: 0; padding-block: 2px; }
+.kh-tabs--section a { min-block-size: 48px; padding-inline: 16px; border: 0; border-radius: 999px; background: var(--kh-card); box-shadow: var(--kh-shadow); font-weight: 600; }
+.kh-tabs--section a[aria-current="page"] { background: #0F172A; color: #FFFFFF; }

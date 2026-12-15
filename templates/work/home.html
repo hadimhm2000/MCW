@@ -23,10 +23,11 @@
   {% for r in requests %}{% include "work/_request_row.html" %}{% empty %}<p class="kh-muted kh-empty-row">درخواست بازی ندارید.</p>{% endfor %}
   <a class="kh-btn kh-btn--ghost" href="{% url 'my_requests' %}">همه درخواست‌های من</a>
 </section>
-{% if links %}
+{% if link_groups %}
 <section class="kh-stack" aria-labelledby="h-links">
   <h2 class="kh-section-title" id="h-links">دسترسی سریع</h2>
-  <div class="kh-grid-2 kh-links">{% for link in links %}<a class="kh-btn kh-btn--secondary" href="{{ link.href }}">{% icon link.icon 22 %}<span>{{ link.label }}</span></a>{% endfor %}</div>
+  {% for heading, links in link_groups %}<h3 class="kh-links__head">{{ heading }}</h3>
+  <div class="kh-grid-2 kh-links">{% for link in links %}<a class="kh-btn kh-btn--secondary" href="{{ link.href }}">{% icon link.icon 22 %}<span>{{ link.label }}</span></a>{% endfor %}</div>{% endfor %}
 </section>
 {% endif %}
 {% endblock %}
