@@ -7,6 +7,7 @@ from typing import Any
 from django.contrib import messages as flash
 from django.http import HttpRequest, HttpResponse
 from django.shortcuts import redirect, render
+from django.urls import reverse
 from django.views.decorators.http import require_GET, require_POST
 
 from core.files import FileRejectedError, store_upload
@@ -115,8 +116,7 @@ def compose(request: HttpRequest, letter_id: int | None = None) -> HttpResponse:
             else:
                 draft = _draft_from_post(request)
             letter = services.save_draft(person, draft, letter=letter)
-            upload = request.FILES.get("attachment")
-            if upload is not None:
+            for upload in request.FILES.getlist("attachment"):
                 record = store_upload(
                     owner=person,
                     data=upload.read(),
@@ -125,11 +125,16 @@ def compose(request: HttpRequest, letter_id: int | None = None) -> HttpResponse:
                     original_name=upload.name or "",
                 )
                 services.add_file(person, letter, record.pk)
+            if request.POST.get("then") == "sign":
+                # «امضا و ارسال» saves the text and the chosen files first, then opens the signature
+                return redirect(reverse("letter_edit", args=[letter.pk]) + "?sign=1")
             flash.success(request, "پیش‌نویس ذخیره شد.")
             return redirect("letter_edit", letter_id=letter.pk)
         except (services.LetterError, FileRejectedError) as exc:
             flash.error(request, str(exc))
-    return render(request, "letters/compose.html", _compose_context(person, letter))
+    context = _compose_context(person, letter)
+    context["open_sign"] = letter is not None and request.GET.get("sign") == "1"
+    return render(request, "letters/compose.html", context)
 
 
 @require_permission("letter.send")

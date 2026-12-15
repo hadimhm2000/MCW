@@ -159,6 +159,15 @@ def jdate(value: date | datetime | None) -> str:
 
 
 @register.filter
+def jdate_input(value: date | datetime | None) -> str:
+    """'۱۴۰۵/۰۹/۲۴': the value of a date field, which the date picker and the server can read."""
+    if value is None:
+        return ""
+    j = to_jalali(value)
+    return to_fa_digits(f"{j.year:04d}/{j.month:02d}/{j.day:02d}")
+
+
+@register.filter
 def jtime(value: datetime | None) -> str:
     return format_jtime(value)
 

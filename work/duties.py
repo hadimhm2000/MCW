@@ -9,21 +9,33 @@ the follow-up engine, kind `duty_ack`).
 from __future__ import annotations
 
 from dataclasses import dataclass
-from datetime import datetime
+from datetime import date, datetime
 
 from django.db import transaction
 from django.db.models import Q
+from django.utils import timezone
 
 from core.activity import log_event, snapshot
 from core.models import ActivityEvent, RecordStatus
-from core.notifications import notify_many
+from core.notifications import notify, notify_many
 from core.rls import system_context
 from identity.models import Person
 from org.access import acting_positions, can
 from org.models import DutyAck, DutyFrequency, Position, PositionDuty, PositionPath
 from work import routing
 
-FIELDS = ["title", "description", "frequency", "needs_approval", "person_id", "status", "version"]
+FIELDS = [
+    "title",
+    "description",
+    "frequency",
+    "needs_approval",
+    "person_id",
+    "starts_on",
+    "due_on",
+    "note",
+    "status",
+    "version",
+]
 
 
 class DutyError(ValueError):
@@ -59,7 +71,7 @@ def needs_ack(person: Person, duty: PositionDuty) -> bool:
 
 
 def acknowledge(person: Person, duty: PositionDuty) -> bool:
-    """«دیدم» for the current version. Idempotent; returns True when it was new."""
+    """«دریافت شد» (formerly «دیدم») for the current version. Idempotent; True when it was new."""
     if duty.pk not in {d.pk for d in my_duties(person)}:
         raise DutyError("این وظیفه برای شما نیست.")
     with transaction.atomic():
@@ -67,6 +79,40 @@ def acknowledge(person: Person, duty: PositionDuty) -> bool:
         if created:
             log_event("duty.acknowledged", actor=person, obj=duty, after={"version": duty.version})
     return created
+
+
+def finish(person: Person, duty: PositionDuty, note: str = "") -> DutyAck:
+    """«اتمام انجام کار»: only after «دریافت شد» of the same version. Idempotent."""
+    if duty.pk not in {d.pk for d in my_duties(person)}:
+        raise DutyError("این وظیفه برای شما نیست.")
+    with transaction.atomic():
+        ack = (
+            DutyAck.objects.select_for_update().filter(duty=duty, person=person, version=duty.version).first()
+        )
+        if ack is None:
+            raise DutyError("اول «دریافت شد» را بزنید.")
+        if ack.done_at is None:
+            ack.done_at = timezone.now()
+            ack.done_note = note.strip()[:2000]
+            ack.save(update_fields=["done_at", "done_note"])
+            log_event("duty.done", actor=person, obj=duty, after={"version": duty.version})
+            if duty.set_by_id:
+                with system_context():
+                    setter = Person.objects.filter(pk=duty.set_by_id).first()
+                if setter is not None:
+                    notify(setter, "duty.done", ref=duty)
+    return ack
+
+
+def is_late(duty: PositionDuty, ack: DutyAck | None) -> bool:
+    done = ack.done_at if ack else None
+    return duty.due_on is not None and done is None and timezone.localdate() > duty.due_on
+
+
+def holder_status(duty: PositionDuty) -> list[tuple[Person, DutyAck | None]]:
+    """For the supervisor: every holder of the duty with their «دریافت شد» / «اتمام» row."""
+    acks = {a.person_id: a for a in DutyAck.objects.filter(duty=duty, version=duty.version)}
+    return [(p, acks.get(p.pk)) for p in holders(duty)]
 
 
 # --- supervisor: branch limits --------------------------------------------------------------------
@@ -97,11 +143,19 @@ class DutyData:
     frequency: str = DutyFrequency.NONE
     needs_approval: bool = False
     person: Person | None = None
+    starts_on: date | None = None  # empty = the day it is sent
+    due_on: date | None = None
+    note: str = ""
 
 
 def _clean(position: Position, data: DutyData) -> DutyData:
     data.title = data.title.strip()[:200]
     data.description = data.description.strip()[:2000]
+    data.note = data.note.strip()[:4000]
+    if data.starts_on is None:
+        data.starts_on = timezone.localdate()
+    if data.due_on is not None and data.due_on < data.starts_on:
+        raise DutyError("مهلت اتمام نمی‌تواند پیش از تاریخ شروع باشد.")
     if not data.title:
         raise DutyError("عنوان وظیفه را بنویسید.")
     if data.frequency not in DutyFrequency.values:
@@ -129,6 +183,9 @@ def save_duty(
                 description=data.description,
                 frequency=data.frequency,
                 needs_approval=data.needs_approval,
+                starts_on=data.starts_on,
+                due_on=data.due_on,
+                note=data.note,
                 set_by=actor,
             )
             log_event("duty.created", actor=actor, obj=duty, after=snapshot(duty, FIELDS))
@@ -141,6 +198,9 @@ def save_duty(
                 or duty.frequency != data.frequency
                 or duty.needs_approval != data.needs_approval
                 or duty.person_id != (data.person.pk if data.person else None)
+                or duty.due_on != data.due_on
+                or duty.note != data.note
+                or (duty.starts_on != data.starts_on and data.starts_on != timezone.localdate())
             )
             if not changed:
                 return duty
@@ -150,6 +210,9 @@ def save_duty(
                 data.needs_approval,
                 data.person,
             )
+            if duty.starts_on is None or data.starts_on != timezone.localdate():
+                duty.starts_on = data.starts_on  # an empty start keeps the first sending day
+            duty.due_on, duty.note = data.due_on, data.note
             duty.version += 1
             duty.set_by = actor
             duty.save()

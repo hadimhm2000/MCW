@@ -181,6 +181,9 @@ class PositionDuty(SoftDeleteModel):
     description = models.TextField(blank=True)
     frequency = models.CharField(max_length=16, choices=DutyFrequency.choices, default=DutyFrequency.NONE)
     needs_approval = models.BooleanField(default=False)
+    starts_on = models.DateField(null=True, blank=True, help_text="Empty in the form = the day it was sent.")
+    due_on = models.DateField(null=True, blank=True, help_text="Deadline to finish (optional).")
+    note = models.TextField(blank=True, help_text="Extra details (توضیحات تکمیلی).")
     version = models.PositiveIntegerField(default=1)
     set_by = models.ForeignKey(
         "identity.Person", null=True, blank=True, on_delete=models.PROTECT, related_name="+"
@@ -199,7 +202,9 @@ class DutyAck(models.Model):
     duty = models.ForeignKey(PositionDuty, on_delete=models.PROTECT, related_name="acks")
     person = models.ForeignKey("identity.Person", on_delete=models.PROTECT, related_name="+")
     version = models.PositiveIntegerField()
-    seen_at = models.DateTimeField(default=timezone.now)
+    seen_at = models.DateTimeField(default=timezone.now)  # «دریافت شد»
+    done_at = models.DateTimeField(null=True, blank=True)  # «اتمام انجام کار»
+    done_note = models.TextField(blank=True)
 
     class Meta:
         db_table = "duty_acks"

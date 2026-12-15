@@ -13,8 +13,8 @@ from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
 
 from core.jalali import parse_user_date
+from core.menu import preview_labels
 from core.permissions import require_permission
-from core.pwa_views import HOME_LINKS
 from core.rls import system_context
 from core.text import search_key
 from identity.models import Person
@@ -55,7 +55,7 @@ def _home_preview(template: PermissionTemplate | None) -> list[str]:
     if template is None:
         return []
     perms = roles.template_permissions(template)
-    return [label for perm, _name, _icon, label in HOME_LINKS if perm is None or perm in perms]
+    return preview_labels(set(perms))
 
 
 # --- edit role -------------------------------------------------------------------------------

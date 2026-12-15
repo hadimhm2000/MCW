@@ -1,0 +1,9 @@
+{% extends "base.html" %}{% load fa %}
+{% block title %}مدیریت سامانه · کارگاه‌یار{% endblock %}
+{% block header_title %}مدیریت سامانه{% endblock %}
+{% block content %}
+{% for heading, links in groups %}<section class="kh-stack" aria-label="{{ heading }}">
+  <h2 class="kh-links__head">{{ heading }}</h2>
+  <div class="kh-grid-2 kh-links">{% for link in links %}<a class="kh-btn kh-btn--secondary" href="{{ link.href }}">{% icon link.icon 22 %}<span>{{ link.label }}</span></a>{% endfor %}</div>
+</section>{% endfor %}
+{% endblock %}

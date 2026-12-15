@@ -204,8 +204,8 @@ def test_direct_upstream_seen_approve_and_reject(fw, login_as) -> None:
     step = SubmissionStep.objects.get(submission=sub)
     client = login_as(w["sup"])
     page = client.get(f"/forms/s/{sub.pk}/").content.decode()
-    assert "دیدم" in page and "تأیید" in page and "رد با توضیح" in page
-    client.post(f"/forms/steps/{step.pk}/seen/")
+    # opening an approval step records «دیدم»; only «تأیید» and «رد» stay as buttons
+    assert "تأیید" in page and "رد با توضیح" in page and f"steps/{step.pk}/seen/" not in page
     step.refresh_from_db()
     assert step.seen_at and step.decision == StepDecision.PENDING
     assert Notification.objects.filter(person=w["worker"], kind="form.seen").exists()

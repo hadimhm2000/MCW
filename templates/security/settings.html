@@ -1,7 +1,8 @@
 {% extends "base.html" %}{% load fa %}
 {% block title %}تنظیمات امنیتی من{% endblock %}
 {% block header_title %}تنظیمات امنیتی من{% endblock %}
-{% block content %}
+{% block content %}{% load access %}{% section_tabs "me" %}
+
 <div class="kh-row">
   <a class="kh-btn kh-btn--secondary" href="{% url 'sessions' %}">دستگاه‌ها و نشست‌ها</a>
   <a class="kh-btn kh-btn--secondary" href="{% url 'recent_logins' %}">ورودهای اخیر من</a>

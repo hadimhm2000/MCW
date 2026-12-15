@@ -6,6 +6,8 @@ from collections.abc import Iterable
 from datetime import datetime
 from typing import Any
 
+from core.rls import system_context
+
 
 def _deadline_items(now: datetime) -> Iterable[Any]:
     from letters.models import LetterRecipient, LetterStatus, RecipientKind
@@ -65,14 +67,23 @@ def letters_feed(person: Any) -> Any:
 
 
 def _printable(person: Any, letter_id: int) -> Any:
-    from forms.hooks import _image_uri
-    from forms.printing import Printable
     from letters import services
     from letters.models import LetterStatus
 
     letter = services.get(person, letter_id)
     if letter is None or letter.status != LetterStatus.SENT:
         return None
+    # The reader may see the letter; its signature, sender and sender's post are read as the system
+    # (RLS hides another person's signature row, which made the letter page fail for recipients).
+    with system_context():
+        return _build_printable(letter)
+
+
+def _build_printable(letter: Any) -> Any:
+    from forms.hooks import _image_uri
+    from forms.printing import Printable
+    from letters import services
+
     rows = services.recipients_view(letter)
     to = "، ".join(r["name"] for r in rows if r["row"].kind == "to")
     cc = "، ".join(r["name"] for r in rows if r["row"].kind == "cc")

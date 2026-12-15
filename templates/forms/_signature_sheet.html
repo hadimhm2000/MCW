@@ -3,7 +3,7 @@
   <form class="kh-modal kh-sheet" method="post" action="{{ post_url|default:'' }}{% if not post_url %}{% url 'submission_sign' action %}{% endif %}" x-data="khSignSheet()" @submit="fill($event)" role="dialog" aria-modal="true" aria-labelledby="kh-sign-title">{% csrf_token %}
     <input type="hidden" name="recipient" :value="to"><input type="hidden" name="page" value="{{ page|default:1 }}"><input type="hidden" name="signature" x-ref="data">{% if extra_body %}<input type="hidden" name="body" :value="replyBody">{% endif %}
     <div class="kh-sheet__grip" aria-hidden="true"></div>
-    <div class="kh-sheet__head"><span class="kh-sheet__icon" aria-hidden="true">{% icon "pencil" 24 %}</span><div><div id="kh-sign-title" class="kh-sheet__title">امضا کنید</div><div class="kh-sheet__sub">{{ sheet_title|default:form.title }}</div></div></div>
+    <div class="kh-sheet__head"><span class="kh-sheet__icon" aria-hidden="true">{% icon "pencil" 24 %}</span><div><div id="kh-sign-title" class="kh-sheet__title">امضا کنید</div><div class="kh-sheet__sub">{% firstof sheet_title form.title %}</div></div></div>
     <div class="kh-signbox"><canvas x-ref="pad" aria-label="کادر امضا"></canvas><button type="button" class="kh-signbox__clear" @click="clear()">{% icon "undo" 18 %}پاک کردن</button></div>
     <div class="kh-sheet__hint">در موبایل با انگشت و در کامپیوتر با ماوس امضا کنید.</div>
     <p class="kh-sheet__err" x-show="err" x-text="err" role="alert"></p>

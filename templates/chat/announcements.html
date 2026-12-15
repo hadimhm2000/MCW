@@ -1,7 +1,8 @@
 {% extends "base.html" %}{% load fa %}
 {% block title %}اعلان عمومی · کارگاه‌یار{% endblock %}
 {% block header_title %}اعلان عمومی{% endblock %}
-{% block content %}
+{% block content %}{% load access %}{% section_tabs "alerts" %}
+
 {% if can_grant %}<a class="kh-btn kh-btn--secondary" href="{% url 'announcement_posters' %}">{% icon "users" 18 %}اجازه ارسال اعلان</a>{% endif %}
 {% if can_post %}
 <details class="kh-card">

@@ -21,6 +21,7 @@ from django.db.models import Max
 from django.utils import timezone
 
 from core.activity import log_event
+from core.rls import system_context
 from forms.library import FormError, _need_builder, refresh_search
 from forms.models import Form, FormFlow, FormStatus, FormVersion
 from identity.models import Person
@@ -256,7 +257,26 @@ def render_rows(
                 shown = value
             elif value in (None, ""):
                 shown = "—"
+            elif field["type"] in MEDIA_TYPES and str(value).isdigit():
+                shown = "پیوست"
+            elif field["type"] == "person" and str(value).isdigit():
+                shown = _person_names([int(value)]).get(int(value), "—")
             else:
+                if field["type"] == "number" and isinstance(value, float) and value.is_integer():
+                    value = int(value)  # «۲ روز», not «2.0 روز»
                 shown = f"{value} {field.get('unit', '')}".strip()
-            rows.append({"field": field, "value": shown, "type_label": FIELD_TYPES.get(field["type"], "")})
+            row = {"field": field, "value": shown, "type_label": FIELD_TYPES.get(field["type"], "")}
+            if field["type"] in MEDIA_TYPES and not preview and str(value or "").isdigit():
+                row["file_id"] = int(str(value))  # shown as a picture / player / link, not as its number
+            rows.append(row)
     return rows
+
+
+MEDIA_TYPES = {"photo", "video", "voice", "signature", "file"}
+
+
+def _person_names(ids: list[int]) -> dict[int, str]:
+    """Names of picked people. Persons RLS may hide them from the reader, so read as the system
+    (a name only, like the chat directory)."""
+    with system_context():
+        return {p.pk: p.full_name for p in Person.objects.filter(pk__in=ids)}

@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from typing import Any
+
 import pytest
 
 from core.models import Notification
@@ -212,3 +214,61 @@ def test_colleague_pages(login_as, world):
     m.post(f"/colleagues/{row.pk}/decide/", {"decision": "approve"})
     row.refresh_from_db()
     assert row.status == "approved"
+
+
+def test_new_duty_page_opens_and_saves(world: Any, login_as: Any) -> None:
+    from org.models import PermissionTemplate
+
+    w = world
+    pos = w["head_a"]
+    pos.template = PermissionTemplate.objects.get(code="supervisor")
+    pos.save()
+    from org.access import clear_cache
+
+    clear_cache(w["sup"])
+    client = login_as(w["sup"])
+    page = client.get(f"/duties/new/?position={w['worker_a'].pk}")
+    assert page.status_code == 200
+    done = client.post(
+        "/duties/new/", {"position": w["worker_a"].pk, "title": "بازدید روزانه", "frequency": "daily"}
+    )
+    assert done.status_code == 302
+
+
+def test_duty_for_a_person_with_dates_received_then_finished(world: Any, login_as: Any) -> None:
+    from datetime import timedelta
+
+    from django.utils import timezone
+
+    today = timezone.localdate()
+    duty = _duty(world, person=world["worker"], due_on=today + timedelta(days=3), note="با دستکش ایمنی")
+    assert duty.starts_on == today  # empty start = the day it is sent
+    with pytest.raises(duties.DutyError, match="دریافت شد"):
+        duties.finish(world["worker"], duty)  # «اتمام» only after «دریافت شد»
+    client = login_as(world["worker"])
+    page = client.get("/duties/").content.decode()
+    assert "دریافت شد" in page and "توضیحات تکمیلی" in page and "مهلت اتمام" in page
+    client.post(f"/duties/{duty.pk}/ack/")
+    assert "اتمام انجام کار" in client.get("/duties/").content.decode()
+    client.post(f"/duties/{duty.pk}/done/", {"note": "انجام شد"})
+    ack = DutyAck.objects.get(duty=duty, person=world["worker"])
+    assert ack.done_at is not None and ack.done_note == "انجام شد"
+    assert Notification.objects.filter(person=world["sup"], kind="duty.done").exists()
+    duties.finish(world["worker"], duty)  # idempotent
+    with pytest.raises(duties.DutyError):
+        _duty(world, title="بد", due_on=today - timedelta(days=1))  # deadline before start
+
+
+def test_late_duty_is_marked(world: Any) -> None:
+    from datetime import timedelta
+
+    from django.utils import timezone
+
+    today = timezone.localdate()
+    duty = _duty(
+        world, person=world["worker"], starts_on=today - timedelta(days=5), due_on=today - timedelta(days=1)
+    )
+    assert duties.is_late(duty, None)
+    duties.acknowledge(world["worker"], duty)
+    rows = duties.holder_status(duty)
+    assert rows[0][0] == world["worker"] and rows[0][1] is not None

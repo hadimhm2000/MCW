@@ -12,14 +12,14 @@ from typing import Any
 from django.contrib import messages
 from django.http import Http404, HttpRequest, HttpResponse
 from django.shortcuts import get_object_or_404, redirect, render
-from django.urls import NoReverseMatch, reverse
+from django.urls import reverse
 from django.views.decorators.http import require_GET
 
+from core import menu
 from core.files import FileRejectedError, store_upload
 from core.models import FileKind
 from core.notifications import unread_count
 from core.permissions import require_login, require_permission
-from core.pwa_views import HOME_LINKS
 from identity.linked import attach_people, post_titles
 from org.access import can
 from work import flow, routing
@@ -101,18 +101,6 @@ def my_requests(person: Any, limit: int = 5) -> list[Request]:
     return list(rows)
 
 
-def _links(person: Any) -> list[dict[str, str]]:
-    links = []
-    for perm, name, icon_name, label in HOME_LINKS:
-        if perm and not can(person, perm):
-            continue
-        try:
-            links.append({"href": reverse(name), "icon": icon_name, "label": label})
-        except NoReverseMatch:
-            continue
-    return links
-
-
 @require_login
 @require_GET
 def home(request: HttpRequest) -> HttpResponse:
@@ -126,7 +114,7 @@ def home(request: HttpRequest) -> HttpResponse:
         "requests": my_requests(person),
         "status_badge": STATUS_BADGE,
         "pending_count": len(flow.pending_approvals(person)),
-        "links": _links(person),
+        "link_groups": menu.home_groups(person),
     }
     return render(request, "work/home.html", context)
 
