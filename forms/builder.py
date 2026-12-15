@@ -8,7 +8,9 @@ so submissions made on an older version always render with the schema they were 
 Schema (jsonb):
     {"steps": [{"title": str, "fields": [field, ...]}, ...]}     one step = one page
     field = {"key", "type", "label", "required", "help"?, "unit"?, "options"?, "columns"?,
-             "show_if"?: {"field": key, "value": str}}
+             "show_if"?: {"field": key, "value": str},
+             "min_today"?: true                      (date: only today or later can be picked)
+             "days_between"?: [from_key, to_key]}    (number: day count of two earlier date fields)
 """
 
 from __future__ import annotations
@@ -75,6 +77,14 @@ def _clean_field(raw: Any, n: int, seen: dict[str, str]) -> dict[str, Any]:
         field["help"] = _text(raw.get("help"), 300)
     if ftype == "number" and _text(raw.get("unit"), 30):
         field["unit"] = _text(raw.get("unit"), 30)
+    if ftype == "date" and raw.get("min_today"):
+        field["min_today"] = True
+    between = raw.get("days_between")
+    if ftype == "number" and isinstance(between, list | tuple) and any(between):
+        keys = [str(k or "") for k in between][:2]
+        if len(keys) != 2 or any(seen.get(k) != "date" for k in keys) or keys[0] == keys[1]:
+            raise FormError(f"برای محاسبه خودکار «{label}» دو فیلد تاریخ پیش از آن را انتخاب کنید.")
+        field["days_between"] = keys
     if ftype in ("choice", "multichoice"):
         options = [_text(o, 100) for o in (raw.get("options") or [])]
         options = list(dict.fromkeys(o for o in options if o))

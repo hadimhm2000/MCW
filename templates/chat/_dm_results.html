@@ -1,0 +1,2 @@
+{% load fa %}{% for c in results %}<a class="kh-chat__item kh-chat__dm-hit" href="{% url 'chat_dm' c.id %}">{% include "components/avatar.html" with person=c small=1 %}<span class="kh-chat__item-name">{{ c.full_name }}<span class="kh-chat__muted">{% for p in c.posts %} · {{ p.title }}{% endfor %}</span></span>{% icon "chat" 16 %}</a>
+{% empty %}{% if query %}<p class="kh-chat__muted kh-chat__pad">کسی پیدا نشد.</p>{% endif %}{% endfor %}

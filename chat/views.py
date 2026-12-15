@@ -59,7 +59,7 @@ def _context(person: Person, room: services.Room | None, request: HttpRequest) -
     from chat.uploads import files_of
 
     files = files_of(ids)
-    replies = services.reply_stats(ids)
+    quotes = services.quotes_of(rows)
     lines: dict[int, str] = {}
     for m in rows:
         if m.sender_id not in lines:
@@ -67,7 +67,7 @@ def _context(person: Person, room: services.Room | None, request: HttpRequest) -
         m.sender_line = lines[m.sender_id]  # type: ignore[attr-defined]
         m.reaction_list = reactions.get(m.pk, [])  # type: ignore[attr-defined]
         m.file_list = files.get(m.pk, [])  # type: ignore[attr-defined]
-        m.reply_info = replies.get(m.pk)  # type: ignore[attr-defined]
+        m.quote = quotes.get(m.pk)  # type: ignore[attr-defined]
     thread_root: Any = None
     thread_rows: list[Any] = []
     tid = _int(request.GET.get("thread"))
@@ -229,6 +229,18 @@ def chat_dm(request: HttpRequest, person_id: int) -> HttpResponse:
         flash.error(request, str(exc))
         return redirect("/chat/")
     return redirect(f"/chat/v{conv.pk}/")
+
+
+@require_permission(PERM)
+@require_GET
+def chat_dm_search(request: HttpRequest) -> HttpResponse:
+    """«پیام جدید»: people found by name as the user types; a tap opens the two-person chat."""
+    from identity.people import search_people
+
+    query = request.GET.get("q", "").strip()
+    me = _person(request).pk
+    results = [c for c in search_people(query, limit=15) if c.id != me] if query else []
+    return render(request, "chat/_dm_results.html", {"results": results, "query": query})
 
 
 @require_permission(PERM)

@@ -79,14 +79,17 @@ def test_threads_reactions_pins(chat):
     root, _ = services.send(chat["worker"], chat["room"], "سؤال", uuid.uuid4())
     reply, _ = services.send(chat["worker2"], chat["room"], "پاسخ", uuid.uuid4(), parent_id=root.pk)
     deeper, _ = services.send(chat["sup"], chat["room"], "پاسخ دوم", uuid.uuid4(), parent_id=reply.pk)
-    assert deeper.parent_id == root.pk  # one level deep
-    assert services.reply_stats([root.pk])[root.pk][0] == 2
+    assert deeper.parent_id == reply.pk  # 2026-12-15: replies quote the message itself (like Telegram)
+    room = services.get_room(chat["sup"], chat["room"])
+    assert [m.pk for m in services.history(chat["sup"], room)] == [root.pk, reply.pk, deeper.pk]
+    quotes = services.quotes_of([reply, deeper])
+    assert quotes[reply.pk]["text"] == "سؤال" and quotes[deeper.pk]["id"] == reply.pk
+    assert services.as_payload(deeper)["quote"]["text"] == "پاسخ"
     assert services.react(chat["worker2"], root.pk, "👍") is True
     assert services.react(chat["worker2"], root.pk, "👍") is False
     with pytest.raises(services.ChatError):
         services.pin(chat["worker"], root.pk)  # members cannot pin in a channel
     services.pin(chat["sup"], root.pk)
-    room = services.get_room(chat["sup"], chat["room"])
     assert [m.pk for m in services.pinned(room)] == [root.pk]
 
 
@@ -94,8 +97,10 @@ def test_read_receipts_and_unread(chat):
     m1, _ = services.send(chat["worker"], chat["room"], "یک", uuid.uuid4())
     services.send(chat["worker"], chat["room"], "دو", uuid.uuid4())
     assert services.unread_by_room(chat["worker2"])[chat["room"]] == 2
+    assert services.unread_total(chat["worker2"]) == 2 and services.unread_total(chat["worker"]) == 0
     services.mark_read(chat["worker2"], chat["room"], m1.pk)
     assert services.unread_by_room(chat["worker2"])[chat["room"]] == 1
+    assert services.unread_total(chat["worker2"]) == 1
     assert chat["worker2"] in services.read_by(m1)
 
 

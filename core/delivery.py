@@ -75,6 +75,12 @@ class WebPushProvider:
         if not settings.VAPID_PRIVATE_KEY:
             return
         webpush_mod = importlib.import_module("pywebpush")
+        session = None
+        if settings.PUSH_PROXY:  # e.g. a small proxy outside the country when push services refuse the server
+            import requests
+
+            session = requests.Session()
+            session.proxies = {"https": settings.PUSH_PROXY, "http": settings.PUSH_PROXY}
         try:
             webpush_mod.webpush(
                 subscription_info={
@@ -86,6 +92,8 @@ class WebPushProvider:
                 vapid_claims={"sub": settings.VAPID_SUBJECT},
                 ttl=3600 if urgent else 86400,
                 headers={"Urgency": "high" if urgent else "normal"},
+                timeout=15,
+                requests_session=session,
             )
         except webpush_mod.WebPushException as exc:
             status = getattr(getattr(exc, "response", None), "status_code", None)

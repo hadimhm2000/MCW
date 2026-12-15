@@ -49,8 +49,17 @@ PERMISSIONS: tuple[tuple[str, str, bool], ...] = (
 )
 
 _BASE = ("org.view", "people.view")
-_EXECUTIVE = (*_BASE, "request.create", "task.own", "shift.handover", "message.send", "form.fill")
-_EXPERT = (*_EXECUTIVE, "collab.create", "colleague.suggest")
+# 2026-12-15 owner: every person may start a shared task (map 8.2 step 1); supervisors still approve.
+_EXECUTIVE = (
+    *_BASE,
+    "request.create",
+    "task.own",
+    "shift.handover",
+    "message.send",
+    "form.fill",
+    "collab.create",
+)
+_EXPERT = (*_EXECUTIVE, "colleague.suggest")
 _SUPERVISOR = (
     *_EXPERT,
     "request.approve",

@@ -101,7 +101,8 @@ def verify(request: HttpRequest, token: str) -> HttpResponse:
 
 
 def _form_fields(request: HttpRequest) -> dict[str, Any]:
-    return {k: request.POST.get(k, "") for k in letterheads.FIELD_KEYS}
+    keys = (*letterheads.FIELD_KEYS, "top_mm", "bottom_mm")
+    return {k: request.POST.get(k, "") for k in keys}
 
 
 @require_permission("letterhead.manage")
@@ -121,6 +122,7 @@ def letterhead_edit(request: HttpRequest, lh_id: int | None = None) -> HttpRespo
             flash.success(request, "سربرگ غیرفعال شد.")
             return redirect("letterhead_list")
         logo = request.FILES.get("logo")
+        design = request.FILES.get("design")
         unit = request.POST.get("unit", "")
         try:
             lh = letterheads.save(
@@ -132,6 +134,9 @@ def letterhead_edit(request: HttpRequest, lh_id: int | None = None) -> HttpRespo
                 logo=logo.read() if logo else None,
                 logo_name=(logo.name or "") if logo else "",
                 is_default=bool(request.POST.get("is_default")),
+                design=design.read() if design else None,
+                design_name=(design.name or "") if design else "",
+                remove_design=request.POST.get("remove_design") == "1",
             )
             flash.success(request, "ذخیره شد.")
             return redirect("letterhead_edit", lh_id=lh.pk)

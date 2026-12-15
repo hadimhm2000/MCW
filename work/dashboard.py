@@ -93,7 +93,8 @@ class Dashboard:
         return {
             "today": len(self.today) + len(self.duties),
             "late": len(self.late),
-            "follow": len(self.follow_tasks) + len(self.follow_requests),
+            "follow": len(self.follow_tasks),
+            "requests": len(self.follow_requests),
             "approvals": len(self.approvals) + len(self.returned) + len(self.waiting),
         }
 

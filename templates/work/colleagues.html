@@ -25,7 +25,7 @@
     <span class="kh-req__body"><span class="kh-req__title">{{ e.person.full_name }}</span><span class="kh-muted">{% if e.post %}{{ e.post.title }}{% endif %}{% if e.auto %} · هم‌واحد{% endif %}</span></span>
     <span class="kh-row">
       <a class="kh-btn kh-btn--ghost" href="/people/{{ e.person.pk }}/">پروفایل</a>
-      <button class="kh-btn kh-btn--ghost" type="button" disabled title="پیام‌رسان به‌زودی فعال می‌شود">{% icon "chat" 18 %}پیام</button>
+      <a class="kh-btn kh-btn--ghost" href="{% url 'chat_dm' e.person.pk %}">{% icon "chat" 18 %}پیام</a>
     </span>
   </div>
   {% empty %}<p class="kh-muted kh-empty-row">هنوز همکاری در فهرست شما نیست.</p>{% endfor %}
@@ -38,17 +38,19 @@
 {% endif %}
 <section class="kh-stack" aria-labelledby="h-cadd">
   <h2 class="kh-section-title" id="h-cadd">افزودن همکار</h2>
-  <p class="kh-muted">افزودن همکار از واحد دیگر با تأیید سرپرست انجام می‌شود. می‌توانید لینک یا QR یک‌بار مصرف هم بسازید.</p>
-  <form method="get" class="kh-row" role="search">
-    <label class="kh-field kh-grow"><span class="kh-sr-only">جستجوی افراد</span><input name="q" value="{{ query }}" placeholder="نام، کد پرسنلی یا پست"></label>
+  <p class="kh-muted">با تایپ نام، افراد پیدا می‌شوند. افزودن همکار از واحد دیگر با تأیید سرپرست انجام می‌شود. می‌توانید لینک یا QR یک‌بار مصرف هم بسازید.</p>
+  <form method="get" class="kh-row" role="search" hx-get="{% url 'colleagues' %}" hx-target="#kh-col-results" hx-select="#kh-col-results" hx-swap="outerHTML" hx-trigger="input changed delay:250ms from:#kh-col-q, search from:#kh-col-q, submit" hx-push-url="false">
+    <label class="kh-field kh-grow"><span class="kh-sr-only">جستجوی افراد</span><input id="kh-col-q" type="search" name="q" value="{{ query }}" autocomplete="off" placeholder="نام، کد پرسنلی یا پست را تایپ کنید"></label>
     <button class="kh-btn kh-btn--secondary" type="submit">{% icon "search" 18 %}جستجو</button>
   </form>
+  <div id="kh-col-results" class="kh-stack" aria-live="polite">
   {% for c in results %}
   <form method="post" class="kh-req">{% csrf_token %}<input type="hidden" name="person" value="{{ c.id }}">
     <span class="kh-req__body"><span class="kh-req__title">{{ c.first_name }} {{ c.last_name }}</span><span class="kh-muted">{% for p in c.posts %}{{ p.title }} · {{ p.unit }}{% if not forloop.last %}، {% endif %}{% endfor %}</span></span>
-    <button class="kh-btn kh-btn--primary" type="submit">{% icon "plus" 18 %}درخواست</button>
+    <span class="kh-row"><a class="kh-btn kh-btn--ghost" href="{% url 'chat_dm' c.id %}">{% icon "chat" 18 %}پیام</a><button class="kh-btn kh-btn--primary" type="submit">{% icon "plus" 18 %}درخواست</button></span>
   </form>
   {% empty %}{% if query %}<p class="kh-muted">کسی پیدا نشد.</p>{% endif %}{% endfor %}
+  </div>
   <form method="post" action="/invites/">{% csrf_token %}<input type="hidden" name="purpose" value="add_colleague"><button class="kh-btn kh-btn--secondary" type="submit">{% icon "qr" 18 %}ساخت لینک یا QR یک‌بار مصرف</button></form>
 </section>
 {% endblock %}

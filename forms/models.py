@@ -254,7 +254,12 @@ class Letterhead(TimeStampedModel):
     logo_file = models.ForeignKey(
         "core.StoredFile", null=True, blank=True, on_delete=models.PROTECT, related_name="+"
     )
-    # company, address, phone, fax, website, footer
+    # Full design of the letterhead (PNG made from an uploaded image, PDF or layered PSD): drawn behind
+    # every printed page; the text then starts below fields["top_mm"] and ends above fields["bottom_mm"].
+    background_file = models.ForeignKey(
+        "core.StoredFile", null=True, blank=True, on_delete=models.PROTECT, related_name="+"
+    )
+    # company, address, phone, fax, website, footer (+ top_mm, bottom_mm with a background)
     fields = models.JSONField(default=dict, blank=True)
     is_default = models.BooleanField(default=False)
     active = models.BooleanField(default=True)

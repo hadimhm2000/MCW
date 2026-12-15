@@ -234,6 +234,14 @@ DEFINITIONS: tuple[SettingDef, ...] = (
     ),
     SettingDef("reassign.max", "int", 3, "work", "حداکثر واگذاری مجدد", min_value=1, max_value=10),
     SettingDef(
+        "colleague.other_side_approval",
+        "bool",
+        False,
+        "work",
+        "افزودن همکار: تأیید سرپرست طرف مقابل هم لازم است",
+        "خاموش: تأیید سرپرست درخواست‌دهنده کافی است و همکار فوراً اضافه می‌شود. روشن: سرپرست هر دو طرف باید تأیید کنند.",
+    ),
+    SettingDef(
         "shift.reminders",
         "dict",
         {

@@ -16,7 +16,7 @@ from __future__ import annotations
 import re
 import uuid
 from dataclasses import dataclass
-from datetime import time, timedelta
+from datetime import date, time, timedelta
 from typing import Any
 
 from django.db import transaction
@@ -119,9 +119,12 @@ def _clean_value(field: dict[str, Any], raw: Any, person: Person) -> Any:
             raise FormError(f"«{field['label']}» باید عدد باشد.") from exc
     if ftype == "date":
         try:
-            return parse_user_date(str(raw)).isoformat()
+            day = parse_user_date(str(raw))
         except ValueError as exc:
             raise FormError(f"«{field['label']}»: {exc}") from exc
+        if field.get("min_today") and day < timezone.localdate():
+            raise FormError(f"«{field['label']}» نمی‌تواند پیش از امروز باشد.")
+        return day.isoformat()
     if ftype == "time":
         text = str(raw).translate(str.maketrans("۰۱۲۳۴۵۶۷۸۹", "0123456789")).strip()
         match = TIME_RE.match(text)
@@ -178,12 +181,30 @@ def save_answers(person: Person, sub: Submission, answers: dict[str, Any]) -> Su
                 else:
                     data[key] = value
                 changed.append(key)
+        _day_counts(by_key, data)
         sub.data = data
         sub.save(update_fields=["data", "updated_at"])
         _link_files(sub, person, [data[k] for k in changed if k in data and by_key[k]["type"] in FILE_TYPES])
         # the answers themselves are not logged (they may be personal); only which keys changed
         log_event("submission.saved", actor=person, obj=sub, after={"keys": sorted(changed)})
     return sub
+
+
+def _day_counts(by_key: dict[str, dict[str, Any]], data: dict[str, Any]) -> None:
+    """Number fields with days_between hold the day count of two dates (both days counted)."""
+    for key, field in by_key.items():
+        between = field.get("days_between")
+        if field["type"] != "number" or not between:
+            continue
+        start, end = (data.get(k) for k in between)
+        if not start or not end:
+            data.pop(key, None)
+            continue
+        days = (date.fromisoformat(end) - date.fromisoformat(start)).days + 1
+        if days < 1:
+            label = by_key.get(between[1], {}).get("label", "")
+            raise FormError(f"«{label}» نمی‌تواند پیش از تاریخ شروع باشد.")
+        data[key] = float(days)
 
 
 def _link_files(sub: Submission, person: Person, file_ids: list[int]) -> None:

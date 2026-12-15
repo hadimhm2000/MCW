@@ -36,6 +36,7 @@
             <div class="kh-row">
               <label class="kh-check"><input type="checkbox" x-model="f.required" @change="dirty = true"> اجباری</label>
               <input class="kh-input" x-show="f.type === 'number'" x-model="f.unit" @input="dirty = true" placeholder="واحد (مثلاً روز)" aria-label="واحد" maxlength="30">
+              <label class="kh-check" x-show="f.type === 'date'"><input type="checkbox" x-model="f.minToday" @change="dirty = true"> فقط امروز و روزهای بعد</label>
               <span class="kh-grow"></span>
               <button type="button" class="kh-icon-btn" @click="move(si, fi, -1)" aria-label="بالا">{% icon "arrow-up" 16 %}</button>
               <button type="button" class="kh-icon-btn" @click="move(si, fi, 1)" aria-label="پایین">{% icon "arrow-down" 16 %}</button>
@@ -43,6 +44,11 @@
             </div>
             <textarea class="kh-input" x-show="f.type === 'choice' || f.type === 'multichoice'" x-model="f.optionsText" @input="dirty = true" rows="3" placeholder="هر خط یک گزینه" aria-label="گزینه‌ها"></textarea>
             <textarea class="kh-input" x-show="f.type === 'table'" x-model="f.columnsText" @input="dirty = true" rows="2" placeholder="هر خط یک ستون" aria-label="ستون‌های جدول"></textarea>
+            <div class="kh-row" x-show="f.type === 'number' && dates(si, fi).length > 1">
+              <span class="kh-muted">محاسبه خودکار تعداد روز:</span>
+              <select class="kh-input" x-model="f.daysFrom" @change="dirty = true" aria-label="از تاریخ"><option value="">دستی پر شود</option><template x-for="d in dates(si, fi)" :key="d.key"><option :value="d.key" x-text="'از «' + d.label + '»'" :selected="d.key === f.daysFrom"></option></template></select>
+              <select class="kh-input" x-show="f.daysFrom" x-model="f.daysTo" @change="dirty = true" aria-label="تا تاریخ"><option value="">انتخاب کنید</option><template x-for="d in dates(si, fi)" :key="d.key"><option :value="d.key" x-text="'تا «' + d.label + '»'" :selected="d.key === f.daysTo"></option></template></select>
+            </div>
             <div class="kh-row" x-show="sources(si, fi).length">
               <span class="kh-muted">شرط نمایش:</span>
               <select class="kh-input" x-model="f.condField" @change="dirty = true" aria-label="اگر این فیلد"><option value="">همیشه دیده شود</option><template x-for="s in sources(si, fi)" :key="s.key"><option :value="s.key" x-text="'اگر «' + s.label + '»'" :selected="s.key === f.condField"></option></template></select>

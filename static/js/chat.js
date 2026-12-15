@@ -36,6 +36,14 @@
     el.querySelector(".kh-avatar").textContent = m.sender.initials || "";
     el.querySelector(".kh-msg__name").textContent = m.sender.name;
     el.querySelector("time").textContent = time(m.at);
+    const quote = el.querySelector(".kh-msg__quote");
+    if (quote && m.quote) {
+      quote.hidden = false;
+      quote.href = "#m" + m.quote.id;
+      quote.dataset.quote = m.quote.id;
+      quote.querySelector(".kh-msg__quote-name").textContent = m.quote.name;
+      quote.querySelector(".kh-msg__quote-text").textContent = m.quote.text;
+    }
     const text = el.querySelector(".kh-msg__text");
     text.textContent = m.deleted ? "این پیام حذف شد." : m.body;
     if (m.urgent) el.classList.add("kh-msg--urgent");
@@ -71,7 +79,6 @@
   function show(m) {
     remember(m.id);
     if (m.room !== room) { if (String(m.sender.id) !== root.dataset.me) badge(m.room); return; }
-    if (m.parent) return; // replies live in the thread panel (reload shows the count)
     if (document.getElementById("m" + m.id)) return;
     const el = build(m);
     const waiting = pending.get(m.client_uuid);
@@ -115,6 +122,49 @@
     pending.forEach((el, cu) => send(JSON.parse(el.dataset.payload)));
   }
 
+  /* Reply like Telegram: «پاسخ» shows the quoted message above the box; the reply stays in the chat. */
+  const bar = document.querySelector("[data-reply-bar]");
+  const reply = {
+    quote: null,
+    set(id, name, text) {
+      const field = document.querySelector("[data-parent-field]");
+      if (!bar || !field) return;
+      field.value = id;
+      this.quote = { id: id, name: name, text: text };
+      bar.querySelector("[data-reply-name]").textContent = name;
+      bar.querySelector("[data-reply-text]").textContent = text;
+      bar.hidden = false;
+      const input = document.querySelector("[data-chat-composer] [name=body]");
+      if (input) input.focus();
+    },
+    clear() {
+      const field = document.querySelector("[data-parent-field]");
+      if (field) field.value = "";
+      this.quote = null;
+      if (bar) bar.hidden = true;
+    },
+  };
+  document.addEventListener("click", (e) => {
+    const b = e.target.closest("[data-reply]");
+    if (b) {
+      e.preventDefault();
+      const tools = b.closest("details");
+      if (tools) tools.open = false;
+      reply.set(b.dataset.reply, b.dataset.replyName || "", b.dataset.replyText || "");
+      return;
+    }
+    if (e.target.closest("[data-reply-cancel]")) { reply.clear(); return; }
+    const q = e.target.closest("[data-quote]");
+    if (q) {
+      const target = document.getElementById("m" + q.dataset.quote);
+      if (target) {
+        e.preventDefault();
+        target.scrollIntoView({ block: "center", behavior: "smooth" });
+        target.classList.remove("is-flash"); void target.offsetWidth; target.classList.add("is-flash");
+      }
+    }
+  });
+
   document.querySelectorAll("[data-chat-composer]").forEach((form) => {
     form.addEventListener("submit", (event) => {
       if (!navigator.onLine || !ws || ws.readyState !== WebSocket.OPEN) return; // normal post / offline queue
@@ -124,9 +174,11 @@
       if (!body) return;
       const cuField = form.querySelector("[name=client_uuid]");
       const cu = cuField.value || uuid4();
-      const payload = { type: "send", room: form.dataset.room, body: body, client_uuid: cu, parent: form.dataset.parent || null };
-      if (!payload.parent) {
-        const el = build({ id: 0, sender: { name: "", initials: "" }, at: new Date().toISOString(), body: body });
+      const parentField = form.querySelector("[data-parent-field]");
+      const parent = (parentField && parentField.value) || form.dataset.parent || null;
+      const payload = { type: "send", room: form.dataset.room, body: body, client_uuid: cu, parent: parent };
+      {
+        const el = build({ id: 0, sender: { name: "", initials: "" }, at: new Date().toISOString(), body: body, quote: reply.quote });
         el.dataset.payload = JSON.stringify(payload);
         const tag = document.createElement("span");
         tag.className = "kh-badge kh-badge--warn kh-pending";
@@ -138,7 +190,7 @@
       send(payload);
       input.value = "";
       cuField.value = uuid4();
-      if (payload.parent) setTimeout(() => location.reload(), 300);
+      reply.clear();
     });
   });
 

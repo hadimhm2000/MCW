@@ -29,6 +29,14 @@
       {% if space %}<div class="kh-chat__list-title">{{ space.name }}</div><div class="kh-chat__list-sub">مالک: {{ space_owner.full_name }}</div>
       {% else %}<div class="kh-chat__list-title">پیام‌ها</div>{% endif %}
     </div>
+    <details class="kh-chat__newdm"{% if not room and not side.direct %} open{% endif %}>
+      <summary class="kh-btn kh-btn--primary kh-chat__newdm-btn">{% icon "edit" 18 %}پیام جدید به یک نفر</summary>
+      <div class="kh-chat__newdm-box">
+        <label class="kh-label" for="kh-dm-q">نام همکار را بنویسید</label>
+        <input id="kh-dm-q" class="kh-input" type="search" name="q" autocomplete="off" placeholder="نام، کد پرسنلی یا پست" hx-get="{% url 'chat_dm_search' %}" hx-trigger="input changed delay:250ms, search" hx-target="#kh-dm-results">
+        <div id="kh-dm-results" class="kh-chat__newdm-results"></div>
+      </div>
+    </details>
     <div class="kh-chat__list-body">
       {% for box in side.spaces %}
       <div class="kh-chat__group">
@@ -70,7 +78,7 @@
         <div class="kh-chat__group-title">پیام‌های مستقیم</div>
         {% for d in side.direct %}
         <a class="kh-chat__item" href="/chat/{{ d.key }}/"{% if room.key == d.key %} aria-current="page"{% endif %}>{% if d.other %}{% include "components/avatar.html" with person=d.other small=1 %}{% else %}{% icon "users" 16 %}{% endif %}<span class="kh-chat__item-name">{{ d.name }}</span>{% if d.unread %}<span class="kh-chat__badge">{{ d.unread|fa_digits }}</span>{% endif %}</a>
-        {% empty %}<p class="kh-chat__muted kh-chat__pad">برای گفتگوی دونفره، از پروفایل همکار «پیام» را بزنید.</p>{% endfor %}
+        {% empty %}<p class="kh-chat__muted kh-chat__pad">هنوز گفتگوی دونفره‌ای ندارید. «پیام جدید» را بزنید.</p>{% endfor %}
         <a class="kh-chat__item" href="{% url 'chat_new_group' %}">{% icon "plus" 16 %}گروه کوچک</a>
       </div>
     </div>
@@ -102,15 +110,42 @@
       {% empty %}<p class="kh-chat__muted kh-chat__pad" id="kh-chat-empty">هنوز پیامی نیست. اولین پیام را بفرستید.</p>{% endfor %}
     </div>
     {% if can_post %}
+    <div class="kh-chat__replybar" hidden data-reply-bar>
+      <span class="kh-chat__replybar-icon" aria-hidden="true">{% icon "reply" 20 %}</span>
+      <div class="kh-chat__replybar-body"><strong data-reply-name></strong><span data-reply-text></span></div>
+      <button type="button" class="kh-icon-btn" data-reply-cancel aria-label="لغو پاسخ">{% icon "x" 20 %}</button>
+    </div>
+    <div class="kh-chat__rec" hidden data-rec role="status">
+      <button type="button" class="kh-icon-btn kh-chat__rec-cancel" data-rec-cancel aria-label="لغو ضبط">{% icon "trash" 22 %}</button>
+      <span class="kh-chat__rec-dot" aria-hidden="true"></span>
+      <span class="kh-chat__rec-time" data-rec-time>۰:۰۰</span>
+      <span class="kh-chat__rec-label">در حال ضبط ویس…</span>
+      <canvas class="kh-chat__rec-wave" data-rec-wave width="160" height="32" aria-hidden="true"></canvas>
+      <button type="button" class="kh-chat__send kh-chat__rec-stop" data-rec-stop aria-label="پایان ضبط">{% icon "stop" 20 %}</button>
+    </div>
+    <div class="kh-chat__rec kh-chat__rec--review" hidden data-rec-review>
+      <audio controls preload="metadata" data-rec-audio></audio>
+      <button type="button" class="kh-btn kh-btn--ghost" data-rec-discard>{% icon "trash" 18 %}انصراف</button>
+      <button type="button" class="kh-btn kh-btn--primary" data-rec-send>{% icon "send" 18 %}ارسال ویس</button>
+    </div>
     <form class="kh-chat__composer" method="post" action="{% url 'chat_send' room.key %}" data-chat-composer data-offline="chat_send" data-room="{{ room.key }}">{% csrf_token %}
       <input type="hidden" name="client_uuid" value="{{ new_uuid }}">
+      <input type="hidden" name="parent" value="" data-parent-field>
       <button type="button" class="kh-icon-btn" aria-label="پیوست" data-chat-attach>{% icon "plus" 22 %}</button>
       <input class="kh-input kh-chat__input" name="body" required maxlength="4000" autocomplete="off" placeholder="پیام به {% if room.channel %}#{% endif %}{{ room.title }}" aria-label="متن پیام">
       <button type="button" class="kh-icon-btn" aria-label="ضبط ویس" data-chat-voice>{% icon "mic" 22 %}</button>
       <button class="kh-chat__send" type="submit" aria-label="ارسال">{% icon "send" 20 %}</button>
     </form>
     <div class="kh-chat__limits">{{ limits_note }}</div>
-    <input type="file" hidden data-chat-file accept="image/*,video/*,audio/*,application/pdf,.docx,.xlsx">
+    <input type="file" hidden multiple data-chat-file accept="image/*,video/*,audio/*,application/pdf,.docx,.xlsx">
+    <dialog class="kh-chat__preview" data-chat-preview aria-labelledby="kh-prev-title">
+      <h2 class="kh-chat__preview-title" id="kh-prev-title">ارسال این فایل‌ها؟</h2>
+      <div class="kh-chat__preview-list" data-preview-list></div>
+      <div class="kh-chat__preview-actions">
+        <button type="button" class="kh-btn kh-btn--ghost" data-preview-cancel>انصراف</button>
+        <button type="button" class="kh-btn kh-btn--primary" data-preview-send>{% icon "send" 18 %}ارسال</button>
+      </div>
+    </dialog>
     <script type="application/json" id="kh-chat-limits">{{ limits_json|safe }}</script>
     {% elif room.channel.archived_at %}
     <p class="kh-chat__readonly">{% icon "lock" 16 %}این کانال بسته شده و فقط‌خواندنی است.</p>

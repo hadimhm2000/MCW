@@ -146,7 +146,10 @@ def test_same_unit_is_automatic(world):
         colleagues.request(world["worker"], world["worker2"])
 
 
-def test_cross_unit_needs_both_supervisors(world):
+def test_cross_unit_needs_both_supervisors_when_set(world):
+    from core.config import set_setting
+
+    set_setting("colleague.other_side_approval", True, actor=None)
     row = colleagues.request(world["worker"], world["repairer"])
     assert row.status == "pending" and row.needs_other_approval
     assert Notification.objects.filter(person=world["sup"], kind="colleague.request").exists()
@@ -164,9 +167,33 @@ def test_cross_unit_needs_both_supervisors(world):
     assert Notification.objects.filter(person=world["repairer"], kind="colleague.approved").exists()
 
 
+def test_own_supervisor_is_enough_by_default(world):
+    """2026-12-15 owner: once my supervisor approves, the colleague is added (no second wait)."""
+    row = colleagues.request(world["worker"], world["repairer"])
+    assert row.status == "pending" and not row.needs_other_approval
+    assert not Notification.objects.filter(person=world["mhead"], kind="colleague.request").exists()
+    with pytest.raises(colleagues.ColleagueError):
+        colleagues.decide(world["mhead"], row, True)  # the other side does not decide any more
+    row = colleagues.decide(world["sup"], row, True)
+    assert row.status == "approved"
+    assert colleagues.is_colleague(world["worker"], world["repairer"])
+
+
+def test_old_two_sided_request_settles_after_own_approval(world):
+    from core.config import set_setting
+
+    set_setting("colleague.other_side_approval", True, actor=None)
+    row = colleagues.decide(world["sup"], colleagues.request(world["worker"], world["repairer"]), True)
+    assert row.status == "pending"
+    set_setting("colleague.other_side_approval", False, actor=None)
+    colleagues.settle(world["worker"])
+    row.refresh_from_db()
+    assert row.status == "approved" and colleagues.is_colleague(world["worker"], world["repairer"])
+
+
 def test_reject_and_ask_again(world):
     row = colleagues.request(world["worker"], world["repairer"])
-    row = colleagues.decide(world["mhead"], row, False)
+    row = colleagues.decide(world["sup"], row, False)
     assert row.status == "rejected"
     assert Notification.objects.filter(person=world["worker"], kind="colleague.rejected").exists()
     again = colleagues.request(world["worker"], world["repairer"])
@@ -178,7 +205,6 @@ def test_colleague_gives_no_extra_visibility(world):
 
     row = colleagues.request(world["worker"], world["repairer"])
     colleagues.decide(world["sup"], row, True)
-    colleagues.decide(world["mhead"], row, True)
     req = flow.submit(world["worker_b"], flow.NewRequest(rtype=world["repair"], priority="normal"))
     from work.request_views import visible
 

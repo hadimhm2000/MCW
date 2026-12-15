@@ -18,7 +18,7 @@ from django.views.decorators.http import require_GET
 from core import menu
 from core.files import FileRejectedError, store_upload
 from core.models import FileKind
-from core.notifications import unread_count
+from core.notifications import unread_count, unread_work
 from core.permissions import require_login, require_permission
 from identity.linked import attach_people, post_titles
 from org.access import can
@@ -50,6 +50,12 @@ STATUS_BADGE = {
 }
 
 
+def _unread_chat(person: Any) -> int:
+    from chat.services import unread_total
+
+    return unread_total(person) if can(person, "message.send") else 0
+
+
 def header_context(person: Any) -> dict[str, Any]:
     from shift.models import HandoverReceipt
 
@@ -58,6 +64,8 @@ def header_context(person: Any) -> dict[str, Any]:
         "post_title": row.position.title if row else "",
         "shift_name": person.shift.name if person.shift_id else "",
         "unread": unread_count(person),
+        "unread_work": unread_work(person),
+        "unread_chat": _unread_chat(person),
         # «تحویل دریافتی» stays on the home page until «خوانده شد» (section 12.1)
         "handover_unread": HandoverReceipt.objects.filter(to_person=person, read_at__isnull=True).count(),
     }
@@ -91,10 +99,14 @@ def decorate(tasks: list[Task]) -> list[Task]:
     return tasks
 
 
+# the whole process ended: these leave «وضعیت درخواست‌های من» and go to «بایگانی»
+ARCHIVED_REQUEST = (RequestStatus.CLOSED, RequestStatus.CANCELLED, RequestStatus.REJECTED)
+
+
 def my_requests(person: Any, limit: int = 5) -> list[Request]:
     rows = (
         Request.objects.filter(requester=person)
-        .exclude(status__in=(RequestStatus.CLOSED, RequestStatus.CANCELLED))
+        .exclude(status__in=ARCHIVED_REQUEST)
         .select_related("type")
         .order_by("-created_at")[:limit]
     )
@@ -110,9 +122,7 @@ def home(request: HttpRequest) -> HttpResponse:
         "nav": "home",
         **header_context(person),
         "buttons": buttons_for(position) if can(person, "request.create") else [],
-        "tasks": decorate(my_open_tasks(person)),
-        "requests": my_requests(person),
-        "status_badge": STATUS_BADGE,
+        "task_count": len(my_open_tasks(person)),
         "pending_count": len(flow.pending_approvals(person)),
         "link_groups": menu.home_groups(person),
     }
@@ -230,12 +240,21 @@ def request_sent(request: HttpRequest, request_id: int) -> HttpResponse:
 @require_login
 @require_GET
 def my_requests_page(request: HttpRequest) -> HttpResponse:
+    """«درخواست‌های من»: open ones first; a request whose whole process ended is in «بایگانی»."""
     person = request.person  # type: ignore[attr-defined]
-    rows = Request.objects.filter(requester=person).select_related("type").order_by("-created_at")[:100]
+    rows = list(Request.objects.filter(requester=person).select_related("type").order_by("-created_at")[:200])
+    archived = [r for r in rows if r.status in ARCHIVED_REQUEST]
     return render(
         request,
         "work/my_requests.html",
-        {"rows": rows, "status_badge": STATUS_BADGE, "nav": "tasks", **header_context(person)},
+        {
+            "rows": [r for r in rows if r.status not in ARCHIVED_REQUEST],
+            "archived": archived,
+            "show_archive": request.GET.get("archive") == "1",
+            "status_badge": STATUS_BADGE,
+            "nav": "tasks",
+            **header_context(person),
+        },
     )
 
 
@@ -243,6 +262,7 @@ def my_requests_page(request: HttpRequest) -> HttpResponse:
 @require_GET
 def dashboard(request: HttpRequest) -> HttpResponse:
     """«داشبورد من» (section 6.2)."""
+    from core.notification_views import fresh_work
     from work.dashboard import build
 
     person = request.person  # type: ignore[attr-defined]
@@ -255,6 +275,8 @@ def dashboard(request: HttpRequest) -> HttpResponse:
         {
             "board": board,
             "counts": board.counts,
+            "fresh": fresh_work(person),
+            "status_badge": STATUS_BADGE,
             "nav": "tasks",
             "next": "/dashboard/",
             **header_context(person),

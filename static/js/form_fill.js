@@ -101,6 +101,27 @@
     form.addEventListener("change", conditions);
     conditions();
 
+    /* number fields with data-days-between="from,to": the day count of the two dates, both counted */
+    var FA = "۰۱۲۳۴۵۶۷۸۹";
+    function dayNo(key) {
+      var input = form.querySelector('[name="' + key + '"]');
+      var j = input && window.KhDate && window.KhDate.parse(input.value);
+      return j ? window.KhDate.fromJalali(j.y, j.m, j.d) : null;
+    }
+    function dayCounts(e) {
+      form.querySelectorAll("[data-days-between]").forEach(function (out) {
+        var keys = out.dataset.daysBetween.split(",");
+        if (e && e.target && keys.indexOf(e.target.name) < 0) return;
+        var a = dayNo(keys[0]), b = dayNo(keys[1]);
+        var text = a !== null && b !== null && b >= a ? String(b - a + 1).replace(/\d/g, function (d) { return FA[d]; }) : "";
+        if (out.value === text) return;
+        out.value = text;
+        out.dispatchEvent(new Event("change", { bubbles: true }));
+      });
+    }
+    form.addEventListener("change", dayCounts);
+    dayCounts();
+
     /* photo / video / voice / file: upload first, then the answer is the stored file id */
     form.querySelectorAll("[data-upload]").forEach(function (input) {
       input.addEventListener("change", function () {

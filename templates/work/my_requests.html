@@ -4,6 +4,11 @@
 {% block content %}
 <section class="kh-stack" aria-labelledby="h-mine">
   <h1 class="kh-section-title" id="h-mine">درخواست‌های من</h1>
-  {% for r in rows %}{% include "work/_request_row.html" %}{% empty %}{% include "components/empty_state.html" with title="هنوز درخواستی ثبت نکرده‌اید" %}{% endfor %}
+  {% for r in rows %}{% include "work/_request_row.html" %}{% empty %}{% include "components/empty_state.html" with title="درخواست در جریانی ندارید" %}{% endfor %}
 </section>
+<details class="kh-stack kh-archive" id="archive"{% if show_archive %} open{% endif %}>
+  <summary class="kh-section-title">{% icon "archive" 18 %}بایگانی <span class="kh-count">{{ archived|length|fa_digits }}</span></summary>
+  <p class="kh-muted">درخواست‌هایی که کل فرایندشان تمام شده (بسته، رد یا لغو شده).</p>
+  {% for r in archived %}{% include "work/_request_row.html" %}{% empty %}<p class="kh-muted kh-empty-row">بایگانی خالی است.</p>{% endfor %}
+</details>
 {% endblock %}

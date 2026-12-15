@@ -13,6 +13,7 @@ from __future__ import annotations
 
 import base64
 import hashlib
+import logging
 import secrets
 from collections.abc import Callable
 from dataclasses import dataclass, field
@@ -36,6 +37,7 @@ from identity.mfa import qr_svg
 from identity.models import Person
 from org.access import can
 
+logger = logging.getLogger(__name__)
 NOT_ALLOWED = "چاپ رسمی فقط برای دارندگان اجازه «چاپ رسمی» است."
 
 
@@ -154,6 +156,7 @@ def render_html(entry: PrintLog, verify_url: str) -> str:
             "lh": lh,
             "lh_fields": lh.fields,
             "logo": letterheads.logo_data_uri(lh),
+            "design": letterheads.design_data_uri(lh) if lh.background_file_id else "",
             "qr": qr_svg(verify_url),
             "watermark": entry.watermark_text,
             "printed_at": entry.at,
@@ -162,11 +165,25 @@ def render_html(entry: PrintLog, verify_url: str) -> str:
     )
 
 
+# A Windows service (no desktop, LocalSystem) often has no usable GPU; Chromium then fails to start
+# unless the GPU is off. The sandbox is already off by Playwright's default.
+LAUNCH_ARGS = ["--disable-gpu", "--no-first-run", "--no-default-browser-check"]
+
+
+def chromium_path() -> str | None:
+    """PLAYWRIGHT_CHROMIUM when it points at a real file, else None (Playwright's own browser)."""
+    path = (settings.PLAYWRIGHT_CHROMIUM or "").strip().strip('"')
+    if path and not Path(path).is_file():
+        logger.error("PLAYWRIGHT_CHROMIUM does not exist: %s; trying Playwright's own Chromium", path)
+        return None
+    return path or None
+
+
 def html_to_pdf(html: str) -> bytes:
     from playwright.sync_api import sync_playwright
 
     with sync_playwright() as p:
-        browser = p.chromium.launch(executable_path=settings.PLAYWRIGHT_CHROMIUM or None)
+        browser = p.chromium.launch(executable_path=chromium_path(), headless=True, args=LAUNCH_ARGS)
         try:
             page = browser.new_page()
             page.set_content(html, wait_until="load")
@@ -184,9 +201,16 @@ def render(entry: PrintLog, verify_url: str) -> PrintLog:
             html = render_html(entry, verify_url)
         pdf = html_to_pdf(html)
     except Exception as exc:
+        # the reason goes to the worker log (the document text is never in it); `manage.py print_selftest`
+        # shows the same problem on the server
+        logger.exception("Official print %s failed", entry.pk)
         with system_context():
             PrintLog.objects.filter(pk=entry.pk).update(status=PrintStatus.FAILED)
-            log_event("print.failed", obj=entry, after={"error": type(exc).__name__})
+            log_event(
+                "print.failed",
+                obj=entry,
+                after={"error": type(exc).__name__, "detail": str(exc).splitlines()[0][:200] if str(exc) else ""},
+            )
             return PrintLog.objects.get(pk=entry.pk)
     with system_context():
         record = store_upload(

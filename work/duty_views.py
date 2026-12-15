@@ -183,13 +183,12 @@ def colleague_list(request: HttpRequest) -> HttpResponse:
                 if row.status == "approved":
                     messages.info(request, "این فرد از قبل همکار شماست.")
                 else:
-                    messages.success(
-                        request, "درخواست فرستاده شد؛ پس از تأیید سرپرست‌ها به فهرست اضافه می‌شود."
-                    )
+                    messages.success(request, "درخواست فرستاده شد؛ پس از تأیید سرپرست به فهرست اضافه می‌شود.")
             except colleagues.ColleagueError as exc:
                 messages.error(request, str(exc))
         return redirect("colleagues")
     query = request.GET.get("q", "").strip()
+    colleagues.settle(person)
     mine = colleagues.my_colleagues(person)
     known = {e.person.pk for e in mine} | {person.pk}
     results = [c for c in search_people(query, limit=20) if c.id not in known] if query else []
