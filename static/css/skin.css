@@ -458,3 +458,4 @@ main#main { scroll-margin-block-start: 16px; }
 @media (min-width: 1024px) {
   .kh-links { grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); }
 }
+.kh-chat__logo { font-size: 13px; font-weight: 800; letter-spacing: .02em; background: var(--kh-ink); color: var(--kh-gold); }
