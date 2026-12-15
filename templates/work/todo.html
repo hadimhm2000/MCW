@@ -1,9 +1,9 @@
 {% extends "base.html" %}{% load fa %}
-{% block title %}کارهای من · MCW{% endblock %}
+{% block title %}یادداشت شخصی · MCW{% endblock %}
 {% block header %}{% endblock %}
 {% block content %}
 <section class="kh-todo" aria-labelledby="todo-title">
-  <h1 class="kh-todo__title" id="todo-title">کارهای من (یادداشت شخصی)</h1>
+  <h1 class="kh-todo__title" id="todo-title">یادداشت شخصی</h1>
   <p class="kh-todo__lock">{% icon "lock" 18 %}<span>این فهرست فقط برای خود شماست؛ هیچ‌کس دیگر، حتی مدیر سیستم، آن را نمی‌بیند.</span></p>
   <h2 class="kh-todo__section" id="todo-open">انجام‌نشده ({{ open_items|length|fa_digits }})</h2>
   <ul class="kh-todo__list" aria-labelledby="todo-open">

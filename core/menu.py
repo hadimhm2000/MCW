@@ -40,7 +40,7 @@ HOME_GROUPS: tuple[tuple[str, tuple[tuple[str, str, str], ...]], ...] = (
         "کار من",
         (
             ("section:duties", "tasks", "وظایف"),
-            ("todo_list", "check", "کارهای من (یادداشت شخصی)"),
+            ("todo_list", "check", "یادداشت شخصی"),
             ("collab_list", "users", "کار مشترک"),
             ("section:handover", "repeat", "تحویل شیفت"),
         ),

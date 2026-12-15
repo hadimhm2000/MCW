@@ -47,7 +47,7 @@
   </section>
 
   <section class="kh-sum__card kh-sum__todo" aria-labelledby="h-todo">
-    <div class="kh-sum__row"><h2 id="h-todo">کارهای من (یادداشت شخصی)</h2><a class="kh-round kh-round--soft" href="{% url 'todo_list' %}" aria-label="همه کارهای من">{% icon "chevron" 20 %}</a></div>
+    <div class="kh-sum__row"><h2 id="h-todo">یادداشت شخصی</h2><a class="kh-round kh-round--soft" href="{% url 'todo_list' %}" aria-label="همه یادداشت‌های شخصی">{% icon "chevron" 20 %}</a></div>
     <ul class="kh-sum__todos">
       {% for t in todos %}<li><form method="post" action="{% url 'todo_act' t.pk 'toggle' %}">{% csrf_token %}<button class="kh-sum__box{% if t.done_at %} is-done{% endif %}" type="submit" aria-label="{% if t.done_at %}برگرداندن{% else %}انجام شد{% endif %}: {{ t.text }}">{% if t.done_at %}{% icon "check" 16 %}{% endif %}</button></form>{% if t.done_at %}<s>{{ t.text }}</s>{% else %}<span>{{ t.text }}</span>{% endif %}</li>
       {% empty %}<li class="kh-muted">کاری در فهرست نیست.</li>{% endfor %}
