@@ -24,15 +24,32 @@ th { background: #F1F5F9; inline-size: 34%; font-weight: 700; }
 .foot { position: fixed; inset-block-end: 0; inset-inline: 0; text-align: center; font-size: 8pt; color: #475569; }
 .wm { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; pointer-events: none; }
 .wm span { transform: rotate(-30deg); font-size: 22pt; color: rgba(15, 23, 42, 0.08); white-space: nowrap; }
+{% if design %}
+/* the admin's own letterhead design behind every page; the text stays between top_mm and bottom_mm */
+@page { size: A4; margin: 0; }
+body { padding: 0 14mm; }
+.design { position: fixed; inset-block-start: 0; inset-inline-start: 0; inline-size: 210mm; z-index: -1; }
+.design img { display: block; inline-size: 210mm; {% if lh_fields.design_full %}block-size: 297mm; object-fit: fill;{% else %}block-size: auto;{% endif %} }
+.paged { inline-size: 100%; border-collapse: collapse; }
+.paged > thead > tr > td, .paged > tfoot > tr > td, .paged > tbody > tr > td { border: 0; padding: 0; }
+.topqr { float: inline-end; inline-size: 70px; text-align: center; font-size: 7pt; color: #475569; margin-inline-start: 8px; }
+.topqr svg { inline-size: 70px; block-size: 70px; }
+.foot { inset-block-end: 4mm; }
+{% endif %}
 </style></head>
 <body>
 <div class="wm" aria-hidden="true"><span>{{ watermark }}</span></div>
+{% if design %}<div class="design" aria-hidden="true"><img src="{{ design }}" alt=""></div>
+<table class="paged"><thead><tr><td><div style="block-size: {{ lh_fields.top_mm|default:45 }}mm"></div></td></tr></thead>
+<tfoot><tr><td><div style="block-size: {{ lh_fields.bottom_mm|default:30 }}mm"></div></td></tr></tfoot><tbody><tr><td>
+<div class="topqr">{{ qr|safe }}<div>تأیید اصالت</div></div>
+{% else %}
 <header class="lh">
   {% if logo %}<img src="{{ logo }}" alt="">{% endif %}
   <div><div class="co">{{ lh_fields.company|default:lh.name }}</div>
     <div class="meta">{% if lh_fields.address %}{{ lh_fields.address }}{% endif %}{% if lh_fields.phone %} · تلفن: {{ lh_fields.phone|fa_digits }}{% endif %}{% if lh_fields.fax %} · دورنگار: {{ lh_fields.fax|fa_digits }}{% endif %}{% if lh_fields.website %} · {{ lh_fields.website }}{% endif %}</div></div>
   <div class="qr">{{ qr|safe }}<div>تأیید اصالت</div></div>
-</header>
+</header>{% endif %}
 <h1>{{ doc.title }}</h1>
 <div class="info"><span>شماره: {{ doc.number|fa_digits }}</span><span>تاریخ: {% if doc.date %}{{ doc.date|jdate }}{% endif %}</span></div>
 <div class="info"><span>{{ doc.person_name }}</span><span>{{ doc.person_meta|fa_digits }}</span></div>
@@ -41,5 +58,6 @@ th { background: #F1F5F9; inline-size: 34%; font-weight: 700; }
 </table>
 <div class="sigs">{% for s in doc.signatures %}<div class="sig"><div>{{ s.role }}</div>{% if s.image %}<img src="{{ s.image }}" alt="امضا">{% endif %}<div><strong>{{ s.name }}</strong></div>{% if s.at %}<div>{{ s.at|jdatetime }}</div>{% endif %}</div>{% endfor %}</div>
 {% if doc.content_hash %}<div class="hash">SHA-256: {{ doc.content_hash }}</div>{% endif %}
-<div class="foot">{{ lh_fields.footer }} · چاپ: {{ watermark }}</div>
+{% if design %}</td></tr></tbody></table>{% endif %}
+<div class="foot">{% if lh_fields.footer and not design %}{{ lh_fields.footer }} · {% endif %}چاپ: {{ watermark }}</div>
 </body></html>

@@ -11,12 +11,14 @@ from __future__ import annotations
 import hashlib
 import io
 import json
+import re
 import shutil
 import subprocess  # nosec: used only with a fixed ffprobe argument list
 import tempfile
 import uuid
 from dataclasses import dataclass
 from datetime import timedelta
+from pathlib import Path
 from typing import TYPE_CHECKING, Any, Protocol
 
 import filetype
@@ -136,23 +138,52 @@ def clean_image(data: bytes, mime: str, *, keep_alpha: bool) -> tuple[bytes, str
 
 
 def probe_duration(data: bytes) -> int | None:
-    """Media length in seconds via ffprobe, if installed (None when it cannot be measured)."""
+    """Media length in seconds via ffprobe, if installed (None when it cannot be measured).
+
+    The bytes go to a file in a temporary folder and the file is closed before ffprobe opens it:
+    Windows refuses a second open of a NamedTemporaryFile. A phone's recorder (MediaRecorder WebM)
+    writes no duration in the header; then the stream is decoded once and the last timestamp is used.
+    """
     ffprobe = shutil.which("ffprobe")
     if not ffprobe:
         return None
-    with tempfile.NamedTemporaryFile() as tmp:
-        tmp.write(data)
-        tmp.flush()
+    with tempfile.TemporaryDirectory() as tmp:
+        path = Path(tmp) / "media"
+        path.write_bytes(data)
         result = subprocess.run(  # noqa: S603
-            [ffprobe, "-v", "error", "-print_format", "json", "-show_format", tmp.name],
+            [ffprobe, "-v", "error", "-print_format", "json", "-show_format", str(path)],
             capture_output=True,
             timeout=20,
             check=False,
         )
-    try:
-        return round(float(json.loads(result.stdout)["format"]["duration"]))
-    except (ValueError, KeyError, TypeError):
+        try:
+            fmt = json.loads(result.stdout)["format"]
+        except (ValueError, KeyError, TypeError):
+            return None  # not a media file ffprobe understands
+        try:
+            return round(float(fmt["duration"]))
+        except (ValueError, KeyError, TypeError):
+            return _decoded_seconds(path)
+
+
+TIME_RE = re.compile(rb"time=(\d+):(\d+):(\d+(?:\.\d+)?)")
+
+
+def _decoded_seconds(path: Path) -> int | None:
+    ffmpeg = shutil.which("ffmpeg")
+    if not ffmpeg:
         return None
+    result = subprocess.run(  # noqa: S603 - fixed argument list, no shell
+        [ffmpeg, "-nostdin", "-v", "info", "-i", str(path), "-f", "null", "-"],
+        capture_output=True,
+        timeout=60,
+        check=False,
+    )
+    found = TIME_RE.findall(result.stderr)
+    if result.returncode != 0 or not found:
+        return None
+    h, m, s = found[-1]
+    return round(int(h) * 3600 + int(m) * 60 + float(s))
 
 
 @dataclass(frozen=True)

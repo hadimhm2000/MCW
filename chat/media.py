@@ -88,8 +88,12 @@ def prepare(data: bytes, kind: str) -> bytes:
             checked.data,
             ".mp4",
         )  # fmt: skip
+    # AAC in .m4a plays on every phone (iPhone Safari cannot play Ogg/Opus or WebM voice notes)
     return _ffmpeg(
-        ["-t", max_seconds, "-map_metadata", "-1", "-vn", "-c:a", "libopus", "-b:a", "32k"],
+        [
+            "-t", max_seconds, "-map_metadata", "-1", "-vn", "-ac", "1",
+            "-c:a", "aac", "-b:a", "48k", "-movflags", "+faststart",
+        ],
         checked.data,
-        ".ogg",
-    )
+        ".m4a",
+    )  # fmt: skip

@@ -53,8 +53,9 @@ def test_pages_render_under_the_app_role(referred, login_as):
     world, req, task = referred
     worker, repairer = login_as(world["worker"]), login_as(world["repairer"])
     with as_app(world["repairer"].pk):
-        home = repairer.get("/").content.decode()
-        assert f"task-{task.pk}" in home
+        assert repairer.get("/").status_code == 200
+        tasks_page = repairer.get("/dashboard/").content.decode()
+        assert f"task-{task.pk}" in tasks_page
         assert repairer.get(f"/tasks/{task.pk}/").status_code == 200
         assert repairer.get("/tasks/").status_code == 200
     with as_app(world["worker"].pk):

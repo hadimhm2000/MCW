@@ -96,7 +96,7 @@
       if (b && b.closest(".kh-cal__pick")) return;
       if (!b) return;
       if (b.dataset.step) { var m = shown.m + (+b.dataset.step), y = shown.y; if (m < 1) { m = 12; y -= 1; } if (m > 12) { m = 1; y += 1; } shown = { y: y, m: m }; draw(); }
-      else if (b.dataset.day) pick({ y: shown.y, m: shown.m, d: +b.dataset.day });
+      else if (b.dataset.day) { if (!b.disabled) pick({ y: shown.y, m: shown.m, d: +b.dataset.day }); }
       else if (b.hasAttribute("data-today")) pick(today());
       else if (b.hasAttribute("data-clear")) set("");
       else if (b.hasAttribute("data-close")) close(true);
@@ -120,6 +120,7 @@
     }
     box.querySelector("[data-year]").innerHTML = years;
     var chosen = parse(field.value), now = today(), grid = box.querySelector(".kh-cal__grid");
+    var min = minDay();
     var first = j2d(shown.y, shown.m, 1), lead = mod(first + 2, 7);  // Saturday starts the week
     var html = DAYS.map(function (d) { return '<span class="kh-cal__wd" aria-hidden="true">' + d + "</span>"; }).join("");
     for (var i = 0; i < lead; i += 1) html += "<span></span>";
@@ -129,10 +130,18 @@
       if (isSel) cls += " is-selected";
       if (now.y === shown.y && now.m === shown.m && now.d === d) cls += " is-today";
       if (mod(lead + d - 1, 7) === 6) cls += " is-friday";
-      html += '<button type="button" class="' + cls + '" data-day="' + d + '"' + (isSel ? ' aria-pressed="true"' : "") +
+      var past = min !== null && j2d(shown.y, shown.m, d) < min;
+      if (past) cls += " is-past";
+      html += '<button type="button" class="' + cls + '" data-day="' + d + '"' + (isSel ? ' aria-pressed="true"' : "") + (past ? " disabled" : "") +
         ' aria-label="' + fa(d) + " " + MONTHS[shown.m - 1] + '">' + fa(d) + "</button>";
     }
     grid.innerHTML = html;
+  }
+  /* data-kh-min="today": days before today are grey and cannot be picked (the server checks too) */
+  function minDay() {
+    if (!field || field.dataset.khMin !== "today") return null;
+    var t = today();
+    return j2d(t.y, t.m, t.d);
   }
   function set(text) {
     field.value = text;
@@ -209,5 +218,5 @@
   document.addEventListener("DOMContentLoaded", function () { prepAll(); });
   document.addEventListener("htmx:load", function (e) { if (e.target.querySelectorAll) prepAll(e.target); });
   window.addEventListener("resize", function () { if (box && !box.hidden) place(); });
-  window.KhDate = { toJalali: d2j, fromJalali: j2d, toGregorian: d2g, fromGregorian: g2d };
+  window.KhDate = { toJalali: d2j, fromJalali: j2d, toGregorian: d2g, fromGregorian: g2d, parse: parse };
 })();

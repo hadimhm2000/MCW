@@ -2,15 +2,15 @@
   {% include "components/avatar.html" with person=m.sender %}
   <div class="kh-msg__body">
     <div class="kh-msg__meta"><span class="kh-msg__name">{{ m.sender.full_name }}</span>{% if m.sender_line %}<span class="kh-msg__sub">{{ m.sender_line }}</span>{% endif %}<time class="kh-msg__sub" datetime="{{ m.created_at.isoformat }}">{{ m.created_at|jtime|fa_digits }}</time>{% if m.edited_at and not m.deleted_at %}<span class="kh-msg__sub">(ویرایش شده)</span>{% endif %}{% if m.urgent %}<span class="kh-badge kh-badge--urgent">{% icon "alert" 14 %}فوری</span>{% endif %}</div>
+    {% if m.quote %}<a class="kh-msg__quote" href="#m{{ m.quote.id }}" data-quote="{{ m.quote.id }}"><span class="kh-msg__quote-name">{{ m.quote.name }}</span><span class="kh-msg__quote-text">{{ m.quote.text }}</span></a>{% endif %}
     {% if m.deleted_at %}<div class="kh-msg__text kh-msg__deleted">این پیام حذف شد.</div>
     {% else %}<div class="kh-msg__text">{{ m.body|linebreaksbr }}</div>{% endif %}
     {% for f in m.file_list %}{% include "chat/_media.html" with f=f %}{% endfor %}
     {% if m.reaction_list %}<div class="kh-msg__reactions">{% for e, n in m.reaction_list %}<span class="kh-msg__reaction">{{ e }} {{ n|fa_digits }}</span>{% endfor %}</div>{% endif %}
-    {% if m.reply_info and not in_thread %}<a class="kh-msg__replies" href="?thread={{ m.pk }}">{{ m.reply_info.0|fa_digits }} پاسخ · آخرین پاسخ {{ m.reply_info.1|jtime|fa_digits }}</a>{% endif %}
     {% if not m.deleted_at %}
     <details class="kh-msg__tools"><summary aria-label="کارهای پیام">…</summary>
       <div class="kh-msg__toolbox">
-        {% if not in_thread %}<a class="kh-btn kh-btn--ghost" href="?thread={{ m.pk }}">پاسخ</a>{% endif %}
+        {% if can_post %}<button type="button" class="kh-btn kh-btn--ghost" data-reply="{{ m.pk }}" data-reply-name="{{ m.sender.full_name }}" data-reply-text="{% if m.body %}{{ m.body|truncatechars:120 }}{% elif m.file_list %}{% with k=m.file_list.0.file.kind %}{% if k == 'photo' %}عکس{% elif k == 'voice' %}ویس{% elif k == 'video' %}ویدیو{% else %}فایل{% endif %}{% endwith %}{% endif %}">{% icon "reply" 18 %}پاسخ</button>{% endif %}
         <form method="post" action="/chat/m/{{ m.pk }}/react/" class="kh-msg__emojis">{% csrf_token %}<input type="hidden" name="room" value="{{ room.key }}">{% for e in emojis %}<button class="kh-icon-btn" name="emoji" value="{{ e }}" aria-label="واکنش {{ e }}">{{ e }}</button>{% endfor %}</form>
         {% if room.is_manager or room.conversation %}<form method="post" action="/chat/m/{{ m.pk }}/pin/">{% csrf_token %}<input type="hidden" name="room" value="{{ room.key }}"><button class="kh-btn kh-btn--ghost">سنجاق</button></form>{% endif %}
         {% if m.sender_id == request.person.pk %}

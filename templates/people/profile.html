@@ -22,7 +22,7 @@
   <h2 class="kh-section-title">عکس پروفایل</h2>
   <div class="kh-row"><input type="file" name="photo" accept="image/*" required><button class="kh-btn kh-btn--secondary" type="submit">بارگذاری</button></div>
 </form>
-<div class="kh-row"><a class="kh-btn kh-btn--secondary" href="/security/">تنظیمات امنیتی من</a></div>
+<div class="kh-row"><a class="kh-btn kh-btn--secondary" href="/security/">تنظیمات امنیتی من</a><a class="kh-btn kh-btn--secondary" href="{% url 'install' %}">{% icon "smartphone" 18 %}نصب برنامه روی گوشی و اعلان‌ها</a></div>
 {% endif %}
 {% if can_manage and locked %}
 <form method="post" class="kh-card kh-stack">{% csrf_token %}<input type="hidden" name="action" value="unlock">

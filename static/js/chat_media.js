@@ -61,7 +61,7 @@
       if (!/^(video|audio)\//.test(file.type)) return resolve(0);
       const el = document.createElement(file.type.startsWith("video/") ? "video" : "audio");
       el.preload = "metadata";
-      el.onloadedmetadata = () => { resolve(el.duration || 0); URL.revokeObjectURL(el.src); };
+      el.onloadedmetadata = () => { resolve(isFinite(el.duration) ? el.duration : 0); URL.revokeObjectURL(el.src); };  // a recorder WebM reports Infinity
       el.onerror = () => resolve(0);
       el.src = URL.createObjectURL(file);
     });
@@ -110,38 +110,153 @@
     ui.state.textContent = text || "ثبت نشد";
   }
 
+  /* Picked files are shown first; nothing is sent until the user presses «ارسال» (or «انصراف»). */
   const attach = form.querySelector("[data-chat-attach]");
+  const dialog = document.querySelector("[data-chat-preview]");
+  const previewList = dialog && dialog.querySelector("[data-preview-list]");
+  let chosen = [], urls = [];
   if (attach) attach.addEventListener("click", () => picker.click());
-  picker.addEventListener("change", async () => {
-    for (const raw of Array.from(picker.files || [])) {
-      const kind = kindOf(raw);
-      send(kind === "photo" ? await compress(raw) : raw, kind);
-    }
+  function closePreview() {
+    urls.forEach((u) => URL.revokeObjectURL(u));
+    urls = []; chosen = [];
+    if (previewList) previewList.textContent = "";
+    if (dialog && dialog.open) dialog.close();
+  }
+  function preview(files) {
+    if (!dialog || !dialog.showModal) { files.forEach(sendPicked); return; }  // very old browser
+    chosen = files;
+    previewList.textContent = "";
+    files.forEach((f) => {
+      const item = document.createElement("div");
+      item.className = "kh-chat__preview-item";
+      const kind = kindOf(f);
+      if (kind === "photo" || kind === "video") {
+        const url = URL.createObjectURL(f); urls.push(url);
+        const media = document.createElement(kind === "photo" ? "img" : "video");
+        media.src = url;
+        if (kind === "photo") media.alt = f.name; else { media.muted = true; media.playsInline = true; media.controls = true; }
+        item.appendChild(media);
+      }
+      const cap = document.createElement("span");
+      cap.className = "kh-chat__preview-name";
+      cap.textContent = f.name + " · " + fa(Math.max(1, Math.round(f.size / 1024))) + " کیلوبایت";
+      item.appendChild(cap);
+      previewList.appendChild(item);
+    });
+    dialog.showModal();
+  }
+  async function sendPicked(raw) {
+    const kind = kindOf(raw);
+    send(kind === "photo" ? await compress(raw) : raw, kind);
+  }
+  if (dialog) {
+    dialog.querySelector("[data-preview-cancel]").addEventListener("click", closePreview);
+    dialog.addEventListener("cancel", (e) => { e.preventDefault(); closePreview(); });
+    dialog.querySelector("[data-preview-send]").addEventListener("click", () => {
+      const files = chosen.slice();
+      closePreview();
+      files.forEach(sendPicked);
+    });
+  }
+  picker.addEventListener("change", () => {
+    const files = Array.from(picker.files || []);
     picker.value = "";
+    if (files.length) preview(files);
   });
 
-  // voice: press to start, press again to stop and send
+  /* Voice like Telegram: a recording bar (red dot, timer, level), stop shows a review with play,
+     «ارسال ویس» and «انصراف»; the bin cancels while recording. */
   const mic = form.querySelector("[data-chat-voice]");
-  if (!mic || !("MediaRecorder" in window) || !navigator.mediaDevices) { if (mic) mic.hidden = true; return; }
-  mic.classList.add("kh-rec");
-  let recorder = null, chunks = [], timer = null;
+  const recBar = document.querySelector("[data-rec]");
+  const review = document.querySelector("[data-rec-review]");
+  if (!mic || !recBar || !review || !("MediaRecorder" in window) || !navigator.mediaDevices) { if (mic) mic.hidden = true; return; }
+  const timeEl = recBar.querySelector("[data-rec-time]");
+  const wave = recBar.querySelector("[data-rec-wave]");
+  const audio = review.querySelector("[data-rec-audio]");
+  let recorder = null, chunks = [], stream = null, started = 0, tick = null, limitTimer = null, keep = false;
+  let recorded = null, recordedUrl = "", meter = null;
+
+  function mmss(sec) { return fa(Math.floor(sec / 60)) + ":" + fa(Math.floor(sec % 60)).padStart(2, "۰"); }
+  function showBars(which) {
+    form.hidden = which !== "composer";
+    recBar.hidden = which !== "rec";
+    review.hidden = which !== "review";
+  }
+  function pickType() {
+    const prefs = ["audio/webm;codecs=opus", "audio/mp4", "audio/ogg;codecs=opus", "audio/webm"];
+    for (const t of prefs) if (MediaRecorder.isTypeSupported && MediaRecorder.isTypeSupported(t)) return t;
+    return "";
+  }
+  function drawLevel(analyser) {
+    const ctx = wave.getContext("2d"), data = new Uint8Array(analyser.frequencyBinCount);
+    const bars = [];
+    (function frame() {
+      if (!recorder || recorder.state !== "recording") return;
+      analyser.getByteTimeDomainData(data);
+      let peak = 0;
+      for (let i = 0; i < data.length; i += 1) peak = Math.max(peak, Math.abs(data[i] - 128));
+      bars.push(Math.max(2, (peak / 128) * wave.height));
+      if (bars.length > wave.width / 4) bars.shift();
+      ctx.clearRect(0, 0, wave.width, wave.height);
+      ctx.fillStyle = getComputedStyle(wave).color || "#C0392B";
+      bars.forEach((h, i) => ctx.fillRect(wave.width - (bars.length - i) * 4, (wave.height - h) / 2, 2, h));
+      meter = requestAnimationFrame(frame);
+    })();
+  }
+  function stopTracks() {
+    clearInterval(tick); clearTimeout(limitTimer); cancelAnimationFrame(meter);
+    if (stream) stream.getTracks().forEach((t) => t.stop());
+    stream = null;
+    mic.setAttribute("aria-pressed", "false");
+  }
+  function discard() {
+    if (recordedUrl) URL.revokeObjectURL(recordedUrl);
+    recorded = null; recordedUrl = ""; audio.removeAttribute("src");
+    showBars("composer");
+  }
+
   mic.addEventListener("click", async () => {
-    if (recorder && recorder.state === "recording") { recorder.stop(); return; }
-    let stream;
-    try { stream = await navigator.mediaDevices.getUserMedia({ audio: true }); } catch (e) { return; }
-    chunks = [];
-    recorder = new MediaRecorder(stream);
+    if (recorder && recorder.state === "recording") return;
+    try { stream = await navigator.mediaDevices.getUserMedia({ audio: true }); } catch (e) {
+      window.dispatchEvent(new CustomEvent("kh-toast", { detail: { text: "اجازه دسترسی به میکروفون داده نشد.", ok: false } }));
+      return;
+    }
+    chunks = []; keep = false;
+    const type = pickType();
+    recorder = type ? new MediaRecorder(stream, { mimeType: type }) : new MediaRecorder(stream);
     recorder.ondataavailable = (e) => { if (e.data.size) chunks.push(e.data); };
     recorder.onstop = () => {
-      clearTimeout(timer);
-      stream.getTracks().forEach((t) => t.stop());
-      mic.setAttribute("aria-pressed", "false");
-      const type = recorder.mimeType || "audio/webm";
-      const blob = new Blob(chunks, { type: type });
-      if (blob.size) send(new File([blob], "voice." + (type.includes("ogg") ? "ogg" : "webm"), { type: type }), "voice");
+      stopTracks();
+      const mime = (recorder.mimeType || "audio/webm").split(";")[0];
+      const blob = new Blob(chunks, { type: mime });
+      if (!keep || !blob.size) { showBars("composer"); return; }
+      const ext = mime.includes("mp4") ? "m4a" : mime.includes("ogg") ? "ogg" : "webm";
+      recorded = new File([blob], "voice." + ext, { type: mime });
+      recordedUrl = URL.createObjectURL(recorded);
+      audio.src = recordedUrl;
+      showBars("review");
     };
-    recorder.start();
+    try {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (AC) { const ac = new AC(), an = ac.createAnalyser(); an.fftSize = 512; ac.createMediaStreamSource(stream).connect(an); drawLevel(an); }
+    } catch (e) { /* the level meter is only decoration */ }
+    recorder.start(250);
+    started = Date.now();
+    timeEl.textContent = mmss(0);
+    tick = setInterval(() => { timeEl.textContent = mmss((Date.now() - started) / 1000); }, 250);
+    const max = ((limits.voice || {}).max_seconds || 180) * 1000;
+    limitTimer = setTimeout(() => { keep = true; if (recorder.state === "recording") recorder.stop(); }, max);
     mic.setAttribute("aria-pressed", "true");
-    timer = setTimeout(() => recorder.state === "recording" && recorder.stop(), ((limits.voice || {}).max_seconds || 180) * 1000);
+    showBars("rec");
+  });
+  recBar.querySelector("[data-rec-stop]").addEventListener("click", () => { keep = true; if (recorder && recorder.state === "recording") recorder.stop(); });
+  recBar.querySelector("[data-rec-cancel]").addEventListener("click", () => { keep = false; if (recorder && recorder.state === "recording") recorder.stop(); });
+  review.querySelector("[data-rec-discard]").addEventListener("click", discard);
+  review.querySelector("[data-rec-send]").addEventListener("click", () => {
+    if (recorded) send(recorded, "voice");
+    recorded = null;
+    if (recordedUrl) setTimeout(() => URL.revokeObjectURL(recordedUrl), 60000);
+    recordedUrl = "";
+    showBars("composer");
   });
 })();

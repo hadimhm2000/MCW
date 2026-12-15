@@ -267,5 +267,7 @@ SMS_PROVIDER = env.str("SMS_PROVIDER", default="identity.sms.MockSmsProvider")
 # Web Push (VAPID). Generate keys once (e.g. `vapid --gen`) and keep the private key secret.
 PUSH_PROVIDER = env.str("PUSH_PROVIDER", default="core.delivery.WebPushProvider")
 VAPID_PUBLIC_KEY = env.str("VAPID_PUBLIC_KEY", default="")
+# Optional proxy for Web Push requests only (Google/Apple push services may refuse a server in Iran).
+PUSH_PROXY = env.str("PUSH_PROXY", default="")
 VAPID_PRIVATE_KEY = env.str("VAPID_PRIVATE_KEY", default="")
 VAPID_SUBJECT = env.str("VAPID_SUBJECT", default="mailto:admin@localhost")

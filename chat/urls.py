@@ -14,6 +14,7 @@ urlpatterns = [
     path("chat/spaces/<int:space_id>/channels/new/", views.chat_new_channel, name="chat_new_channel"),
     path("chat/upload/<uuid:upload_id>/", views.chat_upload_chunk, name="chat_upload_chunk"),
     path("chat/dm/<int:person_id>/", views.chat_dm, name="chat_dm"),
+    path("chat/dm/search/", views.chat_dm_search, name="chat_dm_search"),
     path("chat/m/<int:message_id>/<str:action>/", views.chat_message_action, name="chat_message_action"),
     path("chat/<str:room_key>/", views.chat_room, name="chat_room"),
     path("chat/<str:room_key>/send/", views.chat_send, name="chat_send"),

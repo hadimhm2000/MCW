@@ -8,6 +8,10 @@
 <link rel="manifest" href="{% url 'pwa_manifest' %}">
 <link rel="icon" href="{% static 'icons/icon-192.png' %}">
 <link rel="apple-touch-icon" href="{% static 'icons/icon-192.png' %}">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="MCW">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="stylesheet" href="{% static 'css/tokens.css' %}">
 <link rel="stylesheet" href="{% static 'css/app.css' %}">
 {% block head %}{% endblock %}
@@ -39,11 +43,12 @@
     {% block content %}{% endblock %}
   </main>
   {% block bottom_nav %}{% if request.person %}{% include "components/bottom_nav.html" %}{% endif %}{% endblock %}
+  {% if request.person %}{% include "components/install_banner.html" %}{% endif %}
   {% include "components/toasts.html" %}
   <div id="kh-offline-bar" class="kh-offline-bar" role="status" aria-live="polite" hidden></div>
 </div>
 {% if request.login_session.is_kiosk %}<form id="kh-kiosk-logout" method="post" action="/logout/" hidden>{% csrf_token %}</form><script src="{% static 'js/kiosk.js' %}" defer></script>{% endif %}
-{% if request.person %}<script src="{% static 'js/kh-queue.js' %}" defer></script><script src="{% static 'js/offline.js' %}" defer></script>{% endif %}
+{% if request.person %}<script src="{% static 'js/kh-install.js' %}" defer></script><script src="{% static 'js/kh-queue.js' %}" defer></script><script src="{% static 'js/offline.js' %}" defer></script>{% endif %}
 <script>
 if ("serviceWorker" in navigator) { navigator.serviceWorker.register("{% url 'pwa_sw' %}", { scope: "/" }); }
 </script>

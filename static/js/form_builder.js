@@ -16,7 +16,9 @@
       _id: ++seq, key: f.key || "", type: f.type || "text", label: f.label || "",
       required: !!f.required, unit: f.unit || "", help: f.help || "",
       optionsText: (f.options || []).join("\n"), columnsText: (f.columns || []).join("\n"),
-      condField: c.field || "", condValue: c.value || ""
+      condField: c.field || "", condValue: c.value || "",
+      minToday: !!f.min_today,
+      daysFrom: (f.days_between || [])[0] || "", daysTo: (f.days_between || [])[1] || ""
     };
   }
 
@@ -71,6 +73,15 @@
         this.steps[si].fields.splice(at, 0, field);
         this.dirty = true;
       },
+      /* date fields before this one (for an automatic day count) */
+      dates: function (si, fi) {
+        var out = [];
+        for (var s = 0; s <= si; s++) {
+          var list = this.steps[s].fields, end = s === si ? fi : list.length;
+          for (var i = 0; i < end; i++) if (list[i].type === "date" && list[i].key) out.push({ key: list[i].key, label: list[i].label });
+        }
+        return out;
+      },
       /* fields before this one that a condition can refer to */
       sources: function (si, fi) {
         var out = [];
@@ -93,6 +104,8 @@
                 if (f.type === "number" && f.unit) out.unit = f.unit;
                 if (f.type === "choice" || f.type === "multichoice") out.options = lines(f.optionsText);
                 if (f.type === "table") out.columns = lines(f.columnsText);
+                if (f.type === "date" && f.minToday) out.min_today = true;
+                if (f.type === "number" && f.daysFrom && f.daysTo) out.days_between = [f.daysFrom, f.daysTo];
                 if (f.condField) out.show_if = { field: f.condField, value: f.condValue };
                 return out;
               })

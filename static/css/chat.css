@@ -86,3 +86,44 @@
 .kh-upload { display: flex; flex-direction: column; gap: 4px; padding: 8px 12px; border: 1px dashed var(--kh-line); border-radius: 12px; font-size: 13px; }
 .kh-upload progress { inline-size: 100%; }
 .kh-rec[aria-pressed="true"] { background: var(--kh-danger); color: var(--kh-on-danger); border-radius: 10px; }
+
+/* --- 2026-12-15: Telegram-like reply, voice recorder, file preview, new direct message --------- */
+.kh-msg__quote { display: flex; flex-direction: column; gap: 2px; margin-block: 4px; padding: 6px 10px; border-inline-start: 3px solid var(--kh-lapis, #2B3FA0); border-radius: 8px; background: #EEF1F8; color: inherit; text-decoration: none; max-inline-size: 100%; }
+.kh-msg__quote-name { font-weight: 700; font-size: .8125rem; color: var(--kh-lapis, #2B3FA0); }
+.kh-msg__quote-text { font-size: .8125rem; color: #475569; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.kh-msg.is-flash { animation: kh-msg-flash 1.2s ease; }
+@keyframes kh-msg-flash { 0%, 60% { background: var(--kh-gold-wash, #FBF5E8); } 100% { background: transparent; } }
+.kh-chat__replybar { margin: 0 16px 6px; padding: 6px 8px; display: flex; align-items: center; gap: 8px; border-radius: 12px; background: #EEF1F8; border-inline-start: 3px solid var(--kh-lapis, #2B3FA0); }
+.kh-chat__replybar[hidden], .kh-chat__rec[hidden], .kh-chat__composer[hidden] { display: none; }
+.kh-chat__replybar-icon { color: var(--kh-lapis, #2B3FA0); display: inline-flex; }
+.kh-chat__replybar-body { flex: 1; min-inline-size: 0; display: flex; flex-direction: column; font-size: .8125rem; }
+.kh-chat__replybar-body strong { color: var(--kh-lapis, #2B3FA0); }
+.kh-chat__replybar-body span { color: #475569; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.kh-chat__rec { margin: 0 16px; padding: 8px; min-block-size: 56px; display: flex; align-items: center; gap: 10px; border: 1px solid #FECACA; border-radius: 28px; background: #FFF; }
+.kh-chat__rec--review { border-color: var(--kh-line, #E2E8F0); flex-wrap: wrap; }
+.kh-chat__rec--review audio { flex: 1; min-inline-size: 180px; block-size: 40px; }
+.kh-chat__rec-cancel { color: #B91C1C; }
+.kh-chat__rec-dot { inline-size: 12px; block-size: 12px; border-radius: 50%; background: #DC2626; animation: kh-rec-pulse 1s ease-in-out infinite; flex: none; }
+@keyframes kh-rec-pulse { 50% { opacity: .25; transform: scale(.8); } }
+.kh-chat__rec-time { font-weight: 700; font-variant-numeric: tabular-nums; min-inline-size: 3.2em; color: #0F172A; }
+.kh-chat__rec-label { color: #B91C1C; font-size: .8125rem; flex: none; }
+.kh-chat__rec-wave { flex: 1; min-inline-size: 40px; block-size: 32px; color: #DC2626; }
+.kh-chat__rec-stop { background: #DC2626; }
+@media (prefers-reduced-motion: reduce) { .kh-chat__rec-dot { animation: none; } }
+.kh-chat__preview { inline-size: min(92vw, 440px); max-block-size: 85vh; padding: 16px; border: 0; border-radius: 20px; box-shadow: 0 20px 60px rgba(20, 32, 74, .3); }
+.kh-chat__preview::backdrop { background: rgba(15, 23, 42, .5); }
+.kh-chat__preview-title { margin: 0 0 12px; font-size: 1.0625rem; }
+.kh-chat__preview-list { display: grid; gap: 10px; max-block-size: 55vh; overflow: auto; }
+.kh-chat__preview-item { display: grid; gap: 4px; }
+.kh-chat__preview-item img, .kh-chat__preview-item video { inline-size: 100%; max-block-size: 45vh; object-fit: contain; border-radius: 12px; background: #F1F5F9; }
+.kh-chat__preview-name { font-size: .8125rem; color: #475569; overflow-wrap: anywhere; }
+.kh-chat__preview-actions { display: flex; justify-content: flex-end; gap: 8px; margin-block-start: 14px; }
+.kh-chat__preview-actions .kh-btn { min-block-size: 48px; }
+.kh-chat__newdm { padding: 8px 12px 4px; }
+.kh-chat__newdm-btn { list-style: none; inline-size: 100%; justify-content: center; min-block-size: 48px; }
+.kh-chat__newdm-btn::-webkit-details-marker { display: none; }
+.kh-chat__newdm-box { display: grid; gap: 6px; padding-block-start: 8px; }
+.kh-chat__dm-hit { min-block-size: 48px; }
+.kh-chat__dm-hit .kh-chat__muted { display: block; font-size: .75rem; }
+button.kh-chat__dm-hit { inline-size: 100%; border: 0; background: transparent; font: inherit; text-align: start; }
+button.kh-chat__dm-hit:hover { background: #EEF1F8; }

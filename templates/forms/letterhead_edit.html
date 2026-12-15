@@ -5,10 +5,25 @@
   <label class="kh-label" for="lh-name">نام سربرگ</label><input id="lh-name" class="kh-input" name="name" value="{{ lh.name|default:'' }}" maxlength="120" required>
   {% for key, label in labels.items %}<label class="kh-label" for="lh-{{ key }}">{{ label }}</label><input id="lh-{{ key }}" class="kh-input" name="{{ key }}" value="{{ lh_fields|get_item:key|default:'' }}" maxlength="300">{% endfor %}
   <label class="kh-label" for="lh-unit">واحد (اختیاری)</label><select id="lh-unit" class="kh-input" name="unit"><option value="">همه واحدها</option>{% for u in units %}<option value="{{ u.pk }}"{% if lh and u.pk == lh.unit_id %} selected{% endif %}>{{ u.name }}</option>{% endfor %}</select>
-  <label class="kh-label" for="lh-logo">لوگو</label>{% if lh.logo_file_id %}<img class="kh-sign-img" src="/files/{{ lh.logo_file_id }}/" alt="لوگو">{% endif %}<input id="lh-logo" class="kh-input" type="file" name="logo" accept="image/png,image/jpeg,image/webp">
+  <fieldset class="kh-card kh-stack kh-lh-design">
+    <legend class="kh-section-title">طرح کامل سربرگ (پیشنهادی)</legend>
+    <p class="kh-muted">طرح آماده سربرگ را بفرستید تا هر نامه دقیقاً روی همان طرح چاپ شود: عکس (PNG یا JPG)، PDF، یا فایل لایه‌باز فتوشاپ (PSD). از PDF فقط صفحه اول برداشته می‌شود. فایل ایلاستریتور (AI) را با گزینه «سازگار با PDF» ذخیره کنید.</p>
+    {% if lh.background_file_id %}<img class="kh-lh-design__img" src="/files/{{ lh.background_file_id }}/" alt="طرح فعلی سربرگ">
+    <label class="kh-check"><input type="checkbox" name="remove_design" value="1"> حذف طرح و برگشت به سربرگ ساده</label>{% endif %}
+    <label class="kh-label" for="lh-design">{% if lh.background_file_id %}جایگزینی طرح{% else %}فایل طرح{% endif %}</label>
+    <input id="lh-design" class="kh-input" type="file" name="design" accept="image/png,image/jpeg,image/webp,application/pdf,.pdf,.psd,.ai,image/vnd.adobe.photoshop">
+    <div class="kh-row">
+      <label class="kh-field kh-grow"><span>فاصله متن از بالای صفحه (میلی‌متر)</span><input class="kh-input" name="top_mm" inputmode="numeric" value="{{ lh_fields.top_mm|default:'' }}" placeholder="خودکار"></label>
+      <label class="kh-field kh-grow"><span>فاصله متن از پایین صفحه (میلی‌متر)</span><input class="kh-input" name="bottom_mm" inputmode="numeric" value="{{ lh_fields.bottom_mm|default:'' }}" placeholder="خودکار"></label>
+    </div>
+    <p class="kh-muted">متن نامه بین این دو فاصله نوشته می‌شود تا روی سرتیتر و پاورقی طرح نیفتد. اگر خالی بماند، از شکل طرح حدس زده می‌شود.</p>
+  </fieldset>
+  <label class="kh-label" for="lh-logo">لوگو (برای سربرگ ساده)</label>{% if lh.logo_file_id %}<img class="kh-sign-img" src="/files/{{ lh.logo_file_id }}/" alt="لوگو">{% endif %}<input id="lh-logo" class="kh-input" type="file" name="logo" accept="image/png,image/jpeg,image/webp">
   <label class="kh-check"><input type="checkbox" name="is_default" value="1"{% if lh.is_default %} checked{% endif %}> سربرگ پیش‌فرض</label>
   <button class="kh-btn kh-btn--primary">ذخیره</button>
 </form>
-<section class="kh-card kh-stack" aria-label="پیش‌نمایش"><h2 class="kh-section-title">پیش‌نمایش</h2><div id="kh-lh-preview">{% include "forms/_letterhead_preview.html" with name=lh.name %}</div></section>
+<section class="kh-card kh-stack" aria-label="پیش‌نمایش"><h2 class="kh-section-title">پیش‌نمایش</h2>
+{% if lh.background_file_id %}<div class="kh-lh-page{% if not lh_fields.design_full %} kh-lh-page--strip{% endif %}" style="--top: {{ lh_fields.top_mm|default:45 }}; --bottom: {{ lh_fields.bottom_mm|default:30 }}"><img src="/files/{{ lh.background_file_id }}/" alt=""><div class="kh-lh-page__text"><strong>متن نامه از اینجا شروع می‌شود</strong><span>و تا اینجا ادامه دارد</span></div></div>
+{% else %}<div id="kh-lh-preview">{% include "forms/_letterhead_preview.html" with name=lh.name %}</div>{% endif %}</section>
 {% if lh %}<form method="post">{% csrf_token %}<input type="hidden" name="action" value="deactivate"><button class="kh-btn kh-btn--ghost">غیرفعال کردن</button></form>{% endif %}
 {% endblock %}

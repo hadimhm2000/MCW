@@ -11,7 +11,7 @@ from django.templatetags.static import static
 from django.views.decorators.cache import cache_control
 from django.views.decorators.http import require_GET
 
-from core.permissions import public
+from core.permissions import public, require_login
 
 SW_PATH = Path(settings.BASE_DIR) / "static" / "js" / "sw.js"
 
@@ -53,6 +53,16 @@ def service_worker(request: HttpRequest) -> HttpResponse:
     response = HttpResponse(SW_PATH.read_text(encoding="utf-8"), content_type="application/javascript")
     response["Service-Worker-Allowed"] = "/"
     return response
+
+
+@require_login
+@require_GET
+def install(request: HttpRequest) -> HttpResponse:
+    """«نصب برنامه روی گوشی»: steps for Android and iPhone, and the phone-notification switch."""
+    from work.views import header_context
+
+    person = request.person  # type: ignore[attr-defined]
+    return render(request, "core/install.html", {"nav": "me", **header_context(person)})
 
 
 @public

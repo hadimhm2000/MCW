@@ -186,8 +186,6 @@ def jweekday(value: date | datetime | None) -> str:
     return WEEKDAYS[to_jalali(value).weekday()]
 
 
-
-
 @register.simple_tag
 def icon(name: str, size: int = 20, label: str = "") -> SafeString:
     body = ICONS.get(name, ICONS["dot"])

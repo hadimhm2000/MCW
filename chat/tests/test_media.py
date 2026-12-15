@@ -90,7 +90,7 @@ def test_voice_resumes_and_is_reencoded(chat, tmp_path):
     assert again.received == 1000  # resume after a reconnect
     up = uploads.put_chunk(chat["worker"], up.pk, 1000, raw[1000:])
     mf = MessageFile.objects.get(message_id=up.message_id)
-    assert mf.message.kind == MessageKind.VOICE and mf.file.mime == "audio/ogg"
+    assert mf.message.kind == MessageKind.VOICE and mf.file.mime == "audio/mp4"  # AAC plays on iPhone too
     assert mf.duration_seconds == 3
 
 

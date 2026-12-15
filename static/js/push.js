@@ -1,9 +1,15 @@
-/* Web Push opt-in on the bell page. Sends only the browser's endpoint and keys to our server. */
+/* Web Push opt-in (bell page and /install/). Sends only the browser's endpoint and keys to our server.
+   When the phone cannot do it, says why (no secure address, iPhone not installed yet, push off). */
 (function () {
   "use strict";
   const box = document.getElementById("kh-push");
-  if (!box || !("serviceWorker" in navigator) || !("PushManager" in window)) return;
+  if (!box) return;
   const state = document.getElementById("kh-push-state");
+  const why = (text) => { box.hidden = false; state.textContent = text; const b = document.getElementById("kh-push-on"); if (b) b.hidden = true; };
+  const ios = /iPhone|iPad|iPod/.test(navigator.userAgent);
+  const standalone = window.matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
+  if (!window.isSecureContext || !("serviceWorker" in navigator)) { why("اعلان گوشی فقط روی آدرس امن (https با گواهی معتبر) کار می‌کند؛ به ادمین خبر دهید."); return; }
+  if (!("PushManager" in window)) { why(ios && !standalone ? "در آیفون، اول برنامه را به صفحه اصلی اضافه کنید و از همان آیکون باز کنید؛ بعد اعلان را روشن کنید." : "این مرورگر اعلان گوشی را پشتیبانی نمی‌کند."); return; }
   const csrf = (document.querySelector("input[name=csrfmiddlewaretoken]") || {}).value || "";
 
   function keyBytes(base64) {
@@ -15,8 +21,9 @@
   fetch("/notifications/push/key/", { credentials: "same-origin" })
     .then((r) => r.json())
     .then(async (data) => {
-      if (!data.key) return;
-      const reg = await navigator.serviceWorker.ready;
+      if (!data.key) { why("اعلان گوشی هنوز روی سرور فعال نشده است (کلید VAPID)."); return; }
+      const reg = await Promise.race([navigator.serviceWorker.ready, new Promise((r) => setTimeout(() => r(null), 4000))]);
+      if (!reg) { why("سرویس برنامه روی این آدرس ثبت نشد؛ معمولاً یعنی گواهی امنیتی سایت معتبر نیست."); return; }
       const existing = await reg.pushManager.getSubscription();
       box.hidden = false;
       if (existing) { state.textContent = "اعلان گوشی روشن است."; return; }

@@ -11,6 +11,7 @@ from dataclasses import dataclass
 from typing import TYPE_CHECKING, Any
 
 from django.db import connection, transaction
+from django.db.models import Q
 
 from core.models import Notification, NotificationLevel
 
@@ -51,8 +52,11 @@ KINDS: dict[str, Kind] = {
     "request.reopened": Kind("درخواست‌دهنده کار را برگرداند", url="/requests/{ref_id}/"),
     "request.incident": Kind("گزارش حادثه یا خطر ثبت شد", NotificationLevel.URGENT, "/requests/{ref_id}/"),
     # tasks (sections 7.2, 7.3)
-    "task.assigned": Kind("کار تازه‌ای به شما ارجاع شد", url="/tasks/{ref_id}/"),
-    "task.urgent_assigned": Kind("کار فوری به شما ارجاع شد", NotificationLevel.URGENT, "/tasks/{ref_id}/"),
+    # 2026-12-15 owner: a new task opens «کارهای واگذارشده به من» on the «کارها» page, at that task
+    "task.assigned": Kind("کار تازه‌ای به شما ارجاع شد", url="/dashboard/#task-{ref_id}"),
+    "task.urgent_assigned": Kind(
+        "کار فوری به شما ارجاع شد", NotificationLevel.URGENT, "/dashboard/#task-{ref_id}"
+    ),
     "task.seen": Kind("کار ارجاعی شما دیده شد", NotificationLevel.NORMAL, "/tasks/{ref_id}/"),
     "task.declined": Kind("گیرنده کار را نمی‌تواند انجام دهد", url="/tasks/{ref_id}/"),
     "task.reassigned": Kind("یک کار به نفر دیگری واگذار شد", url="/tasks/{ref_id}/"),
@@ -168,5 +172,36 @@ def notify_many(people: list[Any], kind: str, **kwargs: Any) -> int:
     return len(seen)
 
 
+# 2026-12-15 owner: everything about work (requests, tasks, approvals, forms, letters...) is listed on
+# the «کارها» page, not under the bell; messages only light a red dot on «پیام‌ها». The bell keeps
+# the rest (announcements, security, system, reports). Push to the phone is unchanged for all kinds.
+WORK_PREFIXES = (
+    "request.", "task.", "followup.", "delay.", "handover.", "duty.",
+    "colleague.", "collab.", "form.", "letter.",
+)  # fmt: skip
+CHAT_PREFIXES = ("chat.",)
+
+
+def _starts(prefixes: tuple[str, ...]) -> Q:
+    q = Q()
+    for prefix in prefixes:
+        q |= Q(kind__startswith=prefix)
+    return q
+
+
+def work_filter() -> Q:
+    return _starts(WORK_PREFIXES)
+
+
+def bell_filter() -> Q:
+    return ~_starts(WORK_PREFIXES + CHAT_PREFIXES)
+
+
 def unread_count(person: Person) -> int:
-    return Notification.objects.filter(person=person, read_at__isnull=True).count()
+    """Unread notifications under the bell (work and chat ones are counted elsewhere)."""
+    return Notification.objects.filter(bell_filter(), person=person, read_at__isnull=True).count()
+
+
+def unread_work(person: Person) -> int:
+    """New work items for the red badge on «کارها»."""
+    return Notification.objects.filter(work_filter(), person=person, read_at__isnull=True).count()

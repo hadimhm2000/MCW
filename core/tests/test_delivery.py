@@ -196,21 +196,25 @@ def test_web_push_provider_is_off_without_keys(person, settings):
 
 
 def test_bell_page_counter_and_mark_read(login_as, person):
-    note = _note(person)
-    _note(person, kind="task.done")
+    note = _note(person, kind="announcement.new")
+    _note(person, kind="system.health")
+    work = _note(person)  # task.assigned: listed on «کارها», not under the bell
     c = login_as(person)
     html = c.get("/notifications/").content.decode()
-    assert KINDS["task.assigned"].title in html and "۲ تازه" in html
+    assert KINDS["announcement.new"].title in html and "۲ تازه" in html
+    assert KINDS["task.assigned"].title not in html
     r = c.post(f"/notifications/{note.pk}/open/")
-    assert r.status_code == 302 and r["Location"] == "/tasks/7/"
+    assert r.status_code == 302 and r["Location"] == "/announcements/7/"
     note.refresh_from_db()
     assert note.read_at is not None
     c.post("/notifications/read-all/")
-    assert not Notification.objects.filter(person=person, read_at__isnull=True).exists()
+    assert list(Notification.objects.filter(person=person, read_at__isnull=True)) == [work]
+    r = c.post(f"/notifications/{work.pk}/open/")
+    assert r["Location"] == "/dashboard/#task-7"
 
 
 def test_dismiss_marks_read_and_only_own(login_as, person, make_person):
-    mine, theirs = _note(person), _note(make_person())
+    mine, theirs = _note(person, kind="announcement.new"), _note(make_person(), kind="announcement.new")
     c = login_as(person)
     r = c.post(f"/notifications/{mine.pk}/dismiss/", HTTP_HX_REQUEST="true")
     assert r.status_code == 200 and r.content == b""
@@ -271,3 +275,10 @@ def test_rls_hides_other_peoples_notifications(person, make_person):
         assert {r[0] for r in cur.fetchall()} == {person.pk}
         cur.execute("SELECT count(*) FROM push_subscriptions WHERE person_id <> %s", [person.pk])
         assert cur.fetchone()[0] == 0
+
+
+def test_install_page_and_invitation(login_as, person):
+    c = login_as(person)
+    page = c.get("/install/").content.decode()
+    assert "Add to Home Screen" in page and 'id="kh-push"' in page and "kh-install.js" in page
+    assert 'id="kh-install"' in c.get("/me/").content.decode()

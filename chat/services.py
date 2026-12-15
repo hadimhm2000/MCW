@@ -335,8 +335,6 @@ def send(
         parent = Message.objects.filter(room.filter(), pk=parent_id, deleted_at__isnull=True).first()
         if parent is None:
             raise ChatError("پیامی که به آن پاسخ می‌دهید پیدا نشد.")
-        if parent.parent_id:  # threads are one level deep, like the design
-            parent = Message.objects.get(pk=parent.parent_id)
     members = set(room_member_ids(room))
     try:
         with transaction.atomic():
@@ -533,12 +531,38 @@ def my_room_filter(person: Person) -> Q:
 
 
 def history(person: Person, room: Room, *, before_id: int | None = None, limit: int = 50) -> list[Message]:
-    qs = Message.objects.filter(room.filter(), parent__isnull=True)
+    """The room's messages in order; a reply stays in the conversation and quotes its message
+    (like Telegram), see quotes_of."""
+    qs = Message.objects.filter(room.filter())
     if before_id:
         qs = qs.filter(id__lt=before_id)
     rows = list(qs.order_by("-id")[:limit])
     rows.reverse()
     return with_senders(rows)
+
+
+def _snippet(msg: Message) -> str:
+    if msg.deleted_at:
+        return "این پیام حذف شد."
+    if msg.body:
+        return msg.body[:120]
+    return {"photo": "عکس", "video": "ویدیو", "voice": "ویس", "file": "فایل"}.get(msg.kind, "پیام")
+
+
+def quotes_of(rows: list[Message]) -> dict[int, dict[str, Any]]:
+    """For each reply in `rows`: the quoted message's id, sender name and a short text."""
+    parent_ids = {m.parent_id for m in rows if m.parent_id}
+    if not parent_ids:
+        return {}
+    parents = Message.objects.in_bulk(list(parent_ids))
+    people = directory(p.sender_id for p in parents.values())
+    out: dict[int, dict[str, Any]] = {}
+    for m in rows:
+        p = parents.get(m.parent_id or 0)
+        if p is not None:
+            who = people.get(p.sender_id)
+            out[m.pk] = {"id": p.pk, "name": who.full_name if who else "", "text": _snippet(p)}
+    return out
 
 
 def thread(person: Person, message_id: int) -> tuple[Message, list[Message]]:
@@ -563,6 +587,25 @@ def search(person: Person, query: str, room: Room | None = None, limit: int = 50
     if room is not None:
         qs = qs.filter(room.filter())
     return with_senders(list(qs.order_by("-id")[:limit]))
+
+
+def unread_total(person: Person) -> int:
+    """Unread messages in all the person's rooms (one query), for the red dot on «پیام‌ها»."""
+    from django.db.models import Exists, OuterRef
+
+    def newer(model: Any, field: str) -> Any:
+        return Exists(
+            model.objects.filter(person=person, left_at__isnull=True, **{field: OuterRef(field)}).filter(
+                Q(last_read_message_id__isnull=True) | Q(last_read_message_id__lt=OuterRef("id"))
+            )
+        )
+
+    return (
+        Message.objects.filter(deleted_at__isnull=True)
+        .exclude(sender=person)
+        .filter(newer(ChannelMember, "channel_id") | newer(ConversationMember, "conversation_id"))
+        .count()
+    )
 
 
 def unread_by_room(person: Person) -> dict[str, int]:
@@ -702,6 +745,7 @@ def as_payload(msg: Message) -> dict[str, Any]:
         "room": msg.room,
         "sender": {"id": sender.pk, "name": sender.full_name, "initials": sender.initials},
         "parent": msg.parent_id,
+        "quote": quotes_of([msg]).get(msg.pk),
         "kind": msg.kind,
         "urgent": msg.urgent,
         "body": "" if msg.deleted_at else msg.body,

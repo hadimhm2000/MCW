@@ -27,9 +27,22 @@ def _row(project, person):
     return project.members.get(person=person)
 
 
-def test_executive_cannot_create(world):
-    with pytest.raises(collab.CollabError):
-        collab.create(world["worker"], collab.NewCollab(title="x"))
+def test_every_person_may_start_a_shared_task(world, login_as):
+    """2026-12-15 owner (map 8.2 step 1): «هر کاربر درگیر کار، ساخت کار مشترک را می‌زند»."""
+    project = collab.create(world["worker"], collab.NewCollab(title="x"))
+    assert project.status == CollabStatus.PENDING
+    assert "ساخت کار مشترک" in login_as(world["worker"]).get("/collab/").content.decode()
+
+
+def test_create_page_posts_under_the_app_role(world, login_as):
+    """The view runs as the app role (RLS on): INSERT ... RETURNING once failed with HTTP 500."""
+    client = login_as(world["sup"])
+    people = [str(world["worker"].pk), str(world["repairer"].pk)]
+    r = client.post(
+        "/collab/new/", {"title": "تعویض قالب", "goal": "g", "due": "۱۴۰۵/۱۰/۰۱", "people": people}
+    )
+    assert r.status_code == 302 and r["Location"].startswith("/collab/")
+    assert client.get(r["Location"]).status_code == 200
 
 
 def test_member_cannot_join_without_own_supervisor_approval(world, project):

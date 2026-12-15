@@ -15,6 +15,7 @@ from django.db.models import Q
 from django.utils import timezone
 
 from core.activity import log_event, snapshot
+from core.config import get_setting
 from core.notifications import notify, notify_many
 from core.rls import system_context, trusted_read
 from identity.linked import attach_people
@@ -107,21 +108,22 @@ def request(person: Person, other: Person, via_link: InviteLink | None = None) -
         )
         if row is not None and row.status in (ColleagueStatus.PENDING, ColleagueStatus.APPROVED):
             return row
+        both = bool(get_setting("colleague.other_side_approval"))
         if row is None:
             row = Colleague.objects.create(
-                person=person, colleague=other, needs_other_approval=True, via_link=via_link
+                person=person, colleague=other, needs_other_approval=both, via_link=via_link
             )
             log_event("colleague.requested", actor=person, obj=row, after={"colleague": other.pk})
         else:  # asked again after a rejection
             before = snapshot(row, FIELDS)
             row.person, row.colleague = person, other
             row.status, row.approved_by, row.other_approved_by = ColleagueStatus.PENDING, None, None
-            row.needs_other_approval, row.via_link, row.decided_at = True, via_link, None
+            row.needs_other_approval, row.via_link, row.decided_at = both, via_link, None
             row.save()
             log_event(
                 "colleague.requested", actor=person, obj=row, before=before, after=snapshot(row, FIELDS)
             )
-        approvers = _side_approvers(person) + _side_approvers(other)
+        approvers = _side_approvers(person) + (_side_approvers(other) if both else [])
         if not approvers:
             raise ColleagueError("سرپرستی برای تأیید پیدا نشد.")
         notify_many(approvers, "colleague.request", ref=row)
@@ -197,6 +199,30 @@ def _close_invite(row: Colleague, status: str, by: Person) -> None:
         InviteRequest.objects.filter(link_id=row.via_link_id, status="pending").update(
             status=status, decided_at=timezone.now(), decided_by=by
         )
+
+
+def settle(person: Person) -> None:
+    """Requests made while both sides had to approve: once only the requester's side is needed
+    (setting colleague.other_side_approval off), an approval already given completes them."""
+    if get_setting("colleague.other_side_approval"):
+        return
+    with system_context(), transaction.atomic():
+        rows = Colleague.objects.select_for_update().filter(
+            Q(person=person) | Q(colleague=person),
+            status=ColleagueStatus.PENDING,
+            approved_by__isnull=False,
+            needs_other_approval=True,
+        )
+        for row in rows:
+            before = snapshot(row, FIELDS)
+            row.needs_other_approval = False
+            row.status, row.decided_at = ColleagueStatus.APPROVED, timezone.now()
+            row.save()
+            log_event("colleague.approval", actor=None, obj=row, before=before, after=snapshot(row, FIELDS))
+            notify(row.person, "colleague.approved", ref=row)
+            notify(row.colleague, "colleague.approved", ref=row)
+            if row.approved_by is not None:
+                _close_invite(row, "approved", row.approved_by)
 
 
 def my_requests(person: Person) -> list[Colleague]:

@@ -32,15 +32,15 @@ def test_counts_today_late_followup(world):
     assert [t.pk for t in board.late] == [t2.pk]
     assert [d.title for d in board.duties] == ["چک‌لیست شروع شیفت"]
     assert board.counts["today"] == 2 and board.counts["late"] == 1
-    # the requester follows both requests, the supervisor follows both tasks
-    assert dashboard.build(world["worker"]).counts["follow"] == 2
+    # the requester sees both requests under «وضعیت درخواست‌های من», the supervisor follows both tasks
+    assert dashboard.build(world["worker"]).counts["requests"] == 2
     assert len(dashboard.build(world["sup"]).follow_tasks) == 2
 
 
 def test_counts_do_not_leak_between_people(world):
     _task(world)
     other = dashboard.build(world["worker_b"])
-    assert other.counts == {"today": 0, "late": 0, "follow": 0, "approvals": 0}
+    assert other.counts == {"today": 0, "late": 0, "follow": 0, "requests": 0, "approvals": 0}
 
 
 def test_pending_approvals_only_for_the_approver(world):
@@ -66,13 +66,15 @@ def test_page_renders_like_reference(login_as, world):
     html = c.get("/dashboard/").content.decode()
     for text in (
         "داشبورد من",
-        "کارهای امروز",
+        "واگذارشده به من",
         "دارای تأخیر",
         "قابل پیگیری",
         "در انتظار تأیید من",
         "تأیید و ارجاع",
         "کارهای دارای تأخیر",
-        "کارهای امروز من",
+        "کارهای واگذارشده به من",
+        "وضعیت درخواست‌های من",
+        "بایگانی",
         "پیام‌های شخصی من",
         "اعلان عمومی",
         "همکاران من",
@@ -112,3 +114,31 @@ def test_unsafe_next_is_ignored(login_as, world):
     c = login_as(world["sup"])
     r = c.post(f"/requests/{req.pk}/act/", {"action": "approve_refer", "next": "https://evil.example/"})
     assert r["Location"] == f"/requests/{req.pk}/"
+
+
+def test_new_work_is_on_the_tasks_page_not_under_the_bell(login_as, world):
+    """2026-12-15 owner: requests and tasks are listed on «کارها» with a red count; not in the bell."""
+    task = _task(world)
+    c = login_as(world["repairer"])
+    html = c.get("/dashboard/").content.decode()
+    assert "تازه‌ها" in html and "کار تازه‌ای به شما ارجاع شد" in html
+    assert "kh-nav__badge" in html
+    assert "کار تازه‌ای به شما ارجاع شد" not in c.get("/notifications/").content.decode()
+    from core.models import Notification
+    from core.notifications import url_for
+
+    note = Notification.objects.get(person=world["repairer"], kind="task.assigned", ref_id=str(task.pk))
+    assert url_for(note) == f"/dashboard/#task-{task.pk}"
+    c.post("/notifications/read-all/", {"scope": "work"})
+    assert "تازه‌ها" not in c.get("/dashboard/").content.decode()
+
+
+def test_finished_requests_go_to_the_archive(login_as, world):
+    from work.models import Request
+
+    open_req = flow.submit(world["worker"], flow.NewRequest(rtype=world["repair"], priority="normal"))
+    done_req = flow.submit(world["worker"], flow.NewRequest(rtype=world["repair"], priority="normal"))
+    Request.objects.filter(pk=done_req.pk).update(status="closed")
+    html = login_as(world["worker"]).get("/requests/mine/").content.decode()
+    archive = html.split('id="archive"', 1)[1]
+    assert f"/requests/{done_req.pk}/" in archive and f"/requests/{open_req.pk}/" not in archive

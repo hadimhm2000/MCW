@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+from typing import Any
 
 from django.conf import settings
 from django.db import transaction
@@ -13,17 +14,28 @@ from django.views.decorators.http import require_GET, require_POST
 
 from core.activity import log_event
 from core.models import Notification, NotificationLevel, NotificationPref, PushSubscription
-from core.notifications import KINDS, url_for
+from core.notifications import KINDS, bell_filter, url_for, work_filter
 from core.permissions import require_login
 
 PAGE_SIZE = 100
 
 # Plain-language section shown under a notification's title, by kind prefix.
 SECTIONS = {
-    "login": "امنیت حساب", "system": "سامانه", "request": "درخواست‌ها", "task": "کارها",
-    "followup": "پیگیری", "delay": "تأخیرها", "handover": "تحویل شیفت", "duty": "وظیفه‌ها",
-    "colleague": "همکاران", "collab": "همکاری", "chat": "پیام‌ها", "announcement": "اطلاعیه‌ها",
-    "form": "فرم‌ها", "letter": "نامه‌ها", "report": "گزارش‌ها",
+    "login": "امنیت حساب",
+    "system": "سامانه",
+    "request": "درخواست‌ها",
+    "task": "کارها",
+    "followup": "پیگیری",
+    "delay": "تأخیرها",
+    "handover": "تحویل شیفت",
+    "duty": "وظیفه‌ها",
+    "colleague": "همکاران",
+    "collab": "همکاری",
+    "chat": "پیام‌ها",
+    "announcement": "اطلاعیه‌ها",
+    "form": "فرم‌ها",
+    "letter": "نامه‌ها",
+    "report": "گزارش‌ها",
 }
 GOOD_ENDINGS = ("approved", "done", "confirmed", "read", "excused", "closed", "seen")
 
@@ -45,11 +57,9 @@ def bell(request: HttpRequest) -> HttpResponse:
     from work.views import header_context
 
     person = request.person  # type: ignore[attr-defined]
-    rows = list(Notification.objects.filter(person=person).order_by("-created_at")[:PAGE_SIZE])
-    for row in rows:
-        row.link = url_for(row)  # type: ignore[attr-defined]
-        row.tone = tone(row)  # type: ignore[attr-defined]
-        row.section = SECTIONS.get(row.kind.split(".", 1)[0], "")  # type: ignore[attr-defined]
+    rows = decorate(
+        list(Notification.objects.filter(bell_filter(), person=person).order_by("-created_at")[:PAGE_SIZE])
+    )
     fresh = [r for r in rows if r.read_at is None]
     seen = [r for r in rows if r.read_at is not None]
     return render(
@@ -71,7 +81,9 @@ def open_notification(request: HttpRequest, note_id: int) -> HttpResponse:
 def dismiss_notification(request: HttpRequest, note_id: int) -> HttpResponse:
     """The X on a notification card: mark it read (never deleted). HTMX removes the card."""
     Notification.objects.filter(
-        pk=note_id, person=request.person, read_at__isnull=True  # type: ignore[attr-defined]
+        pk=note_id,
+        person=request.person,  # type: ignore[attr-defined]
+        read_at__isnull=True,
     ).update(read_at=timezone.now())
     if request.headers.get("HX-Request"):
         return HttpResponse("")
@@ -81,10 +93,33 @@ def dismiss_notification(request: HttpRequest, note_id: int) -> HttpResponse:
 @require_login
 @require_POST
 def read_all(request: HttpRequest) -> HttpResponse:
-    Notification.objects.filter(person=request.person, read_at__isnull=True).update(  # type: ignore[attr-defined]
-        read_at=timezone.now()
+    """«همه خوانده شد»: under the bell, or (scope=work) the new items on the «کارها» page."""
+    work = request.POST.get("scope") == "work"
+    Notification.objects.filter(
+        work_filter() if work else bell_filter(),
+        person=request.person,  # type: ignore[attr-defined]
+        read_at__isnull=True,
+    ).update(read_at=timezone.now())
+    return redirect("dashboard" if work else "notifications")
+
+
+def decorate(rows: list[Notification]) -> list[Notification]:
+    for row in rows:
+        row.link = url_for(row)  # type: ignore[attr-defined]
+        row.tone = tone(row)  # type: ignore[attr-defined]
+        row.section = SECTIONS.get(row.kind.split(".", 1)[0], "")  # type: ignore[attr-defined]
+    return rows
+
+
+def fresh_work(person: Any, limit: int = 30) -> list[Notification]:
+    """Unread work notifications, shown at the top of the «کارها» page."""
+    return decorate(
+        list(
+            Notification.objects.filter(work_filter(), person=person, read_at__isnull=True).order_by(
+                "-created_at"
+            )[:limit]
+        )
     )
-    return redirect("notifications")
 
 
 def _mutable_kinds() -> list[tuple[str, str]]:

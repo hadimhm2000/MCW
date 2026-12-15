@@ -1973,20 +1973,26 @@
         "key": "from_date",
         "type": "date",
         "label": "از تاریخ",
-        "required": true
+        "required": true,
+        "min_today": true
        },
        {
         "key": "to_date",
         "type": "date",
         "label": "تا تاریخ",
-        "required": true
+        "required": true,
+        "min_today": true
        },
        {
         "key": "days",
         "type": "number",
         "label": "تعداد روز",
         "required": true,
-        "unit": "روز"
+        "unit": "روز",
+        "days_between": [
+         "from_date",
+         "to_date"
+        ]
        }
       ]
      },
@@ -2042,7 +2048,8 @@
         "key": "day",
         "type": "date",
         "label": "تاریخ",
-        "required": true
+        "required": true,
+        "min_today": true
        },
        {
         "key": "from_time",
@@ -2195,13 +2202,15 @@
         "key": "from_date",
         "type": "date",
         "label": "از تاریخ",
-        "required": true
+        "required": true,
+        "min_today": true
        },
        {
         "key": "to_date",
         "type": "date",
         "label": "تا تاریخ",
-        "required": true
+        "required": true,
+        "min_today": true
        },
        {
         "key": "purpose",
@@ -2397,7 +2406,8 @@
         "key": "need_by",
         "type": "date",
         "label": "تاریخ نیاز",
-        "required": false
+        "required": false,
+        "min_today": true
        },
        {
         "key": "file",
@@ -2438,7 +2448,8 @@
         "key": "day",
         "type": "date",
         "label": "تاریخ",
-        "required": true
+        "required": true,
+        "min_today": true
        },
        {
         "key": "time",

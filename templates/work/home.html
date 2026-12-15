@@ -12,15 +12,6 @@
 {% if pending_count %}
 <a class="kh-banner kh-banner--warn" href="/approvals/">{% icon "clock" 22 %}<span>{{ pending_count|fa_digits }} درخواست در انتظار تأیید شماست</span></a>
 {% endif %}
-<section class="kh-stack" id="tasks" aria-labelledby="h-tasks">
-  <h2 class="kh-section-title" id="h-tasks">کارهای واگذارشده به من{% if tasks %} <span class="kh-count">{{ tasks|length|fa_digits }}</span>{% endif %}</h2>
-  {% for task in tasks %}{% include "work/_task_card.html" %}{% empty %}<p class="kh-muted kh-empty-row">فعلاً کاری به شما واگذار نشده است.</p>{% endfor %}
-</section>
-<section class="kh-stack" aria-labelledby="h-reqs">
-  <h2 class="kh-section-title" id="h-reqs">وضعیت درخواست‌های من</h2>
-  {% for r in requests %}{% include "work/_request_row.html" %}{% empty %}<p class="kh-muted kh-empty-row">درخواست بازی ندارید.</p>{% endfor %}
-  <a class="kh-btn kh-btn--ghost" href="{% url 'my_requests' %}">همه درخواست‌های من</a>
-</section>
 {% if link_groups %}
 <section class="kh-stack" aria-labelledby="h-links">
   <h2 class="kh-section-title" id="h-links">دسترسی سریع</h2>

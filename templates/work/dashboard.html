@@ -9,13 +9,21 @@
     <a class="kh-bell" href="/notifications/" aria-label="اعلان‌ها{% if unread %}، {{ unread|fa_digits }} مورد جدید{% endif %}">{% icon "bell" 22 %}{% if unread %}<span class="kh-bell__count" aria-hidden="true">{{ unread|fa_digits }}</span>{% endif %}</a>
   </div>
   <div class="kh-tiles">
-    <a class="kh-tile" href="#today"><span class="kh-tile__label">کارهای امروز</span><span class="kh-tile__num">{{ counts.today|fa_digits }}</span></a>
+    <a class="kh-tile" href="#today"><span class="kh-tile__label">واگذارشده به من</span><span class="kh-tile__num">{{ counts.today|fa_digits }}</span></a>
     <a class="kh-tile{% if counts.late %} kh-tile--late{% endif %}" href="#late"><span class="kh-tile__label">دارای تأخیر</span><span class="kh-tile__num">{{ counts.late|fa_digits }}{% icon "clock" 18 %}</span></a>
     <a class="kh-tile" href="#follow"><span class="kh-tile__label">قابل پیگیری</span><span class="kh-tile__num">{{ counts.follow|fa_digits }}</span></a>
   </div>
 </section>{% endblock %}
 {% block content %}
 <div class="kh-dash">
+
+{% if fresh %}
+<section class="kh-stack kh-dash__fresh" aria-labelledby="h-fresh" id="fresh">
+  <div class="kh-row"><h2 class="kh-section-title kh-grow" id="h-fresh">تازه‌ها <span class="kh-count kh-count--accent">{{ fresh|length|fa_digits }}</span></h2>
+  {% if fresh|length > 1 %}<form method="post" action="{% url 'notifications_read_all' %}">{% csrf_token %}<input type="hidden" name="scope" value="work"><button class="kh-btn kh-btn--ghost" type="submit">{% icon "check" 18 %}همه را دیدم</button></form>{% endif %}</div>
+  <ul class="kh-notes" role="list" data-kh-notes>{% for n in fresh %}{% include "core/_note.html" %}{% endfor %}</ul>
+</section>
+{% endif %}
 
 {% if board.is_supervisor or board.approvals or board.returned or board.waiting %}
 <section class="kh-stack" aria-labelledby="h-appr" id="approvals">
@@ -45,19 +53,24 @@
 </section>
 
 <section class="kh-stack" aria-labelledby="h-today" id="today">
-  <h2 class="kh-section-title" id="h-today">کارهای امروز من</h2>
+  <h2 class="kh-section-title" id="h-today">کارهای واگذارشده به من{% if counts.today %} <span class="kh-count">{{ counts.today|fa_digits }}</span>{% endif %}</h2>
   {% for d in board.duties %}
   <a class="kh-req" href="/duties/"><span class="kh-req__body"><span class="kh-req__title">{{ d.title }}</span><span class="kh-muted">وظیفه دائمی · {{ d.get_frequency_display }}</span></span><span class="kh-badge kh-badge--neutral">{% icon "repeat" 14 %}دائمی</span></a>
   {% endfor %}
   {% for task in board.today %}{% include "work/_task_card.html" %}{% endfor %}
-  {% if not board.today and not board.duties %}<p class="kh-muted kh-empty-row">کاری برای امروز ندارید</p>{% endif %}
+  {% if not board.today and not board.duties %}<p class="kh-muted kh-empty-row">فعلاً کاری به شما واگذار نشده است.</p>{% endif %}
+</section>
+
+<section class="kh-stack" aria-labelledby="h-reqs" id="requests">
+  <h2 class="kh-section-title" id="h-reqs">وضعیت درخواست‌های من</h2>
+  {% for r in board.follow_requests %}{% include "work/_request_row.html" %}{% empty %}<p class="kh-muted kh-empty-row">درخواست بازی ندارید.</p>{% endfor %}
+  <div class="kh-row"><a class="kh-btn kh-btn--ghost" href="{% url 'my_requests' %}">همه درخواست‌های من</a><a class="kh-btn kh-btn--ghost" href="{% url 'my_requests' %}?archive=1#archive">{% icon "archive" 18 %}بایگانی</a></div>
 </section>
 
 <section class="kh-stack" aria-labelledby="h-follow" id="follow">
   <h2 class="kh-section-title" id="h-follow">کارهای قابل پیگیری</h2>
   {% for t in board.follow_tasks %}<a class="kh-req" href="/tasks/{{ t.pk }}/"><span class="kh-req__body"><span class="kh-req__title">{{ t.title }}</span><span class="kh-muted">به {{ t.assigned_to.full_name }}{% if t.due_at %} · موعد {{ t.due_at|jwhen }}{% endif %}</span></span>{% if t.is_delayed %}<span class="kh-badge kh-badge--late">{% icon "clock" 14 %}دارای تأخیر</span>{% else %}<span class="kh-badge kh-badge--progress">{% icon "dot" 14 %}{{ t.get_status_display }}</span>{% endif %}</a>{% endfor %}
-  {% for r in board.follow_requests %}<a class="kh-req" href="/requests/{{ r.pk }}/"><span class="kh-req__body"><span class="kh-req__title">{{ r.type.name }}{% if r.place_text %} · {{ r.place_text }}{% endif %}</span><span class="kh-muted">درخواست من · {{ r.created_at|ago }}</span></span><span class="kh-badge kh-badge--neutral">{% icon "dot" 14 %}{{ r.get_status_display }}</span></a>{% endfor %}
-  {% if not board.follow_tasks and not board.follow_requests %}<p class="kh-muted kh-empty-row">موردی برای پیگیری ندارید.</p>{% endif %}
+  {% if not board.follow_tasks %}<p class="kh-muted kh-empty-row">موردی برای پیگیری ندارید.</p>{% endif %}
 </section>
 
 {% with feed=board.feeds.messages %}

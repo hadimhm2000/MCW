@@ -26,7 +26,9 @@ def test_home_shows_header_buttons_and_sections(login_as, world):
     html = login_as(world["worker"]).get("/").content.decode()
     assert "سلام، " + world["worker"].full_name in html
     assert "اپراتور الف" in html  # post title in the header
-    assert "گزارش سریع" in html and "کارهای واگذارشده به من" in html
+    assert "گزارش سریع" in html
+    # 2026-12-15 owner: these two sections moved to «کارها»
+    assert "کارهای واگذارشده به من" not in html and "وضعیت درخواست‌های من" not in html
     assert html.index("درخواست تعمیر") < html.index("گزارش حادثه یا خطر") < html.index("ثبت درخواست دیگر")
     assert "kh-quick__btn kh-quick__btn--danger" in html  # the incident button is red
     assert 'href="/notifications/"' in html
